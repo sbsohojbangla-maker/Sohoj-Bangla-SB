@@ -24,3 +24,6 @@ body[data-page=account] header{display:none}
 .cover{height:130px;border-radius:var(--radius);background:var(--line) center/cover}
 img.avatar,.avatar{display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--card);border:3px solid var(--card);margin:-44px 0 0 12px;position:relative}
 .card img.avatar.small{width:44px;height:44px;margin:0;flex:none;border-width:1px}
+.cover{position:relative}.cam{cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);box-shadow:var(--shadow)}
+.cover .cam{position:absolute;right:8px;bottom:8px}.avatar .cam{margin:23px auto;box-shadow:none}
+.edit{float:right;margin-top:8px;padding:4px 12px;border:1px solid var(--green);border-radius:99px;color:var(--green);text-decoration:none}

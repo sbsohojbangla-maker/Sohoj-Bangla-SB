@@ -1,7 +1,8 @@
-import {db,esc,bn,user} from '../core.js';
+import {db,esc,bn,user,uploadPhoto} from '../core.js';
+const cam=(col,label)=>`<label class="cam ${col}">📷<input type="file" accept="image/*" data-col="${col}" aria-label="${label}" hidden></label>`;
 import account from './account.js';
 import edit from './editprofile.js';
-const menu=[['#account/edit','প্রোফাইল তথ্য ও ছবি'],['#account/service','আমার সেবা প্রোফাইল'],['#account/myposts','আমার পোস্ট'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
+const menu=[['#account/service','আমার সেবা প্রোফাইল'],['#account/myposts','আমার পোস্ট'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
 const lists={
   myposts:['আমার পোস্ট','posts',p=>esc(p.body||'ছবি পোস্ট')],
   myads:['আমার বিজ্ঞাপন','ads',a=>`${esc(a.title)}<br><small>${a.approved?'অনুমোদিত':'অনুমোদনের অপেক্ষায়'}</small>`],
@@ -15,6 +16,12 @@ export default {title:'প্রোফাইল',async render(el,arg){
     el.innerHTML=`<h2>${title}</h2>`+(error?'লোড হয়নি।':data.map(x=>`<div class="card">${row(x)}</div>`).join('')||'<p>এখনো কিছু নেই।</p>');return}
   const {data:me}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
   const bg=me?.cover_url?` style="background-image:url('${esc(me.cover_url)}')"`:'';
-  el.innerHTML=`<div class="cover"${bg}></div>${me?.avatar_url?`<img class="avatar" alt="" src="${esc(me.avatar_url)}">`:'<div class="avatar"></div>'}<h2>${esc(me?.name||u.email)}</h2><p>${esc([me?.title,me?.phone,me?.area].filter(Boolean).join(', '))}</p>${menu.map(([h,t])=>`<div class="card"><a href="${h}">${t} ›</a></div>`).join('')}<button>লগআউট</button>`;
+  el.innerHTML=`<div class="cover"${bg}>${me?.cover_url?'':cam('cover_url','কভার ফটো দিন')}</div>${me?.avatar_url?`<img class="avatar" alt="" src="${esc(me.avatar_url)}">`:`<div class="avatar">${cam('avatar_url','প্রোফাইল ছবি দিন')}</div>`}<a class="edit" href="#account/edit">✏️ এডিট</a><p role="status"></p><h2>${esc(me?.name||u.email)}</h2><p>${esc([me?.title,me?.phone,me?.area].filter(Boolean).join(', '))}</p>${menu.map(([h,t])=>`<div class="card"><a href="${h}">${t} ›</a></div>`).join('')}<button>লগআউট</button>`;
+  el.querySelectorAll('[data-col]').forEach(i=>i.onchange=async()=>{
+    if(!me){location.hash='#account/edit';return}
+    const m=el.querySelector('[role=status]');m.textContent='ছবি আপলোড হচ্ছে…';
+    try{const {error}=await db.from('profiles').update({[i.dataset.col]:await uploadPhoto(u.id,i.files[0])}).eq('id',u.id);if(error)throw error;dispatchEvent(new HashChangeEvent('hashchange'))}
+    catch(e){m.textContent='ছবি আপলোড হয়নি, আবার চেষ্টা করুন।'}
+  });
   el.querySelector('button').onclick=async()=>{await db.auth.signOut();dispatchEvent(new HashChangeEvent('hashchange'))};
 }};
