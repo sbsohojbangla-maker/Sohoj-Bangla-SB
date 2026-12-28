@@ -15,5 +15,5 @@ async function route(){
   document.getElementById('view').replaceChildren(el);
   try{await pages[key].render(el,arg)}catch(e){console.error(e);el.textContent='পেজটি লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
 }
-document.getElementById('search').onsubmit=e=>{e.preventDefault();const q=e.target[0].value.trim();if(!q)return;const h='#find/'+encodeURIComponent(q);if(location.hash===h)route();else location.hash=h};
+document.getElementById('search').onsubmit=e=>{e.preventDefault();const f=e.target;if(!f.classList.contains('open')){f.classList.add('open');f[0].focus();return}const q=e.target[0].value.trim();if(!q)return;const h='#find/'+encodeURIComponent(q);if(location.hash===h)route();else location.hash=h};
 addEventListener('hashchange',route);route();
