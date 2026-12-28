@@ -1,4 +1,5 @@
 import {db,esc,user,uploadPhoto} from '../core.js';
+import {cats} from '../data/categories.js';
 export default {title:'আপলোড',async render(el){
   const u=await user();
   if(!u){el.innerHTML='<div class="card"><p>ছবি বা ভিডিও আপলোড করতে আগে লগইন করুন।</p><a href="#account">লগইন / অ্যাকাউন্ট খুলুন</a></div>';return}
@@ -7,7 +8,7 @@ export default {title:'আপলোড',async render(el){
       <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
     </label><small>ছবি: সর্বোচ্চ ৩টি। ভিডিও: একটি (MP4/WebM)।</small>
     <input id="body" placeholder="কিছু লিখুন (ঐচ্ছিক)">
-    <select id="category"><option value="">ক্যাটাগরি (ঐচ্ছিক)</option><option>Content Creator</option><option>অন্যান্য</option></select>
+    <select id="category"><option value="">ক্যাটাগরি (ঐচ্ছিক)</option>${Object.keys(cats).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
     <input id="area" placeholder="লোকেশন (ঐচ্ছিক)">
     <input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)">
     <button id="go">আপলোড করুন</button><p role="status"></p>`;
