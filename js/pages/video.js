@@ -7,5 +7,5 @@ export default {title:'ভিডিও',async render(el){
   const ids=[...new Set((data||[]).map(p=>p.user_id))];
   const {data:people}=ids.length?await db.from('profiles').select('id,name').in('id',ids):{data:[]};
   const who=Object.fromEntries((people||[]).map(p=>[p.id,p.name]));
-  list.innerHTML=(data||[]).map(p=>`<article class="card"><b>${esc(who[p.user_id]||'ব্যবহারকারী')}</b><p>${esc(p.body||'')}</p><video controls playsinline preload="metadata" src="${esc(p.images?.[0]||'')}" style="width:100%;max-height:70vh;background:#000"></video><small>${esc([p.category,p.area].filter(Boolean).join(' · '))}</small>${p.phone?`<p><a href="tel:${esc(p.phone)}">যোগাযোগ</a></p>`:''}</article>`).join('')||'<p>এখনো কোনো ভিডিও আপলোড হয়নি।</p>';
+  list.innerHTML=(data||[]).map(p=>`<article class="card"><b>${esc(who[p.user_id]||'ব্যবহারকারী')}</b><p>${esc(p.body||'')}</p><video controls playsinline preload="metadata" src="${esc(p.images?.[0]||'')}" style="width:100%;max-height:70vh;background:#000"></video><p><a href="${esc(p.images?.[0]||'')}" download>ভিডিও সংরক্ষণ</a></p><small>${esc([p.category,p.area].filter(Boolean).join(' · '))}</small>${p.phone?`<p><a href="tel:${esc(p.phone)}">যোগাযোগ</a></p>`:''}</article>`).join('')||'<p>এখনো কোনো ভিডিও আপলোড হয়নি।</p>';
 }};
