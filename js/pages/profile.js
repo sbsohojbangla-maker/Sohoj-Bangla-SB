@@ -2,7 +2,7 @@ import {db,esc,bn,user,uploadPhoto} from '../core.js';
 const cam=(col,label)=>`<label class="cam ${col}">📷<input type="file" accept="image/*" data-col="${col}" aria-label="${label}" hidden></label>`;
 import account from './account.js';
 import edit from './editprofile.js';
-const menu=[['#account/service','আমার সেবা প্রোফাইল'],['#account/myposts','আমার পোস্ট'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
+const menu=[['#account/service','আমার সেবা প্রোফাইল'],['#ads','বিজ্ঞাপন দিন'],['#account/myposts','আমার পোস্ট'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
 const lists={
   myposts:['আমার পোস্ট','posts',p=>esc(p.body||'ছবি পোস্ট')],
   myads:['আমার বিজ্ঞাপন','ads',a=>`${esc(a.title)}<br><small>${a.approved?'অনুমোদিত':'অনুমোদনের অপেক্ষায়'}</small>`],
