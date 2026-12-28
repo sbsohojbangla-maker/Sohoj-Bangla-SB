@@ -1,6 +1,6 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
-import {locations} from './data/locations.js';
+import {A as locations} from './data/locations.js';
 export const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:1});
