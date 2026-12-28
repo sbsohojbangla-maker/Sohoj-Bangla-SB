@@ -12,4 +12,5 @@ export default {title:'খুঁজুন',render(el,arg){
     const p=where(),list=data.map(x=>({...x,d:km([p.lat,p.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d).slice(0,10);
     out.innerHTML=list.map(x=>`<div class="card row"><div class="mile">${bn(x.d)}<br>কিমি</div><div><b>${esc(x.name)}</b><br>${esc(x.sub)}, ${esc(x.area)}<br><a href="tel:${esc(x.phone)}">কল করুন</a> <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+x.lat},${+x.lng}">রাস্তা দেখুন</a></div></div>`).join('')||`<p>${esc(c)} হিসেবে এখনো কেউ যোগ দেননি।</p>`;
   };
+  if(arg)go.onclick();
 }};

@@ -7,7 +7,7 @@ export default {title:'অ্যাকাউন্ট',async render(el){
     const f=el.querySelector('form'),m=el.querySelector('p');
     f.onsubmit=async e=>{e.preventDefault();const c={email:f[0].value,password:f[1].value};
       const {data,error}=e.submitter.value==='up'?await db.auth.signUp(c):await db.auth.signInWithPassword(c);
-      if(error)m.textContent='হয়নি: '+error.message;else if(!data.session)m.textContent='ইমেইলে পাঠানো লিংকে চাপ দিয়ে তারপর লগইন করুন।';else this.render(el)};
+      if(error)m.textContent='হয়নি: '+error.message;else if(!data.session)m.textContent='ইমেইলে পাঠানো লিংকে চাপ দিয়ে তারপর লগইন করুন।';else dispatchEvent(new HashChangeEvent('hashchange'))};
     return;
   }
   const {data:me}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
@@ -17,5 +17,5 @@ export default {title:'অ্যাকাউন্ট',async render(el){
   save.onclick=async()=>{if(!name.value.trim()||phone.value.trim().length<11){m.textContent='নাম ও সঠিক মোবাইল নম্বর দিন।';return}
     const {error}=await db.from('profiles').upsert({id:u.id,name:name.value.trim(),phone:phone.value.trim(),category:cat.value,sub:sub.value,...where()});
     m.textContent=error?'সেভ হয়নি, আবার চেষ্টা করুন।':'সেভ হয়েছে।'};
-  out.onclick=async()=>{await db.auth.signOut();this.render(el)};
+  out.onclick=async()=>{await db.auth.signOut();dispatchEvent(new HashChangeEvent('hashchange'))};
 }};

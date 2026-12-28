@@ -1,6 +1,12 @@
 import {db,esc} from '../core.js';
 import {cats} from '../data/categories.js';
+const FIRST=8; // হোমে কয়টি ক্যাটাগরি দেখাবে
+const tile=c=>`<a href="#find/${encodeURIComponent(c)}">${esc(c)}</a>`;
 export default {title:'হোম',async render(el){
+  const all=Object.keys(cats);
+  el.innerHTML=`<h2>ক্যাটাগরি</h2><div class="grid">${all.slice(0,FIRST).map(tile).join('')}</div><button class="more">সব দেখুন</button><div></div>`;
+  const grid=el.querySelector('.grid'),btn=el.querySelector('button');let open=false;
+  btn.onclick=()=>{open=!open;grid.innerHTML=(open?all:all.slice(0,FIRST)).map(tile).join('');btn.textContent=open?'কম দেখুন':'সব দেখুন'};
   const {data}=await db.from('ads').select('title,area').eq('approved',true).limit(5);
-  el.innerHTML=`<h1>আজ আপনার কী লাগবে?</h1><div class="grid">${Object.keys(cats).map(c=>`<a href="#find/${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}</div>`+(data||[]).map(a=>`<div class="card"><b>${esc(a.title)}</b><br><small>বিজ্ঞাপন, ${esc(a.area)}</small></div>`).join('');
+  el.lastElementChild.innerHTML=(data||[]).map(a=>`<div class="card"><b>${esc(a.title)}</b><br><small>বিজ্ঞাপন, ${esc(a.area)}</small></div>`).join('');
 }};

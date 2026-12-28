@@ -11,3 +11,10 @@ button{background:var(--green);color:var(--on);border:0;font-weight:600;cursor:p
 .row{display:flex;gap:12px;align-items:center}
 .mile{background:linear-gradient(var(--mile) 40%,#fff 40%);color:var(--mileink);border-radius:30px 30px 4px 4px;width:64px;min-height:72px;flex:none;text-align:center;padding-top:28px;font-weight:600;line-height:1.2}
 .posts{display:grid;gap:10px;grid-template-columns:1fr}@media(min-width:700px){.posts{grid-template-columns:1fr 1fr}}
+
+/* v2: সার্চ বার ও নিচের বাটন */
+header{position:sticky;top:0;z-index:2}header form{display:flex;gap:6px}header button{width:auto;background:var(--mile);color:var(--mileink)}
+main{padding-bottom:110px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--soft);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:2}
+nav a{color:var(--ink);text-align:center;font-size:.8rem;border-radius:var(--radius);flex:1}nav a span{display:block;font-size:1.4rem}
+.more{margin-top:12px}
