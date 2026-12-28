@@ -1,0 +1,3 @@
+/* রং, ফন্ট, আকার বদলাতে শুধু এই ফাইল */
+:root{color-scheme:light dark;--bg:#eef4f1;--card:#fff;--ink:#10231c;--soft:#557067;--green:#0b6b4f;--on:#fff;--mile:#f5b800;--mileink:#201800;--radius:12px;--head:'Baloo Da 2',sans-serif;--body:'Hind Siliguri',sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1713;--card:#152520;--ink:#e8f3ee;--soft:#9bb8ac;--green:#3cc496;--on:#04140e}}

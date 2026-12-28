@@ -1,0 +1,22 @@
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
+import {locations} from './data/locations.js';
+export const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+export const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:1});
+export const user=async()=>(await db.auth.getSession()).data.session?.user;
+export const opts=(l,sel)=>l.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+export const km=(a,b)=>{const r=Math.PI/180;return 6371*Math.hypot((b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),(b[0]-a[0])*r)};
+// এলাকা বাছাই: যেকোনো পেজে ব্যবহার করা যায়
+export function areaPicker(el){
+  let gps=null;
+  el.innerHTML=`<select aria-label="জেলা">${opts(locations.map(d=>d[0]),'ঢাকা')}</select><select aria-label="উপজেলা"></select><select aria-label="ইউনিয়ন"></select><button type="button">আমার বর্তমান লোকেশন নিন</button><small role="status"></small>`;
+  const [d,u,n]=el.querySelectorAll('select'),btn=el.querySelector('button'),msg=el.querySelector('small');
+  const thana=()=>locations[d.selectedIndex][1][u.selectedIndex];
+  const unions=()=>{n.innerHTML=opts(['পুরো এলাকা',...thana()[3].map(x=>x[0])]);gps=null;msg.textContent=''};
+  const upas=()=>{u.innerHTML=opts(locations[d.selectedIndex][1].map(x=>x[0]));unions()};
+  d.onchange=upas;u.onchange=unions;n.onchange=()=>{gps=null;msg.textContent=''};upas();
+  btn.onclick=()=>navigator.geolocation.getCurrentPosition(p=>{gps=[p.coords.latitude,p.coords.longitude];msg.textContent='লোকেশন নেওয়া হয়েছে।'},()=>msg.textContent='লোকেশন পাওয়া যায়নি, তালিকা থেকে বাছুন।');
+  return ()=>{const x=n.selectedIndex?thana()[3][n.selectedIndex-1]:null,p=x||thana();
+    return {lat:gps?gps[0]:p[1],lng:gps?gps[1]:p[2],area:[x?.[0],thana()[0],d.value].filter(Boolean).join(', ')}};
+}
