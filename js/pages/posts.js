@@ -8,14 +8,20 @@ export default {title:'আপলোড',async render(el){
       <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
     </label><small>ছবি: সর্বোচ্চ ৩টি। ভিডিও: একটি (MP4/WebM)।</small>
     <input id="body" placeholder="কিছু লিখুন (ঐচ্ছিক)">
-    <select id="category"><option value="">ক্যাটাগরি (ঐচ্ছিক)</option>${Object.keys(cats).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
+    <label for="category">ক্যাটাগরি (একটি নির্বাচন করুন)</label>
+    <select id="category" size="6" required style="height:220px;overflow-y:auto">
+      <option value="">ক্যাটাগরি নির্বাচন করুন</option>${Object.keys(cats).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+    </select>
+    <small>সব ক্যাটাগরি দেখতে এই তালিকাটি ওপর-নিচে স্ক্রল করুন।</small>
     <input id="area" placeholder="লোকেশন (ঐচ্ছিক)">
     <input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)">
     <button id="go">আপলোড করুন</button><p role="status"></p>`;
   const file=el.querySelector('#media'),m=el.querySelector('[role=status]'),go=el.querySelector('#go');
   go.onclick=async()=>{
     const files=[...file.files],body=el.querySelector('#body').value.trim();
+    const category=el.querySelector('#category').value;
     if(!files.length){m.textContent='একটি ছবি বা ভিডিও বেছে নিন।';return}
+    if(!category){m.textContent='একটি ক্যাটাগরি নির্বাচন করুন।';el.querySelector('#category').focus();return}
     const isVideo=files[0].type.startsWith('video/');
     if((isVideo&&files.length!==1)||(!isVideo&&(files.length>3||files.some(f=>!f.type.startsWith('image/'))))){m.textContent='একটি ভিডিও অথবা সর্বোচ্চ ৩টি ছবি দিন।';return}
     if(files.some(f=>f.size>100*1024*1024)){m.textContent='প্রতিটি ফাইল ১০০ MB-এর কম হতে হবে।';return}
@@ -28,9 +34,9 @@ export default {title:'আপলোড',async render(el){
           const {error}=await db.storage.from('photos').upload(path,f,{contentType:f.type,upsert:false});if(error)throw error;
           urls.push(db.storage.from('photos').getPublicUrl(path).data.publicUrl)}
       }
-      const row={user_id:u.id,body,category:el.querySelector('#category').value||null,area:el.querySelector('#area').value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,media_type:isVideo?'video':'image'};
+      const row={user_id:u.id,body,category,area:el.querySelector('#area').value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,media_type:isVideo?'video':'image'};
       const {error}=await db.from('posts').insert(row);if(error)throw error;
-      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('#body').value='';el.querySelector('#area').value='';el.querySelector('#phone').value='';
+      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('#body').value='';el.querySelector('#category').value='';el.querySelector('#area').value='';el.querySelector('#phone').value='';
     }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
     go.disabled=false;
   };
