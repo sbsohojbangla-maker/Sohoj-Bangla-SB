@@ -3,8 +3,9 @@ import {cats,subs} from '../data/categories.js';
 export default {title:'অ্যাকাউন্ট',async render(el){
   const u=await user();
   if(!u){
-    el.innerHTML=`<h2>লগইন বা অ্যাকাউন্ট খুলুন</h2><form><input type="email" required placeholder="ইমেইল" aria-label="ইমেইল"><input type="password" required minlength="6" placeholder="পাসওয়ার্ড" aria-label="পাসওয়ার্ড"><button value="in">লগইন</button><button value="up">নতুন অ্যাকাউন্ট</button></form><p role="status"></p>`;
+    el.innerHTML=`<h2>লগইন বা অ্যাকাউন্ট খুলুন</h2><form><input type="email" required placeholder="ইমেইল" aria-label="ইমেইল"><input type="password" required minlength="6" placeholder="পাসওয়ার্ড" aria-label="পাসওয়ার্ড"><button value="in">লগইন</button><button value="up">নতুন অ্যাকাউন্ট</button></form><button type="button" id="google">Google দিয়ে লগইন</button><p role="status"></p>`;
     const f=el.querySelector('form'),m=el.querySelector('p');
+    el.querySelector('#google').onclick=async()=>{const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)m.textContent='হয়নি: '+error.message};
     f.onsubmit=async e=>{e.preventDefault();const c={email:f[0].value,password:f[1].value};
       const {data,error}=e.submitter.value==='up'?await db.auth.signUp(c):await db.auth.signInWithPassword(c);
       if(error)m.textContent='হয়নি: '+error.message;else if(!data.session)m.textContent='ইমেইলে পাঠানো লিংকে চাপ দিয়ে তারপর লগইন করুন।';else dispatchEvent(new HashChangeEvent('hashchange'))};
