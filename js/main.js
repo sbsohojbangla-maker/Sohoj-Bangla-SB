@@ -10,6 +10,7 @@ const bar=[['home','🏠','হোম'],['posts','⬆️','আপলোড'],['ad
 async function route(){
   const [name,arg]=location.hash.slice(1).split('/').map(decodeURIComponent);
   const key=pages[name]?name:'home',el=document.createElement('div');
+  document.body.dataset.page=key;
   document.getElementById('nav').innerHTML=bar.map(([k,i,t])=>`<a href="#${k}"${k===key?' aria-current="page"':''}><span>${i}</span>${t}</a>`).join('');
   document.getElementById('view').replaceChildren(el);
   try{await pages[key].render(el,arg)}catch(e){console.error(e);el.textContent='পেজটি লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
