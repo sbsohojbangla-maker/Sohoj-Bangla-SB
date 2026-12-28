@@ -1,24 +1,36 @@
 import {db,esc,user,uploadPhoto} from '../core.js';
-export default {title:'পোস্ট',async render(el){
+export default {title:'আপলোড',async render(el){
   const u=await user();
-  const me=u?(await db.from('profiles').select('*').eq('id',u.id).maybeSingle()).data:null;
-  const ready=me&&me.name&&me.phone&&me.area;
-  el.innerHTML=(!u?'<p><a href="#account">পোস্ট দিতে লগইন করুন</a></p>':!ready?'<div class="card">পোস্ট দিতে আগে নাম, নম্বর ও লোকেশন দিন।<br><a href="#account/edit">প্রোফাইল পূরণ করুন ›</a></div>':`<h2>পোস্ট দিন</h2><textarea placeholder="কিছু লিখুন"></textarea><input id="price" placeholder="ভাড়া বা দাম (ঐচ্ছিক)"><input id="pics" type="file" accept="image/*" multiple aria-label="ছবি, সর্বোচ্চ ৪টি"><button>পোস্ট করুন</button><p role="status"></p>`)+'<div class="posts"></div>';
-  const list=el.querySelector('.posts');
-  const load=async()=>{const {data,error}=await db.from('posts').select('*').order('created_at',{ascending:false}).limit(30);
-    if(error){list.textContent='পোস্ট লোড হয়নি।';return}
-    const {data:people}=await db.from('profiles').select('id,name,title,avatar_url').in('id',[...new Set(data.map(p=>p.user_id))]);
-    const who=Object.fromEntries((people||[]).map(x=>[x.id,x]));
-    list.innerHTML=data.map(p=>{const w=who[p.user_id]||{};return `<article class="card"><div class="row">${w.avatar_url?`<img class="avatar small" alt="" src="${esc(w.avatar_url)}">`:''}<div><b>${esc(w.name)}</b><br><small>${esc([w.title,p.area].filter(Boolean).join(', '))}</small></div></div><p>${esc(p.body)}</p>${p.price?`<b>${esc(p.price)}</b><br>`:''}${p.phone?`<a href="tel:${esc(p.phone)}">কল করুন</a>`:''}${p.images.map(i=>`<img loading="lazy" alt="" src="${esc(i)}">`).join('')}</article>`}).join('')||'<p>প্রথম পোস্টটি আপনি দিন।</p>'};
-  if(ready){
-    const text=el.querySelector('textarea'),price=el.querySelector('#price'),file=el.querySelector('#pics'),go=el.querySelector('button'),m=el.querySelector('[role=status]');
-    go.onclick=async()=>{const files=[...file.files].slice(0,4);if(!text.value.trim()&&!files.length){m.textContent='লেখা বা ছবি দিন।';return}
-      go.disabled=true;
-      try{const images=[];for(const f of files)images.push(await uploadPhoto(u.id,f));
-        const {error}=await db.from('posts').insert({body:text.value.trim(),price:price.value,phone:me.phone,area:me.area,lat:me.lat,lng:me.lng,images});if(error)throw error;
-        text.value=price.value=file.value='';m.textContent='পোস্ট হয়েছে।';await load();
-      }catch(e){m.textContent='পোস্ট হয়নি, আবার চেষ্টা করুন।'}
-      go.disabled=false};
-  }
-  await load();
+  if(!u){el.innerHTML='<div class="card"><p>ছবি বা ভিডিও আপলোড করতে আগে লগইন করুন।</p><a href="#account">লগইন / অ্যাকাউন্ট খুলুন</a></div>';return}
+  el.innerHTML=`<h2>ছবি বা ভিডিও আপলোড</h2>
+    <label>ছবি (সর্বোচ্চ ৩টি) অথবা একটি ভিডিও
+      <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
+    </label><small>ছবি: সর্বোচ্চ ৩টি। ভিডিও: একটি (MP4/WebM)।</small>
+    <input id="body" placeholder="কিছু লিখুন (ঐচ্ছিক)">
+    <select id="category"><option value="">ক্যাটাগরি (ঐচ্ছিক)</option><option>Content Creator</option><option>অন্যান্য</option></select>
+    <input id="area" placeholder="লোকেশন (ঐচ্ছিক)">
+    <input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)">
+    <button id="go">আপলোড করুন</button><p role="status"></p>`;
+  const file=el.querySelector('#media'),m=el.querySelector('[role=status]'),go=el.querySelector('#go');
+  go.onclick=async()=>{
+    const files=[...file.files],body=el.querySelector('#body').value.trim();
+    if(!files.length){m.textContent='একটি ছবি বা ভিডিও বেছে নিন।';return}
+    const isVideo=files[0].type.startsWith('video/');
+    if((isVideo&&files.length!==1)||(!isVideo&&(files.length>3||files.some(f=>!f.type.startsWith('image/'))))){m.textContent='একটি ভিডিও অথবা সর্বোচ্চ ৩টি ছবি দিন।';return}
+    if(files.some(f=>f.size>100*1024*1024)){m.textContent='প্রতিটি ফাইল ১০০ MB-এর কম হতে হবে।';return}
+    go.disabled=true;m.textContent='আপলোড হচ্ছে…';
+    try{
+      const urls=[];
+      for(const f of files){
+        if(f.type.startsWith('image/')) urls.push(await uploadPhoto(u.id,f));
+        else {const ext=f.name.split('.').pop().toLowerCase(),path=`${u.id}/${crypto.randomUUID()}.${ext}`;
+          const {error}=await db.storage.from('photos').upload(path,f,{contentType:f.type,upsert:false});if(error)throw error;
+          urls.push(db.storage.from('photos').getPublicUrl(path).data.publicUrl)}
+      }
+      const row={user_id:u.id,body,category:el.querySelector('#category').value||null,area:el.querySelector('#area').value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,media_type:isVideo?'video':'image'};
+      const {error}=await db.from('posts').insert(row);if(error)throw error;
+      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('#body').value='';el.querySelector('#area').value='';el.querySelector('#phone').value='';
+    }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
+    go.disabled=false;
+  };
 }};
