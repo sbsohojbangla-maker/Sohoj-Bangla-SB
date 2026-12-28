@@ -6,3 +6,4 @@
 - বিজ্ঞাপন অনুমোদন: Supabase > ads টেবিল > approved = true
 - চালাতে সার্ভার লাগবে: python3 -m http.server
 .
+.
