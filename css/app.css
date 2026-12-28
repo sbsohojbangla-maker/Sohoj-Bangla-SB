@@ -1,7 +1,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
 h1,h2{font-family:var(--head);line-height:1.35;font-size:1.15rem}
 /* হেডার: নিজের ছবি দিতে css/hero.jpg নামে আপলোড করুন */
-header{color:#fff;padding:14px 16px 16px;border-radius:0 0 24px 24px;background:linear-gradient(#06143099,#06143040),url(hero.jpg) center/cover,url(hero.svg) center bottom/cover}
+header{color:#fff;padding:14px 16px 16px;border-radius:0 0 24px 24px;background:linear-gradient(#06143099,#06143040),url(1798464916853.jpg) center/cover,url(hero.svg) center bottom/cover}
 header a{color:#fff;text-decoration:none;font:700 1.5rem var(--head)}header p{display:none;margin:8px 0;font-size:1.25rem;font-weight:600;text-shadow:0 1px 6px #0009}header p small{font-size:.9rem;font-weight:400}
 body[data-page=home] header p{display:block}
 header form{display:flex;gap:6px;margin-top:6px}header input{border:0}header button{width:auto;background:var(--mile);color:var(--mileink)}
