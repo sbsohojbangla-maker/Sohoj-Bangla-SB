@@ -1,17 +1,19 @@
-import {db,esc} from '../core.js';
-import {addFollow} from '../follow.js';
-import {track} from '../track.js';
+import {db,esc,bn,user} from '../core.js';
+import {openWatch,avatar} from '../watch.js';
+export async function loadVideos(userId){
+  let q=db.from('posts').select('id,body,category,area,phone,images,user_id').eq('media_type','video').order('created_at',{ascending:false}).limit(50);
+  if(userId)q=q.eq('user_id',userId);
+  const {data,error}=await q;if(error)throw error;
+  const ids=data.map(p=>p.user_id),[{data:people},{data:info}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',ids),db.rpc('video_info',{ids:data.map(p=>p.id)})]);
+  return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),post:p.id}));
+}
+export function cards(box,videos){
+  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান"><video muted playsinline preload="metadata" src="${esc(v.images[0])}#t=0.5"></video><span>▶</span></button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${bn(v.views||0)} ভিউ</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
+  box.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>openWatch(videos[b.dataset.i],videos));
+}
 export default {title:'ভিডিও',async render(el){
   el.innerHTML='<div class="head"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button></div><input type="search" placeholder="ভিডিও খুঁজুন" hidden><div class="posts"></div>';
   const q=el.querySelector('input');el.querySelector('button').onclick=()=>{q.hidden=!q.hidden;q.focus()};
   q.oninput=()=>el.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
-  const list=el.querySelector('.posts');
-  const {data,error}=await db.from('posts').select('id,body,category,area,phone,images,created_at,user_id').eq('media_type','video').order('created_at',{ascending:false}).limit(50);
-  if(error){list.textContent='ভিডিও লোড হয়নি।';return}
-  const ids=[...new Set((data||[]).map(p=>p.user_id))];
-  const {data:people}=ids.length?await db.from('profiles').select('id,name').in('id',ids):{data:[]};
-  const who=Object.fromEntries((people||[]).map(p=>[p.id,p.name]));
-  list.innerHTML=(data||[]).map(p=>`<article class="card"><b>${esc(who[p.user_id]||'ব্যবহারকারী')}</b><p>${esc(p.body||'')}</p><video data-id="${p.id}" controls playsinline preload="metadata" src="${esc(p.images?.[0]||'')}" style="width:100%;max-height:70vh;background:#000"></video><p><a href="${esc(p.images?.[0]||'')}" download>ভিডিও সংরক্ষণ</a></p><small>${esc([p.category,p.area].filter(Boolean).join(' · '))}</small>${p.phone?`<p><a href="tel:${esc(p.phone)}">যোগাযোগ</a></p>`:''}</article>`).join('')||'<p>এখনো কোনো ভিডিও আপলোড হয়নি।</p>';
-  list.querySelectorAll('video').forEach(v=>track(v,+v.dataset.id));
-  await addFollow(list,data||[]);
+  cards(el.querySelector('.posts'),await loadVideos());
 }};

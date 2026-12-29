@@ -6,7 +6,8 @@ import video from './pages/video.js';
 import food from './pages/food.js';
 import ads from './pages/ads.js';
 import account from './pages/profile.js';
-const pages={home,find,posts,video,food,ads,account};
+import person from './pages/user.js';
+const pages={user:person,home,find,posts,video,food,ads,account};
 const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
 const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
 async function route(){
@@ -22,3 +23,5 @@ const form=document.getElementById('search');
 form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;const h='#find/'+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#find'))form.hidden=true;route()});route();
 addEventListener('scroll',()=>{if(scrollY>40&&document.activeElement!==form[0])form.hidden=true},{passive:true});
+// একসাথে একটি ভিডিওই চলবে
+addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
