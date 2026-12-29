@@ -32,3 +32,7 @@ img.avatar,.avatar{display:block;width:88px;height:88px;border-radius:50%;object
 .head span{display:flex;gap:4px}input[hidden]{display:none}
 .preview{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.preview img,.preview video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.preview video{grid-column:1/-1;aspect-ratio:16/9;background:#000}
 nav small{font-size:.62rem}
+/* অ্যানালিটিক্স */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats b{display:block;font-size:1.6rem;color:var(--green)}
+.chart{display:flex;align-items:flex-end;gap:6px;margin-top:10px}.chart div{flex:1;text-align:center}.chart i{display:block;min-height:3px;background:var(--green);border-radius:6px 6px 0 0}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--mile)}

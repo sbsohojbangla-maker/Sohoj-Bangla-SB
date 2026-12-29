@@ -8,7 +8,7 @@ import ads from './pages/ads.js';
 import account from './pages/profile.js';
 const pages={home,find,posts,video,food,ads,account};
 const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
-const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
+const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
 async function route(){
   const [name,arg]=location.hash.slice(1).split('/').map(decodeURIComponent);
   const key=pages[name]?name:'home',el=document.createElement('div');
