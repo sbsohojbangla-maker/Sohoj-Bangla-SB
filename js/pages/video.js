@@ -1,9 +1,10 @@
 import {db,esc,bn,user} from '../core.js';
 import {openWatch,avatar} from '../watch.js';
-export async function loadVideos(userId,type='video',category){
+export async function loadVideos(userId,type='video',category,ids){
   let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng').order('created_at',{ascending:false}).limit(60);
   if(type)q=q.eq('media_type',type);
   if(category)q=q.eq('category',category);
+  if(ids)q=q.in('id',ids);
   if(userId)q=q.eq('user_id',userId);
   const {data,error}=await q;if(error)throw error;
   const ids=data.map(p=>p.user_id),[{data:people},{data:info}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',ids),db.rpc('video_info',{ids:data.map(p=>p.id)})]);

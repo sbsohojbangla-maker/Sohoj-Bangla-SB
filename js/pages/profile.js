@@ -4,8 +4,9 @@ import account from './account.js';
 import edit from './editprofile.js';
 import admin from './admin.js';
 import earn from './earn.js';
+import {loadVideos,cards} from './video.js';
 import analytics from './analytics.js';
-const menu=[['#account/service','আমার সেবা প্রোফাইল'],['#ads','বিজ্ঞাপন দিন'],['#account/myposts','আমার পোস্ট'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
+const menu=[['#account/myposts','আমার পোস্ট ও ভিডিও'],['#account/saved','সেভ করা'],['#account/history','হিস্টরি'],['#account/service','আমার সেবা প্রোফাইল'],['#ads','বিজ্ঞাপন দিন'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
 const lists={
   myposts:['আমার পোস্ট','posts',p=>esc(p.body||'ছবি পোস্ট')],
   myads:['আমার বিজ্ঞাপন','ads',a=>`${esc(a.title)}<br><small>${a.approved?'অনুমোদিত':'অনুমোদনের অপেক্ষায়'}</small>`],
@@ -18,6 +19,15 @@ export default {title:'প্রোফাইল',async render(el,arg){
   if(arg==='community'){el.innerHTML='<h2>কমিউনিটি</h2><div class="card">এই সুবিধা এখনো চালু হয়নি।</div>';return}
   if(arg==='analytics')return analytics.render(el);
   if(arg==='earn')return earn.render(el);
+  const media={myposts:'আমার পোস্ট ও ভিডিও',saved:'সেভ করা',history:'হিস্টরি'};
+  if(media[arg]){el.innerHTML=`<h2>${media[arg]}</h2><div class="posts">লোড হচ্ছে…</div>`;const box=el.querySelector('.posts');
+    try{let list;
+      if(arg==='myposts')list=await loadVideos(u.id,null);
+      else{const {data,error}=await db.from(arg).select('post_id').order('at',{ascending:false}).limit(60);if(error)throw error;
+        const ids=data.map(x=>x.post_id),all=ids.length?await loadVideos(null,null,null,ids):[];list=ids.map(i=>all.find(p=>p.post===i)).filter(Boolean)}
+      cards(box,list);if(!list.length)box.textContent='এখনো কিছু নেই।';
+    }catch{box.textContent='লোড হয়নি।'}
+    return}
   if(lists[arg]){const [title,table,row]=lists[arg],{data,error}=await db.from(table).select('*').eq('user_id',u.id).order('created_at',{ascending:false}).limit(50);
     el.innerHTML=`<h2>${title}</h2>`+(error?'লোড হয়নি।':data.map(x=>`<div class="card">${row(x)}</div>`).join('')||'<p>এখনো কিছু নেই।</p>');return}
   const {data:me}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
