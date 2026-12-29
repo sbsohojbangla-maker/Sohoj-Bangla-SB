@@ -7,7 +7,7 @@ export async function loadVideos(userId,type='video',category,ids){
   if(ids)q=q.in('id',ids);
   if(userId)q=q.eq('user_id',userId);
   const {data,error}=await q;if(error)throw error;
-  const ids=data.map(p=>p.user_id),[{data:people},{data:info}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',ids),db.rpc('video_info',{ids:data.map(p=>p.id)})]);
+  const uids=data.map(p=>p.user_id),[{data:people},{data:info}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',uids),db.rpc('video_info',{ids:data.map(p=>p.id)})]);
   return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),post:p.id}));
 }
 let pending;
