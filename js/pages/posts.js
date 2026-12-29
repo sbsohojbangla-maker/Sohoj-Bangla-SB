@@ -4,9 +4,9 @@ export default {title:'আপলোড',async render(el){
   const u=await user();
   if(!u){el.innerHTML='<div class="card"><p>ছবি বা ভিডিও আপলোড করতে আগে লগইন করুন।</p><a href="#account">লগইন / অ্যাকাউন্ট খুলুন</a></div>';return}
   el.innerHTML=`<h2>ছবি বা ভিডিও আপলোড</h2>
-    <label>ছবি (সর্বোচ্চ ৩টি) অথবা একটি ভিডিও
+    <label>যত ইচ্ছা ছবি অথবা একটি ভিডিও নির্বাচন করুন
       <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
-    </label><small>ছবি: সর্বোচ্চ ৩টি। ভিডিও: একটি (MP4/WebM)।</small>
+    </label><small>একসাথে একাধিক ছবি দিতে পারবেন। ভিডিও দিতে হলে শুধু একটি ভিডিও নির্বাচন করুন।</small>
     <input id="body" placeholder="কিছু লিখুন (ঐচ্ছিক)">
     <label for="category">ক্যাটাগরি (একটি নির্বাচন করুন)</label>
     <select id="category" size="6" required style="height:220px;overflow-y:auto">
@@ -20,15 +20,17 @@ export default {title:'আপলোড',async render(el){
   go.onclick=async()=>{
     const files=[...file.files],body=el.querySelector('#body').value.trim();
     const category=el.querySelector('#category').value;
-    if(!files.length){m.textContent='একটি ছবি বা ভিডিও বেছে নিন।';return}
+    if(!files.length){m.textContent='একটি বা একাধিক ছবি অথবা একটি ভিডিও বেছে নিন।';return}
     if(!category){m.textContent='একটি ক্যাটাগরি নির্বাচন করুন।';el.querySelector('#category').focus();return}
     const isVideo=files[0].type.startsWith('video/');
-    if((isVideo&&files.length!==1)||(!isVideo&&(files.length>3||files.some(f=>!f.type.startsWith('image/'))))){m.textContent='একটি ভিডিও অথবা সর্বোচ্চ ৩টি ছবি দিন।';return}
+    if((isVideo&&files.length!==1)||(!isVideo&&files.some(f=>!f.type.startsWith('image/')))){m.textContent='একসাথে শুধু ছবি অথবা একটি ভিডিও দিতে পারবেন।';return}
     if(files.some(f=>f.size>100*1024*1024)){m.textContent='প্রতিটি ফাইল ১০০ MB-এর কম হতে হবে।';return}
     go.disabled=true;m.textContent='আপলোড হচ্ছে…';
     try{
       const urls=[];
-      for(const f of files){
+      for(let i=0;i<files.length;i++){
+        const f=files[i];
+        m.textContent=`আপলোড হচ্ছে… (${i+1}/${files.length})`;
         if(f.type.startsWith('image/')) urls.push(await uploadPhoto(u.id,f));
         else {const ext=f.name.split('.').pop().toLowerCase(),path=`${u.id}/${crypto.randomUUID()}.${ext}`;
           const {error}=await db.storage.from('photos').upload(path,f,{contentType:f.type,upsert:false});if(error)throw error;
