@@ -6,7 +6,7 @@ export default {async render(el){
   <label>প্রোফাইল ছবি<input id="avatar" type="file" accept="image/*"></label><label>কভার ফটো<input id="cover" type="file" accept="image/*"></label>
   ${me?.area?`<p>বর্তমান এলাকা: ${esc(me.area)}</p><button type="button" id="move">লোকেশন বদলান</button>`:''}<div id="loc"${me?.area?' hidden':''}></div><button id="save">সেভ করুন</button><p role="status"></p>`;
   const $=s=>el.querySelector(s),where=areaPicker($('#loc')),m=$('[role=status]:last-of-type')||el.lastElementChild;
-  if($('#move'))$('#move').onclick=()=>{$('#loc').hidden=false};
+  if($('#move'))$('#move').onclick=()=>{$('#loc').hidden=false;$('#loc button').click()};
   $('#save').onclick=async()=>{
     const name=$('#name').value.trim(),phone=$('#phone').value.trim();
     if(!name||phone.length<11){m.textContent='নাম ও সঠিক মোবাইল নম্বর দিন।';return}

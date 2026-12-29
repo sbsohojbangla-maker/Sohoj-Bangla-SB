@@ -16,7 +16,11 @@ export function areaPicker(el){
   const unions=()=>{n.innerHTML=opts(['পুরো এলাকা',...thana()[3].map(x=>x[0])]);gps=null;msg.textContent=''};
   const upas=()=>{u.innerHTML=opts(locations[d.selectedIndex][1].map(x=>x[0]));unions()};
   d.onchange=upas;u.onchange=unions;n.onchange=()=>{gps=null;msg.textContent=''};upas();
-  btn.onclick=()=>navigator.geolocation.getCurrentPosition(p=>{gps=[p.coords.latitude,p.coords.longitude];msg.textContent='লোকেশন নেওয়া হয়েছে।'},()=>msg.textContent='লোকেশন পাওয়া যায়নি, তালিকা থেকে বাছুন।');
+  btn.onclick=()=>{msg.textContent='লোকেশন খোঁজা হচ্ছে…';
+    locate().then(x=>{d.selectedIndex=x.i;upas();u.selectedIndex=x.j;unions();n.selectedIndex=x.k;gps=[x.lat,x.lng];msg.textContent='লোকেশন বসানো হয়েছে: '+x.name},
+    ()=>msg.textContent='ফোনের Location চালু করে অনুমতি দিন, তারপর আবার চাপুন।')};
+  // আগে অনুমতি দেওয়া থাকলে নিজে থেকেই বসবে
+  navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted'&&!el.hidden)btn.click()});
   return ()=>{const x=n.selectedIndex?thana()[3][n.selectedIndex-1]:null,p=x||thana();
     return {lat:gps?gps[0]:p[1],lng:gps?gps[1]:p[2],area:[x?.[0],thana()[0],d.value].filter(Boolean).join(', ')}};
 }
@@ -36,4 +40,14 @@ export async function uploadPhoto(uid,file,onPct){
   c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
   const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));
   return putFile(`${uid}/${crypto.randomUUID()}.jpg`,blob,onPct);
+}
+
+// বর্তমান অবস্থান থেকে কাছের জায়গার নাম
+export function locate(){
+  return new Promise((ok,fail)=>navigator.geolocation.getCurrentPosition(p=>{
+    const me=[p.coords.latitude,p.coords.longitude];let best,min=Infinity;
+    locations.forEach(([district,thanas],i)=>thanas.forEach((t,j)=>[t,...t[3]].forEach((x,k)=>{
+      const far=km(me,[x[1],x[2]]);if(far<min){min=far;best={i,j,k,name:[...new Set([x[0],t[0],district])].join(', ')}}})));
+    ok({...best,lat:+me[0].toFixed(3),lng:+me[1].toFixed(3)});
+  },fail,{enableHighAccuracy:true,timeout:15000}));
 }

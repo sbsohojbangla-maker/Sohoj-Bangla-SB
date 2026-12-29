@@ -1,6 +1,5 @@
 import {db,esc,user,uploadPhoto,putFile} from '../core.js';
-import {A} from '../data/locations.js';
-import {km} from '../core.js';
+import {locate} from '../core.js';
 import {cats} from '../data/categories.js';
 export default {title:'আপলোড',async render(el){
   const u=await user();
@@ -25,10 +24,9 @@ export default {title:'আপলোড',async render(el){
   const areaBox=el.querySelector('#area'),gps=el.querySelector('#gps');
   areaBox.oninput=()=>spot=null;
   gps.onclick=()=>{m.textContent='লোকেশন খোঁজা হচ্ছে…';
-    navigator.geolocation.getCurrentPosition(p=>{const me=[p.coords.latitude,p.coords.longitude];let best=null,min=Infinity;
-      for(const [district,thanas] of A)for(const t of thanas)for(const x of [t,...t[3]]){const d=km(me,[x[1],x[2]]);if(d<min){min=d;best=[...new Set([x[0],t[0],district])].join(', ')}}
-      areaBox.value=best;spot={lat:+me[0].toFixed(3),lng:+me[1].toFixed(3)};m.textContent='লোকেশন যোগ হয়েছে। ভুল হলে ঠিক করে লিখুন।'},
-    ()=>m.textContent='লোকেশন পাওয়া যায়নি। ফোনের Location চালু করে অনুমতি দিন।',{enableHighAccuracy:true,timeout:15000})};
+    locate().then(x=>{areaBox.value=x.name;spot={lat:x.lat,lng:x.lng};m.textContent='লোকেশন যোগ হয়েছে।'},
+    ()=>m.textContent='ফোনের Location চালু করে অনুমতি দিন, তারপর আবার চাপুন।')};
+  areaBox.onfocus=()=>{if(!areaBox.value)gps.click()};
   go.onclick=async()=>{
     const files=[...file.files],body=el.querySelector('#body').value.trim();
     const category=el.querySelector('#category').value;
