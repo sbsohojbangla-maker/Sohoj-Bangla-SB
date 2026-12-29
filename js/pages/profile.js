@@ -3,6 +3,7 @@ const cam=(col,label)=>`<label class="cam ${col}">📷<input type="file" accept=
 import account from './account.js';
 import edit from './editprofile.js';
 import admin from './admin.js';
+import earn from './earn.js';
 import analytics from './analytics.js';
 const menu=[['#account/service','আমার সেবা প্রোফাইল'],['#ads','বিজ্ঞাপন দিন'],['#account/myposts','আমার পোস্ট'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
 const lists={
@@ -16,12 +17,13 @@ export default {title:'প্রোফাইল',async render(el,arg){
   if(arg==='edit')return edit.render(el);
   if(arg==='community'){el.innerHTML='<h2>কমিউনিটি</h2><div class="card">এই সুবিধা এখনো চালু হয়নি।</div>';return}
   if(arg==='analytics')return analytics.render(el);
-  if(arg==='earn'){el.innerHTML='<h2>আয় ও মনিটাইজেশন</h2><div class="card">এই সুবিধা এখনো চালু হয়নি।</div>';return}
+  if(arg==='earn')return earn.render(el);
   if(lists[arg]){const [title,table,row]=lists[arg],{data,error}=await db.from(table).select('*').eq('user_id',u.id).order('created_at',{ascending:false}).limit(50);
     el.innerHTML=`<h2>${title}</h2>`+(error?'লোড হয়নি।':data.map(x=>`<div class="card">${row(x)}</div>`).join('')||'<p>এখনো কিছু নেই।</p>');return}
   const {data:me}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
   const bg=me?.cover_url?` style="background-image:url('${esc(me.cover_url)}')"`:'';
   el.innerHTML=`<div class="cover"${bg}>${me?.cover_url?'':cam('cover_url','কভার ফটো দিন')}</div>${me?.avatar_url?`<img class="avatar" alt="" src="${esc(me.avatar_url)}">`:`<div class="avatar">${cam('avatar_url','প্রোফাইল ছবি দিন')}</div>`}<a class="edit" href="#account/edit">✏️ এডিট</a><p role="status"></p><h2>${esc(me?.name||u.email.split('@')[0])}</h2><p>@${esc(me?.handle)}</p><p>${esc([me?.title,me?.phone,me?.area].filter(Boolean).join(', '))}</p>${menu.map(([h,t])=>`<div class="card"><a href="${h}">${t} ›</a></div>`).join('')}<button>লগআউট</button>`;
+  if((await db.rpc('is_admin')).data)el.insertAdjacentHTML('afterbegin','<p><a class="edit" style="float:none" href="#account">← অ্যাডমিন ড্যাশবোর্ড</a></p>');
   el.querySelectorAll('[data-col]').forEach(i=>i.onchange=async()=>{
     if(!me){location.hash='#account/edit';return}
     const m=el.querySelector('[role=status]');m.textContent='ছবি আপলোড হচ্ছে…';
