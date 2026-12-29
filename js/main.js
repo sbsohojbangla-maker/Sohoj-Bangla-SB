@@ -1,6 +1,6 @@
 import home from './pages/home.js';
 import find from './pages/find.js';
-import posts from './pages/posts.js';
+import posts from './pages/posts.js?v=10';
 import video from './pages/video.js';
 import food from './pages/food.js';
 import ads from './pages/ads.js';
