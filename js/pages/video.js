@@ -1,19 +1,23 @@
 import {db,esc,bn,user} from '../core.js';
 import {openWatch,avatar} from '../watch.js';
-export async function loadVideos(userId){
-  let q=db.from('posts').select('id,body,category,area,phone,images,user_id').eq('media_type','video').order('created_at',{ascending:false}).limit(50);
+export async function loadVideos(userId,type='video',category){
+  let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng').order('created_at',{ascending:false}).limit(60);
+  if(type)q=q.eq('media_type',type);
+  if(category)q=q.eq('category',category);
   if(userId)q=q.eq('user_id',userId);
   const {data,error}=await q;if(error)throw error;
   const ids=data.map(p=>p.user_id),[{data:people},{data:info}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',ids),db.rpc('video_info',{ids:data.map(p=>p.id)})]);
   return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),post:p.id}));
 }
-export function cards(box,videos){
-  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান"><video muted playsinline preload="metadata" src="${esc(v.images[0])}#t=0.5"></video><span>▶</span></button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${bn(v.views||0)} ভিউ</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
-  box.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>openWatch(videos[b.dataset.i],videos));
+let pending;
+export function cards(box,videos,pick){
+  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`<video muted playsinline preload="metadata" src="${esc(v.images[0])}#t=0.5"></video><span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
+  box.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{const v=videos[b.dataset.i];if(pick&&v.media_type==='video'){pending=v;location.hash='#video'}else openWatch(v,videos)});
 }
 export default {title:'ভিডিও',async render(el){
   el.innerHTML='<div class="head"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button></div><input type="search" placeholder="ভিডিও খুঁজুন" hidden><div class="posts"></div>';
   const q=el.querySelector('input');el.querySelector('button').onclick=()=>{q.hidden=!q.hidden;q.focus()};
   q.oninput=()=>el.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
   cards(el.querySelector('.posts'),await loadVideos());
+  if(pending){const v=pending;pending=null;setTimeout(()=>openWatch(v,[v]))}
 }};
