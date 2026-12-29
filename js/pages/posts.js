@@ -34,7 +34,6 @@ export default {title:'আপলোড',async render(el){
     if(!category){m.textContent='একটি ক্যাটাগরি নির্বাচন করুন।';el.querySelector('#category').focus();return}
     const isVideo=files[0].type.startsWith('video/');
     if((isVideo&&files.length!==1)||(!isVideo&&files.some(f=>!f.type.startsWith('image/')))){m.textContent='একসাথে শুধু ছবি অথবা একটি ভিডিও দিতে পারবেন।';return}
-    if(files.some(f=>f.size>100*1024*1024)){m.textContent='প্রতিটি ফাইল ১০০ MB-এর কম হতে হবে।';return}
     go.disabled=true;m.textContent='আপলোড হচ্ছে…';
     try{
       const urls=[];
