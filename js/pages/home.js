@@ -5,6 +5,9 @@ const tile=c=>`<a href="#find/${encodeURIComponent(c)}">${esc(c)}</a>`;
 export default {title:'হোম',async render(el){
   const all=Object.keys(cats);
   el.innerHTML=`<div class="head"><h2>ক্যাটাগরি</h2><span><button class="more find" aria-label="খুঁজুন">🔍</button><button class="more all">সব দেখুন</button></span></div><div class="grid">${all.slice(0,FIRST).map(tile).join('')}</div><h2>সাম্প্রতিক ছবি</h2><div class="posts"></div><div class="ads"></div>`;
+  db.from('settings').select('notice,rules').single().then(({data:c})=>{if(!c)return;
+    if(c.notice)el.insertAdjacentHTML('afterbegin',`<div class="card">📢 ${esc(c.notice)}</div>`);
+    if(c.rules)el.insertAdjacentHTML('beforeend',`<details class="card"><summary>নিয়ম ও নীতিমালা</summary><p style="white-space:pre-wrap">${esc(c.rules)}</p></details>`)});
   const grid=el.querySelector('.grid'),btn=el.querySelector('.all');let open=false;
   btn.onclick=()=>{open=!open;grid.innerHTML=(open?all:all.slice(0,FIRST)).map(tile).join('');btn.textContent=open?'কম দেখুন':'সব দেখুন'};
   el.querySelector('.find').onclick=()=>{const f=document.getElementById('search');f.hidden=!f.hidden;if(!f.hidden){scrollTo(0,0);f[0].focus()}};

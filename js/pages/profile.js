@@ -2,6 +2,7 @@ import {db,esc,bn,user,uploadPhoto} from '../core.js';
 const cam=(col,label)=>`<label class="cam ${col}">📷<input type="file" accept="image/*" data-col="${col}" aria-label="${label}" hidden></label>`;
 import account from './account.js';
 import edit from './editprofile.js';
+import admin from './admin.js';
 import analytics from './analytics.js';
 const menu=[['#account/service','আমার সেবা প্রোফাইল'],['#ads','বিজ্ঞাপন দিন'],['#account/myposts','আমার পোস্ট'],['#account/myads','আমার বিজ্ঞাপন'],['#account/orders','আমার অর্ডার'],['#food','খাবার অর্ডার'],['#account/earn','আয় ও মনিটাইজেশন']];
 const lists={
@@ -11,6 +12,7 @@ const lists={
 export default {title:'প্রোফাইল',async render(el,arg){
   const u=await user();
   if(!u||arg==='service')return account.render(el);
+  if((!arg||arg==='admin')&&(await db.rpc('is_admin')).data)return admin.render(el);
   if(arg==='edit')return edit.render(el);
   if(arg==='community'){el.innerHTML='<h2>কমিউনিটি</h2><div class="card">এই সুবিধা এখনো চালু হয়নি।</div>';return}
   if(arg==='analytics')return analytics.render(el);
