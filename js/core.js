@@ -20,11 +20,20 @@ export function areaPicker(el){
   return ()=>{const x=n.selectedIndex?thana()[3][n.selectedIndex-1]:null,p=x||thana();
     return {lat:gps?gps[0]:p[1],lng:gps?gps[1]:p[2],area:[x?.[0],thana()[0],d.value].filter(Boolean).join(', ')}};
 }
-// ছবি ছোট করে আপলোড, ফেরত দেয় ছবির ঠিকানা
-export async function uploadPhoto(uid,file){
+
+// শতাংশসহ ফাইল আপলোড, ফেরত দেয় ফাইলের ঠিকানা
+export async function putFile(path,blob,onPct){
+  const token=(await db.auth.getSession()).data.session?.access_token;
+  await new Promise((ok,fail)=>{const x=new XMLHttpRequest();x.open('POST',`${SUPABASE_URL}/storage/v1/object/photos/${path}`);
+    x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('apikey',SUPABASE_KEY);x.setRequestHeader('Content-Type',blob.type);
+    x.upload.onprogress=e=>e.lengthComputable&&onPct?.(e.loaded/e.total);
+    x.onload=()=>x.status<300?ok():fail(new Error(x.responseText));x.onerror=()=>fail(new Error('network'));x.send(blob)});
+  return db.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
+// ছবি ছোট করে আপলোড
+export async function uploadPhoto(uid,file,onPct){
   const b=await createImageBitmap(file),r=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');
   c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
-  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8)),path=`${uid}/${crypto.randomUUID()}.jpg`;
-  const {error}=await db.storage.from('photos').upload(path,blob);if(error)throw error;
-  return db.storage.from('photos').getPublicUrl(path).data.publicUrl;
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));
+  return putFile(`${uid}/${crypto.randomUUID()}.jpg`,blob,onPct);
 }

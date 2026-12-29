@@ -1,4 +1,4 @@
-import {db,esc,user,uploadPhoto} from '../core.js';
+import {db,esc,user,uploadPhoto,putFile} from '../core.js';
 import {cats} from '../data/categories.js';
 export default {title:'আপলোড',async render(el){
   const u=await user();
@@ -7,6 +7,7 @@ export default {title:'আপলোড',async render(el){
     <label>যত ইচ্ছা ছবি অথবা একটি ভিডিও নির্বাচন করুন
       <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
     </label><small>একসাথে একাধিক ছবি দিতে পারবেন। ভিডিও দিতে হলে শুধু একটি ভিডিও নির্বাচন করুন।</small>
+    <div class="preview"></div>
     <input id="body" placeholder="কিছু লিখুন (ঐচ্ছিক)">
     <label for="category">ক্যাটাগরি (একটি নির্বাচন করুন)</label>
     <select id="category" size="6" required style="height:220px;overflow-y:auto">
@@ -17,6 +18,7 @@ export default {title:'আপলোড',async render(el){
     <input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)">
     <button id="go">আপলোড করুন</button><p role="status"></p>`;
   const file=el.querySelector('#media'),m=el.querySelector('[role=status]'),go=el.querySelector('#go');
+  file.onchange=()=>{el.querySelector('.preview').innerHTML=[...file.files].map(f=>f.type.startsWith('video/')?`<video controls playsinline src="${URL.createObjectURL(f)}"></video>`:`<img alt="" src="${URL.createObjectURL(f)}">`).join('');m.textContent=''};
   go.onclick=async()=>{
     const files=[...file.files],body=el.querySelector('#body').value.trim();
     const category=el.querySelector('#category').value;
@@ -30,15 +32,14 @@ export default {title:'আপলোড',async render(el){
       const urls=[];
       for(let i=0;i<files.length;i++){
         const f=files[i];
-        m.textContent=`আপলোড হচ্ছে… (${i+1}/${files.length})`;
-        if(f.type.startsWith('image/')) urls.push(await uploadPhoto(u.id,f));
+        const pct=x=>m.textContent=`আপলোড হচ্ছে… ${Math.round((i+x)/files.length*100)}% (${i+1}/${files.length})`;pct(0);
+        if(f.type.startsWith('image/')) urls.push(await uploadPhoto(u.id,f,pct));
         else {const ext=f.name.split('.').pop().toLowerCase(),path=`${u.id}/${crypto.randomUUID()}.${ext}`;
-          const {error}=await db.storage.from('photos').upload(path,f,{contentType:f.type,upsert:false});if(error)throw error;
-          urls.push(db.storage.from('photos').getPublicUrl(path).data.publicUrl)}
+          urls.push(await putFile(path,f,pct))}
       }
       const row={user_id:u.id,body,category,area:el.querySelector('#area').value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,media_type:isVideo?'video':'image'};
       const {error}=await db.from('posts').insert(row);if(error)throw error;
-      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('#body').value='';el.querySelector('#category').value='';el.querySelector('#area').value='';el.querySelector('#phone').value='';
+      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';el.querySelector('#category').value='';el.querySelector('#area').value='';el.querySelector('#phone').value='';
     }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
     go.disabled=false;
   };

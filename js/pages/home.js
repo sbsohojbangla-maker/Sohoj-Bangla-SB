@@ -4,9 +4,10 @@ const FIRST=8;
 const tile=c=>`<a href="#find/${encodeURIComponent(c)}">${esc(c)}</a>`;
 export default {title:'হোম',async render(el){
   const all=Object.keys(cats);
-  el.innerHTML=`<div class="head"><h2>ক্যাটাগরি</h2><button class="more">সব দেখুন</button></div><div class="grid">${all.slice(0,FIRST).map(tile).join('')}</div><h2>সাম্প্রতিক ছবি</h2><div class="posts"></div><div class="ads"></div>`;
-  const grid=el.querySelector('.grid'),btn=el.querySelector('button');let open=false;
+  el.innerHTML=`<div class="head"><h2>ক্যাটাগরি</h2><span><button class="more find" aria-label="খুঁজুন">🔍</button><button class="more all">সব দেখুন</button></span></div><div class="grid">${all.slice(0,FIRST).map(tile).join('')}</div><h2>সাম্প্রতিক ছবি</h2><div class="posts"></div><div class="ads"></div>`;
+  const grid=el.querySelector('.grid'),btn=el.querySelector('.all');let open=false;
   btn.onclick=()=>{open=!open;grid.innerHTML=(open?all:all.slice(0,FIRST)).map(tile).join('');btn.textContent=open?'কম দেখুন':'সব দেখুন'};
+  el.querySelector('.find').onclick=()=>{const f=document.getElementById('search');f.hidden=!f.hidden;if(!f.hidden){scrollTo(0,0);f[0].focus()}};
   const list=el.querySelector('.posts');
   const {data,error}=await db.from('posts').select('id,body,category,area,phone,images,media_type,created_at,user_id').eq('media_type','image').order('created_at',{ascending:false}).limit(40);
   if(error)list.textContent='ছবি লোড হয়নি।';

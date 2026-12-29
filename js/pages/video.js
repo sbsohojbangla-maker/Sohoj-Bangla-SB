@@ -1,6 +1,8 @@
 import {db,esc} from '../core.js';
 export default {title:'ভিডিও',async render(el){
-  el.innerHTML='<h2>ভিডিও</h2><div class="posts"></div>';
+  el.innerHTML='<div class="head"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button></div><input type="search" placeholder="ভিডিও খুঁজুন" hidden><div class="posts"></div>';
+  const q=el.querySelector('input');el.querySelector('button').onclick=()=>{q.hidden=!q.hidden;q.focus()};
+  q.oninput=()=>el.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
   const list=el.querySelector('.posts');
   const {data,error}=await db.from('posts').select('id,body,category,area,phone,images,created_at,user_id').eq('media_type','video').order('created_at',{ascending:false}).limit(50);
   if(error){list.textContent='ভিডিও লোড হয়নি।';return}

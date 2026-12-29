@@ -28,3 +28,7 @@ img.avatar,.avatar{display:block;width:88px;height:88px;border-radius:50%;object
 .cover{position:relative}.cam{cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);box-shadow:var(--shadow)}
 .cover .cam{position:absolute;right:8px;bottom:8px}.avatar .cam{margin:23px auto;box-shadow:none}
 .edit{float:right;margin-top:8px;padding:4px 12px;border:1px solid var(--green);border-radius:99px;color:var(--green);text-decoration:none}
+#search{display:flex;gap:6px;margin:8px}#search[hidden]{display:none}#search input{margin:0}#search button{width:auto;margin:0}
+.head span{display:flex;gap:4px}input[hidden]{display:none}
+.preview{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.preview img,.preview video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.preview video{grid-column:1/-1;aspect-ratio:16/9;background:#000}
+nav small{font-size:.62rem}
