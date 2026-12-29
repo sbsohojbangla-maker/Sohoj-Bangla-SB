@@ -13,7 +13,7 @@ export default {title:'হোম',async render(el){
   btn.onclick=()=>{open=!open;grid.innerHTML=(open?all:all.slice(0,FIRST)).map(tile).join('');btn.textContent=open?'কম দেখুন':'সব দেখুন'};
   el.querySelector('.find').onclick=()=>{const f=document.getElementById('search');f.hidden=!f.hidden;if(!f.hidden){scrollTo(0,0);f[0].focus()}};
   const list=el.querySelector('.posts');
-  try{const [vids,pics]=await Promise.all([loadVideos(null,'video'),loadVideos(null,'image')]),mix=[];
+  try{const [vids,pics]=await Promise.all([loadVideos(null,'video',null,null,7),loadVideos(null,'image',null,null,14)]),mix=[];
     while(vids.length||pics.length){mix.push(...vids.splice(0,1),...pics.splice(0,2))} // ভিডিও ও ছবি মিশিয়ে
     cards(list,mix,true)}catch{list.textContent='পোস্ট লোড হয়নি।'}
   const {data:ads}=await db.from('ads').select('title,area').eq('approved',true).limit(5);

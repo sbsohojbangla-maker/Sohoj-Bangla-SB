@@ -1,7 +1,7 @@
 import {db,esc,bn,user} from '../core.js';
 import {openWatch,avatar} from '../watch.js';
-export async function loadVideos(userId,type='video',category,ids){
-  let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng').order('created_at',{ascending:false}).limit(60);
+export async function loadVideos(userId,type='video',category,ids,limit=60){
+  let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng').order('created_at',{ascending:false}).limit(limit);
   if(type)q=q.eq('media_type',type);
   if(category)q=q.eq('category',category);
   if(ids)q=q.in('id',ids);
@@ -12,7 +12,10 @@ export async function loadVideos(userId,type='video',category,ids){
 }
 let pending;
 export function cards(box,videos,pick){
-  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`<video muted playsinline preload="metadata" src="${esc(v.images[0])}#t=0.5"></video><span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
+  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video><span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
+  // ভিডিও স্ক্রিনের কাছে এলে তবেই লোড হবে
+  const seen=new IntersectionObserver(list=>list.forEach(x=>{if(!x.isIntersecting)return;x.target.preload='metadata';x.target.load();seen.unobserve(x.target)}),{rootMargin:'200px'});
+  box.querySelectorAll('video').forEach(v=>seen.observe(v));
   box.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{const v=videos[b.dataset.i];if(pick&&v.media_type==='video'){pending=v;location.hash='#video'}else openWatch(v,videos)});
 }
 export default {title:'ভিডিও',async render(el){
