@@ -1,4 +1,6 @@
 import {db,esc,user,uploadPhoto,putFile} from '../core.js';
+import {A} from '../data/locations.js';
+import {km} from '../core.js';
 import {cats} from '../data/categories.js';
 export default {title:'আপলোড',async render(el){
   const u=await user();
@@ -14,11 +16,19 @@ export default {title:'আপলোড',async render(el){
       <option value="">ক্যাটাগরি নির্বাচন করুন</option>${Object.keys(cats).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
     </select>
     <small>সব ক্যাটাগরি দেখতে এই তালিকাটি ওপর-নিচে স্ক্রল করুন।</small>
-    <input id="area" placeholder="লোকেশন (ঐচ্ছিক)">
+    <button type="button" id="gps">📍 আমার লোকেশন যোগ করুন</button><input id="area" placeholder="লোকেশন (ঐচ্ছিক)">
     <input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)">
     <button id="go">আপলোড করুন</button><p role="status"></p>`;
   const file=el.querySelector('#media'),m=el.querySelector('[role=status]'),go=el.querySelector('#go');
   file.onchange=()=>{el.querySelector('.preview').innerHTML=[...file.files].map(f=>f.type.startsWith('video/')?`<video controls playsinline src="${URL.createObjectURL(f)}"></video>`:`<img alt="" src="${URL.createObjectURL(f)}">`).join('');m.textContent=''};
+  let spot=null;
+  const areaBox=el.querySelector('#area'),gps=el.querySelector('#gps');
+  areaBox.oninput=()=>spot=null;
+  gps.onclick=()=>{m.textContent='লোকেশন খোঁজা হচ্ছে…';
+    navigator.geolocation.getCurrentPosition(p=>{const me=[p.coords.latitude,p.coords.longitude];let best=null,min=Infinity;
+      for(const [district,thanas] of A)for(const t of thanas)for(const x of [t,...t[3]]){const d=km(me,[x[1],x[2]]);if(d<min){min=d;best=[...new Set([x[0],t[0],district])].join(', ')}}
+      areaBox.value=best;spot={lat:+me[0].toFixed(3),lng:+me[1].toFixed(3)};m.textContent='লোকেশন যোগ হয়েছে। ভুল হলে ঠিক করে লিখুন।'},
+    ()=>m.textContent='লোকেশন পাওয়া যায়নি। ফোনের Location চালু করে অনুমতি দিন।',{enableHighAccuracy:true,timeout:15000})};
   go.onclick=async()=>{
     const files=[...file.files],body=el.querySelector('#body').value.trim();
     const category=el.querySelector('#category').value;
@@ -37,9 +47,9 @@ export default {title:'আপলোড',async render(el){
         else {const ext=f.name.split('.').pop().toLowerCase(),path=`${u.id}/${crypto.randomUUID()}.${ext}`;
           urls.push(await putFile(path,f,pct))}
       }
-      const row={user_id:u.id,body,category,area:el.querySelector('#area').value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,media_type:isVideo?'video':'image'};
+      const row={user_id:u.id,body,category,area:el.querySelector('#area').value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,...spot,media_type:isVideo?'video':'image'};
       const {error}=await db.from('posts').insert(row);if(error)throw error;
-      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';el.querySelector('#category').value='';el.querySelector('#area').value='';el.querySelector('#phone').value='';
+      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';el.querySelector('#category').value='';el.querySelector('#area').value='';spot=null;el.querySelector('#phone').value='';
     }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
     go.disabled=false;
   };
