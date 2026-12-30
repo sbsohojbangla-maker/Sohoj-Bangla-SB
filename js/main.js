@@ -26,4 +26,3 @@ addEventListener('scroll',()=>{if(scrollY>40&&document.activeElement!==form[0])f
 // একসাথে একটি ভিডিওই চলবে
 addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
 import './upbar.js';
-import './banner.js';
