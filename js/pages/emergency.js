@@ -152,7 +152,7 @@ export default {async render(root){
   categorySearch.hidden=false;
   categoryOptions.innerHTML='<small style="opacity:.75">এই ক্যাটাগরির পাওয়া সেবা ও প্রতিষ্ঠান নিচে দেখানো হবে। সার্চ বারে নাম, ঠিকানা বা ফোন লিখে খুঁজুন।</small>';
  };
- const openCategory=k=>{seq++;voiceType=null;voiceCallIntent=false;selected=k;categorySearch.value='';drawFilters();if(position||place.value.trim())runSearch();else results.innerHTML='<p>এই ক্যাটাগরির সেবা দেখতে শহর/এলাকা লিখে সার্চ করুন অথবা GPS চাপুন।</p>';};
+ const openCategory=k=>{seq++;voiceType=null;voiceCallIntent=false;selected=k;categorySearch.value='';drawFilters();if(k==='sim')return;if(position||place.value.trim())runSearch();else results.innerHTML='<p>এই ক্যাটাগরির সেবা দেখতে শহর/এলাকা লিখে সার্চ করুন অথবা GPS চাপুন।</p>';};
  const filterVisibleResults=()=>{const q=(categorySearch.value||'').trim().toLowerCase();results.querySelectorAll('[data-place-card]').forEach(card=>{card.hidden=!!q&&!card.dataset.search.includes(q)});};
  categorySearch.oninput=filterVisibleResults;
  $('#eh-back',root).onclick=()=>{seq++;voiceType=null;voiceCallIntent=false;selected=null;drawFilters();results.innerHTML='<p>একটি ক্যাটাগরি বেছে নিন।</p>'};
