@@ -15,13 +15,27 @@
     const s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=gtReady';document.head.append(s);
   }
   const view=document.getElementById('view');if(!view)return;
+  // হোম পেজে "সব দেখুন"-এর পাশের ছোট ভাষা বাটন
+  const quick=()=>{
+    const row=view.querySelector('.head .all')?.parentElement;
+    if(!row||row.querySelector('.lang-quick'))return;
+    const w=document.createElement('label');w.className='lang-quick notranslate';w.title='ভাষা / Language';
+    w.style.cssText='position:relative;display:inline-block;padding:4px 10px;font-size:1.2rem;cursor:pointer;vertical-align:middle';
+    w.innerHTML='<span aria-hidden="true">🌐</span><select aria-label="ভাষা / Language" style="position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer"></select>';
+    fill(w.querySelector('select'));
+    row.append(w);
+  };
+  const fill=sel=>{
+    for(const [k,n] of Object.entries(langs))sel.add(new Option(n,k,false,k===saved));
+    sel.onchange=()=>{try{localStorage.setItem('sb-lang',sel.value)}catch{}location.reload()};
+  };
   const place=()=>{
+    quick();
     if(!view.querySelector('.cover')||view.querySelector('.lang'))return;
     const d=document.createElement('div');d.className='card lang notranslate';
     d.innerHTML='<label>🌐 ভাষা / Language <select style="font:inherit;padding:8px;max-width:100%"></select></label>';
     const sel=d.querySelector('select');
-    for(const [k,n] of Object.entries(langs))sel.add(new Option(n,k,false,k===saved));
-    sel.onchange=()=>{try{localStorage.setItem('sb-lang',sel.value)}catch{}location.reload()};
+    fill(sel);
     const out=view.querySelector(':scope > button');out?out.before(d):view.append(d);
   };
   new MutationObserver(place).observe(view,{childList:true,subtree:true});place();
