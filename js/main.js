@@ -10,7 +10,7 @@ import person from './pages/user.js';
 import emergency from './pages/emergency.js';
 const pages={user:person,home,find,posts,video,food,ads,account,emergency};
 const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['posts','＋','আপলোড'],['emergency','🆘','Emergency Help'],['account','♙','প্রোফাইল']];
-const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
+const tools=[['home','⌂','হোম'],['emergency','🆘','Emergency Help'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
 async function route(){
   const [name,arg]=location.hash.slice(1).split('/').map(decodeURIComponent);
   const key=pages[name]?name:'home',el=document.createElement('div');
