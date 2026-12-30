@@ -16,7 +16,7 @@ export default {async render(root){
  <section class="eh" style="max-width:850px;margin:auto;padding:14px;color:var(--text,#222)">
   <header style="display:flex;align-items:center;gap:10px;margin:4px 0 14px"><span style="font-size:30px">🆘</span><div><h2 style="margin:0;font-size:22px">Emergency Help</h2><small style="opacity:.7">জরুরি সেবা খুঁজুন — আপনার অবস্থান বা শহর ব্যবহার করুন</small></div></header>
   <div style="padding:13px;border-radius:14px;background:var(--card,#f3f4f6);margin-bottom:12px">
-   <label>দেশ / Country</label><select id="eh-country" style="display:block;width:100%;padding:12px;margin:6px 0 10px;border-radius:9px"></select>
+   <label>দেশ / Country</label><input id="eh-country-search" type="search" placeholder="দেশের নাম লিখে খুঁজুন…" style="display:block;width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #aaa"><select id="eh-country" style="display:block;width:100%;padding:12px;margin:6px 0 10px;border-radius:9px"></select>
    <label>শহর / এলাকা (GPS না দিলেও চলবে)</label><div style="display:flex;gap:7px;margin:6px 0"><input id="eh-place" placeholder="শহর, জেলা বা এলাকার নাম" style="min-width:0;flex:1;padding:12px;border-radius:9px;border:1px solid #aaa"><button id="eh-gps" type="button">📍 GPS</button></div>
    <div style="display:flex;gap:7px;flex-wrap:wrap"><button id="eh-search" type="button" style="flex:1">কাছের সেবা খুঁজুন</button><button id="eh-voice" type="button">🎙️ ভয়েস</button></div>
    <small id="eh-status" role="status" style="display:block;margin-top:8px;opacity:.8"></small>
@@ -71,9 +71,7 @@ export default {async render(root){
  const drawFilters=()=>{
   if(selected==='all'){categoryHome.hidden=false;categoryPage.hidden=true;categoryGrid.innerHTML=TYPES.map(([k,n])=>`<button type="button" data-type="${k}" style="min-height:82px;padding:14px 10px;border:1px solid #aab;border-radius:13px;background:var(--card,#f3f4f6);color:var(--text,#222);font-size:16px;font-weight:750;text-align:center">${k==='all'?'🔎':'🆘'}<br>${n}</button>`).join('');categoryGrid.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>openCategory(b.dataset.type));return;}
   categoryHome.hidden=true;categoryPage.hidden=false;const label=TYPES.find(x=>x[0]===selected)?.[1]||'জরুরি সেবা';categoryTitle.textContent=label+' — সেবা খুঁজুন';
-  const opts=selected==='hospital'||selected==='clinic'?['সব প্রতিষ্ঠান','সরকারি','বেসরকারি','২৪ ঘণ্টা']:selected==='police'?['সব থানা/পুলিশ','জরুরি পুলিশ সহায়তা']:selected==='fire'?['সব ফায়ার স্টেশন','ফায়ার সার্ভিস']:selected==='ambulance'?['সব অ্যাম্বুলেন্স','হাসপাতাল অ্যাম্বুলেন্স']:['সব অপশন'];
-  categoryOptions.innerHTML=opts.map((x,i)=>`<button type="button" data-opt="${i}" style="padding:7px 11px;border:1px solid #888;border-radius:18px;background:transparent;color:inherit">${x}</button>`).join('');
-  categoryOptions.querySelectorAll('button').forEach(b=>b.onclick=()=>{categorySearch.value=b.dataset.opt==='0'?'':b.textContent;filterVisibleResults()});
+  categoryOptions.innerHTML='<small style="opacity:.75">এই ক্যাটাগরির পাওয়া সেবা ও প্রতিষ্ঠান নিচে দেখানো হবে। সার্চ বারে নাম, ঠিকানা বা ফোন লিখে খুঁজুন।</small>';
  };
  const openCategory=k=>{selected=k;categorySearch.value='';drawFilters();if(position)searchPlaces();else results.innerHTML='<p>এই ক্যাটাগরির সেবা দেখতে শহর/এলাকা লিখে সার্চ করুন অথবা GPS চাপুন।</p>';};
  const filterVisibleResults=()=>{const q=(categorySearch.value||'').trim().toLowerCase();results.querySelectorAll('[data-place-card]').forEach(card=>{card.hidden=!!q&&!card.dataset.search.includes(q)});};
