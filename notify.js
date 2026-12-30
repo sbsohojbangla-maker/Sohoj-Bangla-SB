@@ -11,7 +11,7 @@ const panel=document.createElement('dialog');
 panel.style.cssText='width:min(92vw,480px);max-height:75vh;border:0;border-radius:16px;padding:16px';
 document.body.append(bar,panel);
 const who=x=>esc(people[x.actor]||'একজন');
-function paint(){document.querySelectorAll('.bell').forEach(b=>b.textContent=unread()?`🔔 ${unread()}`:'🔔')}
+function paint(){document.querySelectorAll('.bell').forEach(b=>b.innerHTML=`<i>🔔${unread()?' '+unread():''}</i><small>নোটিফিকেশন</small>`)}
 function openPanel(){
   bar.hidden=true;
   panel.innerHTML='<h3>নোটিফিকেশন</h3>'+(!me?'<p>দেখতে হলে লগইন করুন।</p>':items.length?items.map((x,i)=>`<p><button type="button" data-i="${i}" style="width:100%;text-align:left;padding:10px;font:inherit">${x.seen?'':'🔴 '}${who(x)} নতুন পোস্ট বা ভিডিও দিয়েছেন</button></p>`).join(''):'<p>এখনো কোনো নোটিফিকেশন নেই। কাউকে ফলো করলে তার নতুন ভিডিওর খবর এখানে আসবে।</p>')+'<button type="button" data-close>বন্ধ করুন</button>';
@@ -37,8 +37,10 @@ function place(){
   const all=document.querySelector('#view .head .all');
   if(!all||all.parentElement.querySelector('.bell'))return;
   const bell=btn('🔔',openPanel);bell.classList.add('bell');bell.setAttribute('aria-label','নোটিফিকেশন');
-  all.parentElement.prepend(bell,btn('💬 কমিউনিটি',()=>location.href='community.html'));
-  all.closest('.head').style.flexWrap='wrap';paint();
+  const community=btn('',()=>location.href='community.html');
+  community.innerHTML='<i>💬</i><small>কমিউনিটি</small>';
+  all.parentElement.prepend(bell,community);
+  paint();
 }
 new MutationObserver(place).observe(document.getElementById('view'),{childList:true,subtree:true});
 place();load();
