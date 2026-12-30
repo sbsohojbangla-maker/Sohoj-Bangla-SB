@@ -30,6 +30,15 @@ function ownerButtons(card,v){
     card.remove()};
   card.append(row);
 }
+// অন্যের পোস্টে রিপোর্ট বাটন
+function reportButton(card,v){
+  const b=document.createElement('button');b.type='button';b.textContent='🚩 রিপোর্ট';
+  b.onclick=async()=>{const reason=(prompt('কেন রিপোর্ট করছেন?')||'').trim();if(!reason)return;
+    if(reason.length<3){alert('কারণটা একটু খুলে লিখুন।');return}
+    b.disabled=true;const {error}=await db.from('reports').insert({post_id:v.post,reason:reason.slice(0,500)});
+    if(!error||error.code==='23505')b.textContent='✓ রিপোর্ট জমা আছে';else{b.disabled=false;alert('রিপোর্ট পাঠানো যায়নি।')}};
+  card.append(b);
+}
 let pending;
 export function cards(box,videos,pick){
   box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video><span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
@@ -38,7 +47,7 @@ export function cards(box,videos,pick){
   box.querySelectorAll('video').forEach(v=>seen.observe(v));
   box.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{const v=videos[b.dataset.i];if(pick&&v.media_type==='video'){pending=v;location.hash='#video'}else openWatch(v,videos)});
   const items=[...box.querySelectorAll('article')];
-  if(!pick)user().then(u=>u&&items.forEach((a,i)=>{if(videos[i].user_id===u.id)ownerButtons(a,videos[i])}));
+  if(!pick)user().then(u=>u&&items.forEach((a,i)=>{if(videos[i].user_id===u.id)ownerButtons(a,videos[i]);else reportButton(a,videos[i])}));
 }
 export default {title:'ভিডিও',async render(el){
   el.innerHTML='<div class="head"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button></div><input type="search" placeholder="ভিডিও খুঁজুন" hidden><div class="posts"></div>';
