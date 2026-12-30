@@ -131,9 +131,15 @@ export default {async render(root){
  countrySearch.oninput=()=>{const old=country.value;renderCountryOptions();if(country.value&&country.value!==old)country.onchange()};
  const loadNumbers=async()=>{
   const my=++numberSeq;numberData=[];
-  const {data,error}=await db.from('emergency_numbers').select('*').eq('country_code',country.value).eq('verification_status','verified').order('service_type');
-  if(my!==numberSeq)return;
-  numberData=data||[];renderNumbers(error);
+  try{
+   const {data,error}=await db.from('emergency_numbers').select('*').eq('country_code',country.value).eq('verification_status','verified').order('service_type');
+   if(my!==numberSeq)return;
+   numberData=data||[];renderNumbers(error);
+  }catch(error){
+   if(my!==numberSeq)return;
+   console.error('Emergency numbers unavailable:',error);
+   numberData=[];renderNumbers(error);
+  }
  };
  const numbersFor=type=>{if(!type||type==='all')return numberData;const order=NUMBERS[type]||['general'];return numberData.filter(n=>order.includes(n.service_type)).sort((a,b)=>order.indexOf(a.service_type)-order.indexOf(b.service_type))};
  const renderNumbers=error=>{
