@@ -89,12 +89,24 @@ export default {async render(root){
   banglalink:{name:'Banglalink',codes:[['মূল ব্যালেন্স চেক','*124#'],['নিজের নম্বর','*511#'],['ইন্টারনেট ব্যালেন্স','*5000*500#'],['মিনিট ব্যালেন্স','*124*2#'],['SMS ব্যালেন্স','*124*3#'],['অফার মেনু','*888#'],['ইমার্জেন্সি ব্যালেন্স','*121*5#'],['কাস্টমার কেয়ার','121']]},
   teletalk:{name:'Teletalk',codes:[['মূল ব্যালেন্স / প্যাকেজ ব্যালেন্স','*152#'],['নিজের নম্বর','*551#'],['ইন্টারনেট, মিনিট ও SMS তথ্য','*152#'],['প্যাকেজ ও সার্ভিস মেনু','*111#'],['ইমার্জেন্সি ব্যালেন্স','*1122#'],['কাস্টমার কেয়ার','121']]}
  };
+ let simCodesLive=false;
+ const loadVerifiedSimCodes=async()=>{
+  try{
+   const {data,error}=await db.from('sim_ussd_codes').select('operator,category,label,code,source_url,verified_at').eq('verification_status','verified').order('operator').order('category');
+   if(error)throw error;
+   if(!Array.isArray(data)||!data.length)return;
+   const next={};
+   for(const row of data){if(!simCodeData[row.operator])continue;(next[row.operator]??={name:simCodeData[row.operator].name,codes:[]}).codes.push([row.label,row.code]);}
+   for(const key of Object.keys(next))simCodeData[key]=next[key];
+   simCodesLive=true;
+  }catch(e){console.warn('Verified SIM codes unavailable; showing existing list.',e)}
+ };
  const simGrid=$('#eh-sim-grid',root),simCodes=$('#eh-sim-codes',root);
  simGrid.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{
   const op=simCodeData[b.dataset.sim];if(!op)return;
   simGrid.querySelectorAll('[data-sim]').forEach(x=>x.style.borderColor=x===b?'#15945f':'');
   simCodes.hidden=false;
-  simCodes.innerHTML='<h3>'+esc(op.name)+' — কোড তালিকা</h3>'+op.codes.map(([label,code])=>'<article class="eh-place" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>'+esc(label)+'</b><div style="font-size:21px;font-weight:800;letter-spacing:.4px">'+esc(code)+'</div></div><div style="display:flex;gap:6px"><button type="button" data-sim-copy="'+esc(code)+'">কপি</button><button type="button" data-sim-dial="'+esc(code)+'">ডায়াল</button></div></article>').join('');
+  simCodes.innerHTML='<h3>'+esc(op.name)+' — কোড তালিকা</h3><small style="display:block;margin-bottom:8px">'+(simCodesLive?'ডেটাবেজে যাচাইকৃত সর্বশেষ তালিকা':'প্রাথমিক তালিকা — অপারেটরের সঙ্গে কোড মিলিয়ে নিন')+'</small>'+op.codes.map(([label,code])=>'<article class="eh-place" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>'+esc(label)+'</b><div style="font-size:21px;font-weight:800;letter-spacing:.4px">'+esc(code)+'</div></div><div style="display:flex;gap:6px"><button type="button" data-sim-copy="'+esc(code)+'">কপি</button><button type="button" data-sim-dial="'+esc(code)+'">ডায়াল</button></div></article>').join('');
   simCodes.querySelectorAll('[data-sim-copy]').forEach(x=>x.onclick=async()=>{const code=x.dataset.simCopy;try{await navigator.clipboard.writeText(code);x.textContent='কপি হয়েছে';}catch{const t=document.createElement('textarea');t.value=code;root.appendChild(t);t.select();document.execCommand('copy');t.remove();x.textContent='কপি হয়েছে';}});
   simCodes.querySelectorAll('[data-sim-dial]').forEach(x=>x.onclick=()=>{const code=x.dataset.simDial;if(confirm('এই কোডটি ডায়াল করতে চান? '+code)){location.href='tel:'+encodeURIComponent(code)}});
  });
@@ -199,5 +211,5 @@ export default {async render(root){
  country.onchange=()=>{seq++;voiceType=null;position=null;place.value='';results.innerHTML='<p>এই দেশের শহর লিখে সার্চ করুন অথবা GPS চাপুন।</p>';loadNumbers()};
  $('#eh-fillgps',root).onclick=async()=>{try{const p=await getPosition();await syncCountryFromGPS(p);$('#eh-add [name=lat]',root).value=p.lat;$('#eh-add [name=lon]',root).value=p.lon}catch{alert('GPS অনুমতি দিন অথবা অক্ষাংশ-দ্রাঘিমাংশ লিখুন।')}};
  $('#eh-add',root).onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const u=await user();if(!u){$('#eh-add-status',root).textContent='জমা দিতে আগে লগইন করুন।';return}const f=new FormData(form),payload={country_code:country.value,name:String(f.get('name')).trim(),service_type:f.get('service_type'),phone:String(f.get('phone')).trim()||null,address:String(f.get('address')).trim(),latitude:+f.get('lat'),longitude:+f.get('lon'),source:'user_submitted',verification_status:'user_submitted',submitted_by:u.id,is_active:true};const msg=$('#eh-add-status',root);msg.textContent='জমা হচ্ছে…';const {error}=await db.from('emergency_places').insert(payload);if(error){console.error(error);msg.textContent='জমা হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।'}else{msg.textContent='সবার জন্য জমা হয়েছে। “ব্যবহারকারী জমা” হিসেবে দেখানো হবে।';form.reset();if(position)searchPlaces()}};
- await fillCountries();drawFilters();await loadNumbers();
+ await fillCountries();drawFilters();await loadNumbers();await loadVerifiedSimCodes();
 }};
