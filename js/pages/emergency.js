@@ -81,6 +81,7 @@ export default {async render(root){
   <p style="font-size:12px;opacity:.7;margin-top:14px">তথ্যের উৎস: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> ও ব্যবহারকারীদের জমা। জরুরি নম্বর কেবল যাচাইকৃত উৎস থাকলে দেখানো হবে। এই ডিরেক্টরি জরুরি পরিষেবা পাঠায় না; ফোন করার আগে নম্বর ও সেবা নিশ্চিত করুন।</p>
  </section>`;
  const country=$('#eh-country',root),countrySearch=$('#eh-country-search',root),place=$('#eh-place',root),status=$('#eh-status',root),results=$('#eh-results',root),numbers=$('#eh-numbers',root);
+ const COUNTRY_LANGUAGE={BD:'bn',IN:'hi',PK:'ur',NP:'ne',SA:'ar',AE:'ar',EG:'ar',JO:'ar',QA:'ar',KW:'ar',OM:'ar',BH:'ar',IQ:'ar',MA:'ar',DZ:'ar',TN:'ar',YE:'ar',US:'en',GB:'en',CA:'en',AU:'en',NZ:'en',IE:'en',SG:'en',NG:'en',GH:'en',KE:'en',ZA:'en',PH:'en',JM:'en',IN:'hi',LK:'ta',JP:'ja',CN:'zh-CN',TW:'zh-CN',HK:'zh-CN',KR:'ko',DE:'de',AT:'de',CH:'de',FR:'fr',BE:'fr',ES:'es',MX:'es',AR:'es',CL:'es',CO:'es',PE:'es',BR:'pt',PT:'pt',RU:'ru',TR:'tr',ID:'id',MY:'ms',TH:'th',VN:'vi',IT:'it'};
 
  const simCodeData={
   gp:{name:'Grameenphone (GP)',codes:[['মূল ব্যালেন্স চেক','*566#'],['নিজের নম্বর','*2#'],['ইন্টারনেট ব্যালেন্স','*121*1*4#'],['মিনিট / প্যাকেজ ব্যালেন্স','*121*1*2#'],['সেলফ-কেয়ার ও অফার মেনু','*121#'],['ইমার্জেন্সি ব্যালেন্স','*121*1#'],['কাস্টমার কেয়ার','121']]},
@@ -119,7 +120,7 @@ export default {async render(root){
   countryList=countryList.filter(x=>x[0]&&x[1]).sort((a,b)=>a[1].localeCompare(b[1]));
   renderCountryOptions();
  };
- const renderCountryOptions=()=>{const q=(countrySearch.value||'').trim().toLowerCase();const list=countryList.filter(([cc,n])=>(n+' '+cc).toLowerCase().includes(q));const previous=country.value||'BD';country.innerHTML=list.map(([cc,n])=>`<option value="${esc(cc)}">${esc(n)} (${esc(cc)})</option>`).join('');if(list.some(x=>x[0]===previous))country.value=previous;else if(list.length)country.value=list[0][0];};
+ const renderCountryOptions=()=>{const q=(countrySearch.value||'').trim().toLowerCase();const list=countryList.filter(([cc,n])=>(n+' '+cc).toLowerCase().includes(q));const previous=country.value||localStorage.getItem('eh-country')||'BD';country.innerHTML=list.map(([cc,n])=>`<option value="${esc(cc)}">${esc(n)} (${esc(cc)})</option>`).join('');if(list.some(x=>x[0]===previous))country.value=previous;else if(list.length)country.value=list[0][0];};
  countrySearch.oninput=()=>{const old=country.value;renderCountryOptions();if(country.value&&country.value!==old)country.onchange()};
  const loadNumbers=async()=>{
   const my=++numberSeq;numberData=[];
@@ -208,7 +209,14 @@ export default {async render(root){
   if(my===seq)await searchPlaces();
  };
  $('#eh-voice',root).onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus('এই ব্রাউজারে ভয়েস শনাক্তকরণ নেই। Chrome-এ মাইক্রোফোন অনুমতি দিন, অথবা লিখে খুঁজুন।');return}const rec=new SR();rec.lang=country.value==='BD'?'bn-BD':'en-US';rec.interimResults=false;rec.maxAlternatives=3;let heard=false;rec.onresult=e=>{heard=true;const alts=Array.from(e.results[0],a=>a.transcript);handleVoice(alts.find(a=>parseVoice(a).type)||alts[0])};rec.onerror=()=>{heard=true;setStatus('ভয়েস বোঝা যায়নি। মাইক্রোফোন অনুমতি দিয়ে আবার চেষ্টা করুন।')};rec.onend=()=>{if(!heard)setStatus('কিছু শোনা যায়নি। আবার ভয়েস চাপুন।')};try{rec.start();setStatus('শুনছি… যেমন বলুন: “আমার কাছে অ্যাম্বুলেন্স কল দাও”।')}catch{setStatus('মাইক্রোফোন চালু করা যায়নি। আবার চাপুন।')}};
- country.onchange=()=>{seq++;voiceType=null;position=null;place.value='';results.innerHTML='<p>এই দেশের শহর লিখে সার্চ করুন অথবা GPS চাপুন।</p>';loadNumbers()};
+ country.onchange=()=>{
+  seq++;voiceType=null;position=null;place.value='';
+  try{localStorage.setItem('eh-country',country.value)}catch{}
+  const lang=COUNTRY_LANGUAGE[country.value]||'en';
+  let oldLang='auto';try{oldLang=localStorage.getItem('sb-lang')||'auto'}catch{}
+  if(oldLang!==lang){try{localStorage.setItem('sb-lang',lang)}catch{};location.reload();return}
+  results.innerHTML='<p>এই দেশের শহর লিখে সার্চ করুন অথবা GPS চাপুন।</p>';loadNumbers()
+ };
  $('#eh-fillgps',root).onclick=async()=>{try{const p=await getPosition();await syncCountryFromGPS(p);$('#eh-add [name=lat]',root).value=p.lat;$('#eh-add [name=lon]',root).value=p.lon}catch{alert('GPS অনুমতি দিন অথবা অক্ষাংশ-দ্রাঘিমাংশ লিখুন।')}};
  $('#eh-add',root).onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const u=await user();if(!u){$('#eh-add-status',root).textContent='জমা দিতে আগে লগইন করুন।';return}const f=new FormData(form),payload={country_code:country.value,name:String(f.get('name')).trim(),service_type:f.get('service_type'),phone:String(f.get('phone')).trim()||null,address:String(f.get('address')).trim(),latitude:+f.get('lat'),longitude:+f.get('lon'),source:'user_submitted',verification_status:'user_submitted',submitted_by:u.id,is_active:true};const msg=$('#eh-add-status',root);msg.textContent='জমা হচ্ছে…';const {error}=await db.from('emergency_places').insert(payload);if(error){console.error(error);msg.textContent='জমা হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।'}else{msg.textContent='সবার জন্য জমা হয়েছে। “ব্যবহারকারী জমা” হিসেবে দেখানো হবে।';form.reset();if(position)searchPlaces()}};
  await fillCountries();drawFilters();await loadNumbers();await loadVerifiedSimCodes();
