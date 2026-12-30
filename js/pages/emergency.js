@@ -33,7 +33,8 @@ export default {async render(root){
    <input id="eh-category-search" type="search" placeholder="নাম, ঠিকানা বা ফোন নম্বর লিখুন…" style="display:block;width:100%;padding:13px;margin:7px 0 10px;border:1px solid #999;border-radius:10px">
    <div id="eh-category-options" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"></div>
   </section>
-  <div id="eh-numbers" class="eh-panel" style="margin:14px 0"></div>\n  <div id="eh-results" aria-live="polite"><p>প্রথমে একটি ক্যাটাগরি বেছে নিন।</p></div>
+  <div id="eh-numbers" class="eh-panel" style="margin:14px 0"></div>
+  <div id="eh-results" aria-live="polite"><p>প্রথমে একটি ক্যাটাগরি বেছে নিন।</p></div>
   <details style="margin-top:18px;padding:12px;border:1px solid #aaa;border-radius:12px">
    <summary style="font-weight:700;cursor:pointer">নতুন জরুরি সেবা যোগ করুন</summary>
    <p style="font-size:13px;opacity:.75">আপনার যোগ করা তথ্য সঙ্গে সঙ্গে সবার জন্য দেখা যাবে এবং “ব্যবহারকারী জমা” হিসেবে চিহ্নিত থাকবে। ভুল তথ্য রিপোর্ট করা যাবে। জমা দিতে লগইন প্রয়োজন।</p>
@@ -97,7 +98,9 @@ export default {async render(root){
    if(!all.length){results.innerHTML='<p>এই ১৫ কিমি এলাকার মধ্যে কোনো ফল পাওয়া যায়নি। অন্য এলাকা বা সেবা বেছে দেখুন।</p>';setStatus('অনুসন্ধান শেষ।');return}
    allResults=all;
    results.innerHTML='<h3>কাছের সেবা ('+all.length+')</h3>'+(voiceCallIntent&&all.find(p=>p.phone)?`<div class="eh-panel"><b>সবচেয়ে কাছের ${esc(labels[selected]||'জরুরি সেবা')}</b><p>${esc(all.find(p=>p.phone).name)} · ${all.find(p=>p.phone).km.toFixed(1)} কিমি</p><button type="button" id="eh-call-nearest">📞 কাছের প্রতিষ্ঠানকে কল করুন</button></div>`:'')+all.map(p=>`<article data-place-card data-search="${esc([p.name,p.address,p.phone,labels[p.type]||''].join(' ').toLowerCase())}" class="eh-place"><b>${esc(p.name)}</b><div style="font-size:13px;opacity:.8">${esc(labels[p.type]||'জরুরি সেবা')} · ${p.km.toFixed(1)} কিমি দূরে</div><div style="margin:5px 0">${esc(p.address||'ঠিকানা দেওয়া নেই')}</div><small>${p.source==='official_verified'?'সরকারি যাচাইকৃত':p.source==='user_submitted'?'ব্যবহারকারী জমা':'OpenStreetMap'}</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${p.phone?`<button type="button" data-call="${esc(p.phone)}">📞 ${esc(p.phone)}</button>`:''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">🗺️ ম্যাপে দেখুন</a>${p.id.startsWith('osm-')?'':`<button type="button" data-report="${esc(p.id)}">রিপোর্ট</button>`}</div></article>`).join('');
-   results.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>callNumber(b.dataset.call));\n   const nearestCall=all.find(p=>p.phone);const nearestButton=$('#eh-call-nearest',root);if(nearestButton&&nearestCall)nearestButton.onclick=()=>callNumber(nearestCall.phone);\n   voiceCallIntent=false;
+   results.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>callNumber(b.dataset.call));
+   const nearestCall=all.find(p=>p.phone);const nearestButton=$('#eh-call-nearest',root);if(nearestButton&&nearestCall)nearestButton.onclick=()=>callNumber(nearestCall.phone);
+   voiceCallIntent=false;
    results.querySelectorAll('[data-report]').forEach(b=>b.onclick=async()=>{const reason=prompt('সমস্যার কারণ লিখুন: wrong_phone / closed / wrong_location / duplicate / spam / other');if(!reason)return;const u=await user();if(!u){alert('রিপোর্ট করতে লগইন করুন।');return}const {error}=await db.from('emergency_place_reports').insert({place_id:b.dataset.report,reason:['wrong_phone','closed','wrong_location','duplicate','spam','other'].includes(reason)?reason:'other',reported_by:u.id});alert(error?'রিপোর্ট জমা হয়নি।':'রিপোর্ট জমা হয়েছে।')});
    setStatus('অনুসন্ধান শেষ · OpenStreetMap ও ব্যবহারকারী জমা তথ্য।');
   }catch(e){console.error(e);results.innerHTML='<p>এই মুহূর্তে কাছের সেবার তথ্য পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।</p>';setStatus('ম্যাপ ডেটা সার্ভারে সংযোগ হয়নি।')}
