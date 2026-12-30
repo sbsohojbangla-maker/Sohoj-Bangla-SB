@@ -1,0 +1,18 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>রিপোর্ট পর্যালোচনা</title>
+<style>body{font-family:sans-serif;max-width:600px;margin:auto;padding:16px}article{border:1px solid #ccc;border-radius:12px;padding:12px;margin:12px 0}button{padding:10px 14px;margin-right:8px}</style></head>
+<body><h2>রিপোর্ট পর্যালোচনা</h2><p id="msg" role="status">লোড হচ্ছে…</p><div id="list"></div>
+<script type="module">
+import {db,esc} from './js/core.js';
+const msg=document.getElementById('msg'),list=document.getElementById('list');
+async function load(){
+  const {data,error}=await db.from('reports').select('id,reason,post_id,posts(body,images,blocked)').eq('done',false).order('created_at').limit(50);
+  if(error){msg.textContent='লোড হয়নি।';return}
+  msg.textContent=data.length?'':'কোনো রিপোর্ট নেই (অথবা আপনি অ্যাডমিন হিসেবে লগইন করা নেই)।';
+  list.innerHTML=data.map(r=>`<article><b>${esc(r.reason)}</b><p>${esc(r.posts?.body||'')}</p><a href="${esc(r.posts?.images?.[0]||'')}" target="_blank" rel="noopener">ছবি/ভিডিও দেখুন</a><p><button data-r="${r.id}" data-p="${r.post_id}">⛔ পোস্ট বন্ধ করুন</button><button data-r="${r.id}">✓ সমস্যা নেই</button></p></article>`).join('');
+  list.querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.disabled=true;
+    if(b.dataset.p){const {data,error}=await db.from('posts').update({blocked:true}).eq('id',b.dataset.p).select('id');if(error||!data.length){msg.textContent='বন্ধ করা যায়নি।';b.disabled=false;return}}
+    const {error}=await db.from('reports').update({done:true}).eq('id',b.dataset.r);
+    if(error){msg.textContent='হয়নি।';b.disabled=false}else load()});
+}
+load();
+</script></body></html>
