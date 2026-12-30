@@ -1,5 +1,7 @@
 import {db,esc,bn,user} from '../core.js';
 import {openWatch,avatar} from '../watch.js';
+// হোম কার্ডে ছবি ও ভিডিও নিজের আসল মাপে
+document.head.insertAdjacentHTML('beforeend','<style>.posts{align-items:start}.vcard .thumb{aspect-ratio:auto}.vcard .thumb>img{height:auto}.vcard .thumb video{display:block;height:auto;aspect-ratio:16/9;object-fit:contain}</style>');
 export async function loadVideos(userId,type='video',category,ids,limit=60){
   let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng,hidden').order('created_at',{ascending:false}).limit(limit);
   if(!userId)q=q.eq('hidden',false); // লুকানো পোস্ট সবার তালিকায় আসবে না
@@ -8,8 +10,10 @@ export async function loadVideos(userId,type='video',category,ids,limit=60){
   if(ids)q=q.in('id',ids);
   if(userId)q=q.eq('user_id',userId);
   const {data,error}=await q;if(error)throw error;
-  const uids=data.map(p=>p.user_id),[{data:people},{data:info}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',uids),db.rpc('video_info',{ids:data.map(p=>p.id)})]);
-  return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),post:p.id}));
+  const uids=data.map(p=>p.user_id),pids=data.map(p=>p.id);
+  // extra কলাম না থাকলেও পোস্ট আসবে
+  const [{data:people},{data:info},{data:more}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',uids),db.rpc('video_info',{ids:pids}),db.from('posts').select('id,extra').in('id',pids)]);
+  return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),extra:(more||[]).find(x=>x.id===p.id)?.extra,post:p.id}));
 }
 // নিজের পোস্টের নিচে "লুকান" ও "ডিলিট" বাটন
 function ownerButtons(card,v){
@@ -25,7 +29,7 @@ function ownerButtons(card,v){
   del.onclick=async()=>{if(!confirm('স্থায়ীভাবে ডিলিট করবেন? আর ফিরিয়ে আনা যাবে না।'))return;del.disabled=true;
     const {data,error}=await db.from('posts').delete().eq('id',v.post).select('id');
     if(error||!data.length){del.disabled=false;msg.textContent='ডিলিট হয়নি।';return}
-    const files=(v.images||[]).map(u=>u.split('/object/public/photos/')[1]).filter(Boolean);
+    const files=[...(v.images||[]),v.extra?.cert,v.extra?.thumb].map(u=>u?.split('/object/public/photos/')[1]).filter(Boolean);
     if(files.length)await db.storage.from('photos').remove(files);
     card.remove()};
   card.append(row);
@@ -39,14 +43,24 @@ function reportButton(card,v){
     if(!error||error.code==='23505')b.textContent='✓ রিপোর্ট জমা আছে';else{b.disabled=false;alert('রিপোর্ট পাঠানো যায়নি।')}};
   card.append(b);
 }
+// তথ্য দিলে তবেই "ইনফরমেশন" বাটন
+function infoButton(card,x){
+  if(!x||!['age','years','exp','cert'].some(k=>x[k]))return;
+  const b=document.createElement('button'),box=document.createElement('div');
+  b.type='button';b.textContent='ℹ️ ইনফরমেশন';box.className='card';box.hidden=true;
+  box.innerHTML=[x.age&&`বয়স: ${bn(x.age)}`,x.years&&`কাজ করছেন: ${bn(x.years)} বছর`,x.exp&&`অভিজ্ঞতা: ${esc(x.exp)}`,x.cert&&`<a target="_blank" rel="noopener" href="${esc(x.cert)}">সার্টিফিকেট দেখুন</a>`].filter(Boolean).join('<br>');
+  b.onclick=()=>box.hidden=!box.hidden;
+  card.append(b,box);
+}
 let pending;
 export function cards(box,videos,pick){
-  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video><span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
+  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`${v.extra?.thumb?`<img loading="lazy" alt="" src="${esc(v.extra.thumb)}">`:`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video>`}<span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b><br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
   // ভিডিও স্ক্রিনের কাছে এলে তবেই লোড হবে
   const seen=new IntersectionObserver(list=>list.forEach(x=>{if(!x.isIntersecting)return;x.target.preload='metadata';x.target.load();seen.unobserve(x.target)}),{rootMargin:'200px'});
-  box.querySelectorAll('video').forEach(v=>seen.observe(v));
+  box.querySelectorAll('video').forEach(v=>{v.onloadedmetadata=()=>{if(v.videoWidth)v.style.aspectRatio=`${v.videoWidth}/${v.videoHeight}`};seen.observe(v)});
   box.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{const v=videos[b.dataset.i];if(pick&&v.media_type==='video'){pending=v;location.hash='#video'}else openWatch(v,videos)});
   const items=[...box.querySelectorAll('article')];
+  items.forEach((a,i)=>infoButton(a,videos[i].extra));
   if(!pick)user().then(u=>u&&items.forEach((a,i)=>{if(videos[i].user_id===u.id)ownerButtons(a,videos[i]);else reportButton(a,videos[i])}));
 }
 export default {title:'ভিডিও',async render(el){
