@@ -50,7 +50,6 @@ export default {async render(root){
    <input id="eh-category-search" type="search" placeholder="নাম, ঠিকানা বা ফোন নম্বর লিখুন…" style="display:block;width:100%;padding:13px;margin:7px 0 10px;border:1px solid #999;border-radius:10px">
    <div id="eh-category-options" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"></div>
   </section>
-  <template id="eh-sim-template"></template>
   <div id="eh-numbers" class="eh-panel" style="margin:14px 0"></div>
   <div id="eh-results" aria-live="polite"><p>প্রথমে একটি ক্যাটাগরি বেছে নিন।</p></div>
   <details style="margin-top:18px;padding:12px;border:1px solid #aaa;border-radius:12px">
@@ -58,7 +57,7 @@ export default {async render(root){
    <p style="font-size:13px;opacity:.75">আপনার যোগ করা তথ্য সঙ্গে সঙ্গে সবার জন্য দেখা যাবে এবং “ব্যবহারকারী জমা” হিসেবে চিহ্নিত থাকবে। ভুল তথ্য রিপোর্ট করা যাবে। জমা দিতে লগইন প্রয়োজন।</p>
    <form id="eh-add" style="display:grid;gap:8px">
     <input name="name" required maxlength="120" placeholder="প্রতিষ্ঠানের নাম">
-    <select name="service_type">${TYPES.filter(x=>x[0]!=='all').map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
+    <select name="service_type">${TYPES.filter(x=>!['all','sim'].includes(x[0])).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
     <input name="phone" placeholder="ফোন নম্বর (ঐচ্ছিক)" maxlength="30">
     <input name="address" required maxlength="240" placeholder="সম্পূর্ণ ঠিকানা">
     <div style="display:flex;gap:8px"><input name="lat" required type="number" step="any" placeholder="Latitude"><input name="lon" required type="number" step="any" placeholder="Longitude"></div>
@@ -147,7 +146,7 @@ export default {async render(root){
  const callNumber=p=>{if(!p)return;if(confirm('এই নম্বরে কল করতে চান? '+p)){location.href='tel:'+safePhone(p)}};
  const drawFilters=()=>{
   renderNumbers();
-  if(!selected){categoryHome.hidden=false;categoryPage.hidden=true;const icons={sim:'📱',all:'🔎',ambulance:'🚑',hospital:'🏥',clinic:'🩺',police:'👮',fire:'🚒',rescue:'🛟',government:'🏛️',child_support:'🧒',utility:'💡'};categoryGrid.innerHTML=TYPES.map(([k,n])=>`<button type="button" class="eh-tile" data-type="${k}"><span>${icons[k]||'🆘'}</span>${n}</button>`).join('');categoryGrid.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>openCategory(b.dataset.type));return;}
+  if(!selected){categorySearch.hidden=false;categoryHome.hidden=false;categoryPage.hidden=true;const icons={sim:'📱',all:'🔎',ambulance:'🚑',hospital:'🏥',clinic:'🩺',police:'👮',fire:'🚒',rescue:'🛟',government:'🏛️',child_support:'🧒',utility:'💡'};categoryGrid.innerHTML=TYPES.map(([k,n])=>`<button type="button" class="eh-tile" data-type="${k}"><span>${icons[k]||'🆘'}</span>${n}</button>`).join('');categoryGrid.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>openCategory(b.dataset.type));return;}
   categoryHome.hidden=true;categoryPage.hidden=false;const label=TYPES.find(x=>x[0]===selected)?.[1]||'জরুরি সেবা';categoryTitle.textContent=selected==='sim'?'📱 SIM Code':label+' — সেবা খুঁজুন';
   if(selected==='sim'){categorySearch.hidden=true;renderSimOperators();results.innerHTML='<p>সিম অপারেটর নির্বাচন করে সব কোড দেখুন।</p>';return;}
   categorySearch.hidden=false;
