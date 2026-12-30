@@ -60,9 +60,10 @@ nav{transition:transform .2s}nav.off{transform:translateY(100%)}
 .lang-quick>span{font-size:1.2rem;line-height:1.2}.lang-quick::after{content:'Language';font-weight:600}
 .home-head>span.float{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
 /* ব্যানারের লেখা */
-header{position:relative;overflow:hidden;padding:0;border:0;background-image:url(banner.jpg?v=27);background-size:100% 100%}
+header{position:relative;overflow:hidden;padding:0;border:0;background-image:url(banner.jpg?v=28);background-size:100% 100%}
 #bt{position:absolute;left:0;top:0;width:1728px;height:576px;transform-origin:0 0;pointer-events:none;-webkit-text-size-adjust:none;text-size-adjust:none}
 #bt div{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#14213d;font-weight:700;text-align:center;line-height:1.15}
+#bt svg{flex:none;margin-right:14px}
 #bt span{display:block;max-width:100%;overflow-wrap:break-word}
-#bt .title{color:#ffd233;font-family:Poppins,sans-serif;text-shadow:0 4px 0 #5c0000}
+#bt .title{color:#0057ff;font-family:Poppins,sans-serif;overflow:visible;text-shadow:7px 0px 0 #fff,-7px 0px 0 #fff,0px 7px 0 #fff,0px -7px 0 #fff,5px 5px 0 #fff,-5px 5px 0 #fff,5px -5px 0 #fff,-5px -5px 0 #fff,6.5px 2.7px 0 #fff,-6.5px 2.7px 0 #fff,6.5px -2.7px 0 #fff,-6.5px -2.7px 0 #fff,2.7px 6.5px 0 #fff,-2.7px 6.5px 0 #fff,2.7px -6.5px 0 #fff,-2.7px -6.5px 0 #fff,0 0 22px #fff}
 #bt .tag{color:#fff}
