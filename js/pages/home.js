@@ -1,17 +1,16 @@
 import {db,esc} from '../core.js';
 import {loadVideos,cards} from './video.js';
-import {cats} from '../data/categories.js';
+import {groups,groupTile} from '../data/groups.js';
 const FIRST=8;
-const tile=c=>`<a href="#find/${encodeURIComponent(c)}">${esc(c)}</a>`;
 export default {title:'হোম',async render(el){
-  const all=Object.keys(cats);
-  el.innerHTML=`<div class="head home-head"><h2>ক্যাটাগরি</h2><span><button class="more find" aria-label="খুঁজুন"><i>🔍</i><small>খুঁজুন</small></button><button class="more all"><i>▦</i><small>সব দেখুন</small></button></span></div><div class="grid">${all.slice(0,FIRST).map(tile).join('')}</div><h2>সাম্প্রতিক পোস্ট ও ভিডিও</h2><div class="posts"></div><div class="ads"></div>`;
+  const tiles=n=>groups.slice(0,n).map(groupTile).join('');
+  el.innerHTML=`<div class="head home-head"><h2>ক্যাটাগরি</h2><span><button class="more find" aria-label="খুঁজুন"><i>🔍</i><small>খুঁজুন</small></button><button class="more all"><i>▦</i><small>সব দেখুন</small></button></span></div><div class="grid">${tiles(FIRST)}</div><h2>সাম্প্রতিক পোস্ট ও ভিডিও</h2><div class="posts"></div><div class="ads"></div>`;
   db.from('settings').select('notice,rules').single().then(({data:c})=>{if(!c)return;
     if(c.notice)el.insertAdjacentHTML('afterbegin',`<div class="card">📢 ${esc(c.notice)}</div>`);
     if(c.rules)el.insertAdjacentHTML('beforeend',`<details class="card"><summary>নিয়ম ও নীতিমালা</summary><p style="white-space:pre-wrap">${esc(c.rules)}</p></details>`)});
   const grid=el.querySelector('.grid'),btn=el.querySelector('.all');let open=false;
   const floating=()=>btn.parentElement.classList.contains('float');
-  btn.onclick=()=>{if(floating()){scrollTo(0,0);if(open)return}open=!open;grid.innerHTML=(open?all:all.slice(0,FIRST)).map(tile).join('');btn.querySelector('small').textContent=open?'কম দেখুন':'সব দেখুন'};
+  btn.onclick=()=>{if(floating()){scrollTo(0,0);if(open)return}open=!open;grid.innerHTML=tiles(open?groups.length:FIRST);btn.querySelector('small').textContent=open?'কম দেখুন':'সব দেখুন'};
   el.querySelector('.find').onclick=()=>{const f=document.getElementById('search');if(floating()){f.hidden=false;f.classList.add('float');f[0].focus();return}f.hidden=!f.hidden;if(!f.hidden){scrollTo(0,0);f[0].focus()}};
   const list=el.querySelector('.posts');
   try{const [vids,pics]=await Promise.all([loadVideos(null,'video',null,null,7),loadVideos(null,'image',null,null,14)]),mix=[];

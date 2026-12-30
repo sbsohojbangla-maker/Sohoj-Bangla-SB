@@ -1,5 +1,6 @@
 import {db,esc,opts,user,areaPicker} from '../core.js';
-import {cats,subs} from '../data/categories.js';
+import {subs} from '../data/categories.js';
+import {catOptions,customInput} from '../data/groups.js';
 export default {title:'অ্যাকাউন্ট',async render(el){
   const u=await user();
   if(!u){
@@ -12,11 +13,13 @@ export default {title:'অ্যাকাউন্ট',async render(el){
     return;
   }
   const {data:me}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
-  el.innerHTML=`<h2>আমার সেবা প্রোফাইল</h2><p><small>নাম, ফোন ও লোকেশন সবাই দেখতে পাবে।</small></p><input placeholder="নাম বা ব্যবসার নাম" value="${esc(me?.name)}"><input type="tel" placeholder="মোবাইল নম্বর" value="${esc(me?.phone)}"><select>${opts(Object.keys(cats),me?.category)}</select><select></select><div></div><button>সেভ করুন</button><p role="status"></p><button>লগআউট</button>`;
+  el.innerHTML=`<h2>আমার সেবা প্রোফাইল</h2><p><small>নাম, ফোন ও লোকেশন সবাই দেখতে পাবে।</small></p><input placeholder="নাম বা ব্যবসার নাম" value="${esc(me?.name)}"><input type="tel" placeholder="মোবাইল নম্বর" value="${esc(me?.phone)}"><select>${catOptions(me?.category)}</select><select></select><div></div><button>সেভ করুন</button><p role="status"></p><button>লগআউট</button>`;
   const [name,phone]=el.querySelectorAll(':scope>input'),[cat,sub]=el.querySelectorAll(':scope>select'),where=areaPicker(el.querySelector(':scope>div')),[save,out]=el.querySelectorAll(':scope>button'),m=el.querySelector(':scope>p[role]');
-  const fill=()=>sub.innerHTML=opts(subs[cat.value]||['অন্যান্য'],me?.sub);cat.onchange=fill;fill();
+  const category=customInput(cat);
+  const fill=()=>sub.innerHTML=opts(subs[cat.value]||['অন্যান্য'],me?.sub);cat.addEventListener('change',fill);fill();
   save.onclick=async()=>{if(!name.value.trim()||phone.value.trim().length<11){m.textContent='নাম ও সঠিক মোবাইল নম্বর দিন।';return}
-    const {error}=await db.from('profiles').upsert({id:u.id,name:name.value.trim(),phone:phone.value.trim(),category:cat.value,sub:sub.value,...where()});
+    if(!category()){m.textContent='ক্যাটাগরি নির্বাচন করুন বা লিখুন।';return}
+    const {error}=await db.from('profiles').upsert({id:u.id,name:name.value.trim(),phone:phone.value.trim(),category:category(),sub:sub.value,...where()});
     m.textContent=error?'সেভ হয়নি, আবার চেষ্টা করুন।':'সেভ হয়েছে।'};
   out.onclick=async()=>{await db.auth.signOut();dispatchEvent(new HashChangeEvent('hashchange'))};
 }};
