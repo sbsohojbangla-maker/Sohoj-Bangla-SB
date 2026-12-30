@@ -4,9 +4,9 @@ import {A as areas} from '../data/locations.js';
 const TYPES=[
  ['all','সব সেবা'],['ambulance','অ্যাম্বুলেন্স'],['hospital','হাসপাতাল'],['clinic','ক্লিনিক'],
  ['police','পুলিশ'],['fire','ফায়ার সার্ভিস'],['rescue','রেসকিউ'],['government','সরকারি সহায়তা'],
- ['child_support','শিশু সহায়তা'],['utility','বিদ্যুৎ/পানি']
+ ['child_support','শিশু সহায়তা'],['utility','বিদ্যুৎ/পানি'],['sim','SIM Code']
 ];
-const labels={ambulance:'অ্যাম্বুলেন্স',hospital:'হাসপাতাল',clinic:'ক্লিনিক',police:'পুলিশ',fire:'ফায়ার সার্ভিস',rescue:'রেসকিউ',government:'সরকারি সহায়তা',child_support:'শিশু সহায়তা',utility:'ইউটিলিটি',other:'অন্যান্য'};
+const labels={sim:'SIM Code',ambulance:'অ্যাম্বুলেন্স',hospital:'হাসপাতাল',clinic:'ক্লিনিক',police:'পুলিশ',fire:'ফায়ার সার্ভিস',rescue:'রেসকিউ',government:'সরকারি সহায়তা',child_support:'শিশু সহায়তা',utility:'ইউটিলিটি',other:'অন্যান্য'};
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const TAGS={ambulance:['emergency=ambulance_station','amenity=ambulance_station','healthcare=ambulance'],hospital:['amenity=hospital','healthcare=hospital'],clinic:['amenity=clinic','amenity=doctors','healthcare=clinic','healthcare=doctor'],police:['amenity=police'],fire:['amenity=fire_station'],rescue:['emergency=rescue_station','emergency=water_rescue','emergency=mountain_rescue'],government:['office=government'],child_support:['social_facility:for=child','social_facility=orphanage'],utility:['office=energy_supplier','office=water_utility','office=utility']};
 // ক্যাটাগরি অনুযায়ী কোন ধরনের জরুরি নম্বর দেখাবে (অগ্রাধিকার ক্রমে)
@@ -30,7 +30,7 @@ const distance=(a,b)=>{const r=Math.PI/180,d1=(b.lat-a.lat)*r,d2=(b.lon-a.lon)*r
 const countryFallback=[['BD','বাংলাদেশ'],['IN','India'],['US','United States'],['GB','United Kingdom'],['CA','Canada'],['AU','Australia'],['SA','Saudi Arabia'],['AE','United Arab Emirates'],['MY','Malaysia'],['SG','Singapore'],['PK','Pakistan'],['NP','Nepal'],['JP','Japan'],['DE','Germany'],['FR','France']];
 export default {async render(root){
  root.innerHTML=`
- <section class="eh" style="max-width:850px;margin:auto;padding:14px 12px 30px;color:var(--ink,#eaf0ff)"><style>.eh h2,.eh h3,.eh label,.eh summary{color:var(--ink,#eaf0ff)!important}.eh small,.eh p{color:var(--soft,#aab6d0)}.eh .eh-panel{background:var(--card,#151c30);border:1px solid var(--line,#34405d);border-radius:16px;padding:14px;margin:12px 0}.eh .eh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.eh .eh-tile{min-height:88px;padding:12px 8px;border:1px solid var(--line,#34405d);border-radius:14px;background:var(--card,#151c30);color:var(--ink,#eaf0ff);font-weight:700;font-size:15px;box-shadow:var(--shadow);text-align:center}.eh .eh-tile span{display:block;font-size:25px;margin-bottom:3px}.eh input,.eh select{background:var(--bg,#0b1020);color:var(--ink,#eaf0ff);border:1px solid var(--soft,#65708b);min-height:48px}.eh button{min-height:46px}.eh #eh-gps,.eh #eh-voice{width:auto;min-width:88px;flex:none}.eh #eh-place{width:100%;min-width:0;flex:1}.eh .eh-number{background:#fff;color:#10251d;border:2px solid #15945f;border-radius:14px;padding:14px}.eh .eh-number b{display:block;color:#075b35;font-size:clamp(28px,8vw,38px);line-height:1.3;overflow-wrap:anywhere}.eh .eh-number small{color:#34443c}.eh .eh-place{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}.eh [hidden]{display:none!important}@media(min-width:560px){.eh .eh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
+ <section class="eh" style="max-width:850px;margin:auto;padding:14px 12px 30px;color:var(--ink,#eaf0ff)"><style>.eh h2,.eh h3,.eh label,.eh summary{color:var(--ink,#eaf0ff)!important}.eh small,.eh p{color:var(--soft,#aab6d0)}.eh .eh-panel{background:var(--card,#151c30);border:1px solid var(--line,#34405d);border-radius:14px;padding:10px;margin:8px 0.eh .eh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.eh .eh-tile{min-height:58px;padding:8px 7px;border:1px solid var(--line,#34405d);border-radius:14px;background:var(--card,#151c30);color:var(--ink,#eaf0ff);font-weight:700;font-size:15px;box-shadow:var(--shadow);text-align:center}.eh .eh-tile span{display:block;font-size:21px;margin-bottom:2px}.eh input,.eh select{background:var(--bg,#0b1020);color:var(--ink,#eaf0ff);border:1px solid var(--soft,#65708b);min-height:48px}.eh button{min-height:46px}.eh #eh-gps,.eh #eh-voice{width:auto;min-width:88px;flex:none}.eh #eh-place{width:100%;min-width:0;flex:1}.eh .eh-number{background:#fff;color:#10251d;border:2px solid #15945f;border-radius:14px;padding:14px}.eh .eh-number b{display:block;color:#075b35;font-size:clamp(28px,8vw,38px);line-height:1.3;overflow-wrap:anywhere}.eh .eh-number small{color:#34443c}.eh .eh-place{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}.eh [hidden]{display:none!important}@media(min-width:560px){.eh .eh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
   <div style="display:flex;align-items:center;gap:10px;margin:4px 0 14px"><span style="font-size:30px">🆘</span><div><h2 style="margin:0;font-size:22px">Emergency Help</h2><small style="opacity:.7">জরুরি সেবা খুঁজুন — আপনার অবস্থান বা শহর ব্যবহার করুন</small></div></div>
   <div style="padding:13px;border-radius:14px;background:var(--card,#f3f4f6);margin-bottom:12px">
    <label>দেশ / Country</label><input id="eh-country-search" type="search" placeholder="দেশের নাম লিখে খুঁজুন…" style="display:block;width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #aaa"><select id="eh-country" style="display:block;width:100%;padding:12px;margin:6px 0 10px;border-radius:9px"></select>
@@ -50,19 +50,7 @@ export default {async render(root){
    <input id="eh-category-search" type="search" placeholder="নাম, ঠিকানা বা ফোন নম্বর লিখুন…" style="display:block;width:100%;padding:13px;margin:7px 0 10px;border:1px solid #999;border-radius:10px">
    <div id="eh-category-options" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"></div>
   </section>
-  <section id="eh-sim-panel" class="eh-panel" style="margin:14px 0">
-   <h3 style="margin:8px 0 12px">📱 বাংলাদেশের SIM অপারেটর ও USSD কোড</h3>
-   <p>অপারেটর নির্বাচন করুন। প্রতিটি কোডের পাশে কপি ও ডায়াল করার সুবিধা থাকবে।</p>
-   <div id="eh-sim-grid" class="eh-grid">
-    <button type="button" class="eh-tile" data-sim="gp"><span>📶</span>Grameenphone (GP)</button>
-    <button type="button" class="eh-tile" data-sim="robi"><span>📶</span>Robi</button>
-    <button type="button" class="eh-tile" data-sim="airtel"><span>📶</span>Airtel</button>
-    <button type="button" class="eh-tile" data-sim="banglalink"><span>📶</span>Banglalink</button>
-    <button type="button" class="eh-tile" data-sim="teletalk"><span>📶</span>Teletalk</button>
-   </div>
-   <div id="eh-sim-codes" hidden style="margin-top:12px"></div>
-   <small style="display:block;margin-top:10px">নোট: অপারেটর কোড পরিবর্তন করতে পারে এবং কিছু কোড প্যাকেজ/সিমের ধরনভেদে আলাদা হতে পারে। ডায়াল করার আগে স্ক্রিনে দেখানো তথ্য যাচাই করুন।</small>
-  </section>
+  <template id="eh-sim-template"></template>
   <div id="eh-numbers" class="eh-panel" style="margin:14px 0"></div>
   <div id="eh-results" aria-live="polite"><p>প্রথমে একটি ক্যাটাগরি বেছে নিন।</p></div>
   <details style="margin-top:18px;padding:12px;border:1px solid #aaa;border-radius:12px">
@@ -109,16 +97,17 @@ export default {async render(root){
    simCodesLive=true;
   }catch(e){console.warn('Verified SIM codes unavailable; showing existing list.',e)}
  };
- const simGrid=$('#eh-sim-grid',root),simCodes=$('#eh-sim-codes',root);
- simGrid.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{
-  const op=simCodeData[b.dataset.sim];if(!op)return;
-  simGrid.querySelectorAll('[data-sim]').forEach(x=>x.style.borderColor=x===b?'#15945f':'');
-  simCodes.hidden=false;
-  simCodes.innerHTML='<h3>'+esc(op.name)+' — কোড তালিকা</h3><small style="display:block;margin-bottom:8px">'+(simCodesLive?'ডেটাবেজে যাচাইকৃত সর্বশেষ তালিকা':'প্রাথমিক তালিকা — অপারেটরের সঙ্গে কোড মিলিয়ে নিন')+'</small>'+op.codes.map(([label,code])=>'<article class="eh-place" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>'+esc(label)+'</b><div style="font-size:21px;font-weight:800;letter-spacing:.4px">'+esc(code)+'</div></div><div style="display:flex;gap:6px"><button type="button" data-sim-copy="'+esc(code)+'">কপি</button><button type="button" data-sim-dial="'+esc(code)+'">ডায়াল</button></div></article>').join('');
-  simCodes.querySelectorAll('[data-sim-copy]').forEach(x=>x.onclick=async()=>{const code=x.dataset.simCopy;try{await navigator.clipboard.writeText(code);x.textContent='কপি হয়েছে';}catch{const t=document.createElement('textarea');t.value=code;root.appendChild(t);t.select();document.execCommand('copy');t.remove();x.textContent='কপি হয়েছে';}});
-  simCodes.querySelectorAll('[data-sim-dial]').forEach(x=>x.onclick=()=>{const code=x.dataset.simDial;if(confirm('এই কোডটি ডায়াল করতে চান? '+code)){location.href='tel:'+encodeURIComponent(code)}});
- });
-
+ const renderSimOperators=()=>{
+  categoryOptions.innerHTML='<p style="margin:0 0 8px">আপনার সিম অপারেটর নির্বাচন করুন।</p><div class="eh-grid">'+Object.entries(simCodeData).map(([key,op])=>'<button type="button" class="eh-tile" data-sim="'+key+'"><span>📶</span>'+esc(op.name)+'</button>').join('')+'</div><small style="display:block;margin-top:8px">কোড অপারেটরভেদে পরিবর্তিত হতে পারে। ডায়াল করার আগে যাচাই করুন।</small>';
+  categoryOptions.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>renderSimCodes(b.dataset.sim));
+ };
+ const renderSimCodes=key=>{
+  const op=simCodeData[key];if(!op)return;
+  categoryOptions.innerHTML='<button type="button" id="eh-sim-back" style="margin-bottom:8px">← সব সিম</button><h3 style="margin:4px 0 8px">'+esc(op.name)+' — কোড তালিকা</h3><small>'+(simCodesLive?'যাচাইকৃত ডেটাবেজ তালিকা':'প্রাথমিক তালিকা — অপারেটরের সঙ্গে মিলিয়ে নিন')+'</small>'+op.codes.map(([label,code])=>'<article class="eh-place" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin:6px 0"><div style="min-width:0;flex:1"><b style="font-size:13px">'+esc(label)+'</b><div style="font-size:18px;font-weight:800">'+esc(code)+'</div></div><div style="display:flex;gap:5px"><button type="button" data-sim-copy="'+esc(code)+'" style="min-height:34px;padding:5px 8px">কপি</button><button type="button" data-sim-dial="'+esc(code)+'" style="min-height:34px;padding:5px 8px">ডায়াল</button></div></article>').join('');
+  $('#eh-sim-back',root).onclick=renderSimOperators;
+  categoryOptions.querySelectorAll('[data-sim-copy]').forEach(x=>x.onclick=async()=>{const code=x.dataset.simCopy;try{await navigator.clipboard.writeText(code)}catch{const t=document.createElement('textarea');t.value=code;root.appendChild(t);t.select();document.execCommand('copy');t.remove()}x.textContent='কপি হয়েছে'});
+  categoryOptions.querySelectorAll('[data-sim-dial]').forEach(x=>x.onclick=()=>{const code=x.dataset.simDial;if(confirm('এই কোডটি ডায়াল করতে চান? '+code))location.href='tel:'+encodeURIComponent(code)});
+ };
  const categoryHome=$('#eh-category-home',root),categoryPage=$('#eh-category-page',root),categoryGrid=$('#eh-category-grid',root),categoryTitle=$('#eh-category-title',root),categorySearch=$('#eh-category-search',root),categoryOptions=$('#eh-category-options',root);
  let selected=null,seq=0,numberData=[],numberSeq=0,voiceType=null,position=null,countryList=countryFallback,allResults=[],voiceCallIntent=false;
  const setStatus=t=>status.textContent=t;
@@ -150,15 +139,18 @@ export default {async render(root){
  const drawNumbers=error=>{
   if(error){numbers.innerHTML='<h3>জরুরি নম্বর</h3><p>জরুরি নম্বর লোড করা যায়নি।</p>';return}
   const data=numbersFor(selected);
+   if(selected==='sim'){numbers.innerHTML='';return;}
   if(!data.length){numbers.innerHTML='<h3>যাচাইকৃত জরুরি নম্বর</h3><div class="eh-number"><strong>এই দেশের নম্বর এখনো যাচাই করা হয়নি</strong><p>স্থানীয় সরকারি জরুরি নম্বর নিশ্চিত না করে কল করবেন না।</p></div>';return}
-  const grouped=data.reduce((o,n)=>{const k=n.service_type||'other';(o[k]??=[]).push(n);return o},{});numbers.innerHTML='<h3 style="margin:8px 0 12px">যাচাইকৃত জরুরি নম্বর</h3>'+Object.entries(grouped).map(([k,items])=>`<section class="eh-panel"><h3>${esc(items[0].label||labels[k]||'জরুরি সহায়তা')}</h3><div class="eh-grid">${items.map(n=>`<article class="eh-number"><small>${esc(n.label)}</small><b>${esc(n.phone)}</b><small>সরকারি উৎস · যাচাইকৃত</small><button type="button" data-call="${esc(n.phone)}">📞 কল করুন</button></article>`).join('')}</div></section>`).join('');
+  const grouped=data.reduce((o,n)=>{const k=n.service_type||'other';(o[k]??=[]).push(n);return o},{});numbers.innerHTML='<h3 style="margin:8px 0 12px">যাচাইকৃত জরুরি নম্বর</h3>'+Object.entries(grouped).map(([k,items])=>`<section class="eh-panel"><h3>${esc(labels[k]||({general:'সাধারণ জরুরি নম্বর',disaster:'দুর্যোগ সহায়তা',child:'শিশু সহায়তা'}[k]||'জরুরি সহায়তা'))}</h3><div class="eh-grid">${items.map(n=>`<article class="eh-number"><small>${esc(n.label)}</small><b>${esc(n.phone)}</b><small>সরকারি উৎস · যাচাইকৃত</small><button type="button" data-call="${esc(n.phone)}">📞 কল করুন</button></article>`).join('')}</div></section>`).join('');
   numbers.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>callNumber(b.dataset.call));
  };
  const callNumber=p=>{if(!p)return;if(confirm('এই নম্বরে কল করতে চান? '+p)){location.href='tel:'+safePhone(p)}};
  const drawFilters=()=>{
   renderNumbers();
-  if(!selected){categoryHome.hidden=false;categoryPage.hidden=true;const icons={all:'🔎',ambulance:'🚑',hospital:'🏥',clinic:'🩺',police:'👮',fire:'🚒',rescue:'🛟',government:'🏛️',child_support:'🧒',utility:'💡'};categoryGrid.innerHTML=TYPES.map(([k,n])=>`<button type="button" class="eh-tile" data-type="${k}"><span>${icons[k]||'🆘'}</span>${n}</button>`).join('');categoryGrid.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>openCategory(b.dataset.type));return;}
-  categoryHome.hidden=true;categoryPage.hidden=false;const label=TYPES.find(x=>x[0]===selected)?.[1]||'জরুরি সেবা';categoryTitle.textContent=label+' — সেবা খুঁজুন';
+  if(!selected){categoryHome.hidden=false;categoryPage.hidden=true;const icons={sim:'📱',all:'🔎',ambulance:'🚑',hospital:'🏥',clinic:'🩺',police:'👮',fire:'🚒',rescue:'🛟',government:'🏛️',child_support:'🧒',utility:'💡'};categoryGrid.innerHTML=TYPES.map(([k,n])=>`<button type="button" class="eh-tile" data-type="${k}"><span>${icons[k]||'🆘'}</span>${n}</button>`).join('');categoryGrid.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>openCategory(b.dataset.type));return;}
+  categoryHome.hidden=true;categoryPage.hidden=false;const label=TYPES.find(x=>x[0]===selected)?.[1]||'জরুরি সেবা';categoryTitle.textContent=selected==='sim'?'📱 SIM Code':label+' — সেবা খুঁজুন';
+  if(selected==='sim'){categorySearch.hidden=true;renderSimOperators();results.innerHTML='<p>সিম অপারেটর নির্বাচন করে সব কোড দেখুন।</p>';return;}
+  categorySearch.hidden=false;
   categoryOptions.innerHTML='<small style="opacity:.75">এই ক্যাটাগরির পাওয়া সেবা ও প্রতিষ্ঠান নিচে দেখানো হবে। সার্চ বারে নাম, ঠিকানা বা ফোন লিখে খুঁজুন।</small>';
  };
  const openCategory=k=>{seq++;voiceType=null;voiceCallIntent=false;selected=k;categorySearch.value='';drawFilters();if(position||place.value.trim())runSearch();else results.innerHTML='<p>এই ক্যাটাগরির সেবা দেখতে শহর/এলাকা লিখে সার্চ করুন অথবা GPS চাপুন।</p>';};
