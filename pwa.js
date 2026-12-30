@@ -4,6 +4,7 @@
     b.onclick=()=>{b.remove();onclick()};document.body.append(b)};
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();bar('📲 অ্যাপ ইনস্টল করুন',()=>e.prompt())});
   import('./notify.js').catch(()=>{});
+  import('./lang.js').catch(()=>{});
   if(!('serviceWorker' in navigator))return;
   let asked=false;
   navigator.serviceWorker.register('sw.js').then(reg=>{
