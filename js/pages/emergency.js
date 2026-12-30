@@ -16,14 +16,24 @@ export default {async render(root){
  <section class="eh" style="max-width:850px;margin:auto;padding:14px;color:var(--text,#222)">
   <header style="display:flex;align-items:center;gap:10px;margin:4px 0 14px"><span style="font-size:30px">🆘</span><div><h2 style="margin:0;font-size:22px">Emergency Help</h2><small style="opacity:.7">জরুরি সেবা খুঁজুন — আপনার অবস্থান বা শহর ব্যবহার করুন</small></div></header>
   <div style="padding:13px;border-radius:14px;background:var(--card,#f3f4f6);margin-bottom:12px">
-   <label>দেশ / Country</label><select id="eh-country" style="display:block;width:100%;padding:12px;margin:6px 0 10px;border-radius:9px"></select>
+   <label>দেশ / Country</label><input id="eh-country-search" type="search" placeholder="দেশের নাম লিখে খুঁজুন…" style="display:block;width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #aaa"><select id="eh-country" style="display:block;width:100%;padding:12px;margin:6px 0 10px;border-radius:9px"></select>
    <label>শহর / এলাকা (GPS না দিলেও চলবে)</label><div style="display:flex;gap:7px;margin:6px 0"><input id="eh-place" placeholder="শহর, জেলা বা এলাকার নাম" style="min-width:0;flex:1;padding:12px;border-radius:9px;border:1px solid #aaa"><button id="eh-gps" type="button">📍 GPS</button></div>
    <div style="display:flex;gap:7px;flex-wrap:wrap"><button id="eh-search" type="button" style="flex:1">কাছের সেবা খুঁজুন</button><button id="eh-voice" type="button">🎙️ ভয়েস</button></div>
    <small id="eh-status" role="status" style="display:block;margin-top:8px;opacity:.8"></small>
   </div>
   <div id="eh-numbers" style="margin-bottom:14px"></div>
-  <div style="display:flex;gap:7px;overflow:auto;padding:2px 0 10px" id="eh-filters"></div>
-  <div id="eh-results" aria-live="polite"><p>দেশ ও এলাকা নির্বাচন করে কাছের সেবা খুঁজুন।</p></div>
+  <section id="eh-category-home" style="margin:14px 0">
+   <h3 style="margin:8px 0 12px">সব জরুরি সেবার ক্যাটাগরি</h3>
+   <div id="eh-category-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></div>
+  </section>
+  <section id="eh-category-page" hidden style="margin:14px 0">
+   <button type="button" id="eh-back" style="margin-bottom:10px">← সব ক্যাটাগরি</button>
+   <h3 id="eh-category-title" style="margin:4px 0 10px"></h3>
+   <label for="eh-category-search">এই ক্যাটাগরির মধ্যে খুঁজুন</label>
+   <input id="eh-category-search" type="search" placeholder="নাম, ঠিকানা বা ফোন নম্বর লিখুন…" style="display:block;width:100%;padding:13px;margin:7px 0 10px;border:1px solid #999;border-radius:10px">
+   <div id="eh-category-options" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"></div>
+  </section>
+  <div id="eh-results" aria-live="polite"><p>প্রথমে একটি ক্যাটাগরি বেছে নিন।</p></div>
   <details style="margin-top:18px;padding:12px;border:1px solid #aaa;border-radius:12px">
    <summary style="font-weight:700;cursor:pointer">নতুন জরুরি সেবা যোগ করুন</summary>
    <p style="font-size:13px;opacity:.75">আপনার যোগ করা তথ্য সঙ্গে সঙ্গে সবার জন্য দেখা যাবে এবং “ব্যবহারকারী জমা” হিসেবে চিহ্নিত থাকবে। ভুল তথ্য রিপোর্ট করা যাবে। জমা দিতে লগইন প্রয়োজন।</p>
@@ -39,24 +49,36 @@ export default {async render(root){
   </details>
   <p style="font-size:12px;opacity:.7;margin-top:14px">তথ্যের উৎস: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> ও ব্যবহারকারীদের জমা। জরুরি নম্বর কেবল যাচাইকৃত উৎস থাকলে দেখানো হবে। এই ডিরেক্টরি জরুরি পরিষেবা পাঠায় না; ফোন করার আগে নম্বর ও সেবা নিশ্চিত করুন।</p>
  </section>`;
- const country=$('#eh-country',root),place=$('#eh-place',root),status=$('#eh-status',root),results=$('#eh-results',root),numbers=$('#eh-numbers',root),filters=$('#eh-filters',root);
- let selected='all',position=null,countryList=countryFallback;
+ const country=$('#eh-country',root),countrySearch=$('#eh-country-search',root),place=$('#eh-place',root),status=$('#eh-status',root),results=$('#eh-results',root),numbers=$('#eh-numbers',root);
+ const categoryHome=$('#eh-category-home',root),categoryPage=$('#eh-category-page',root),categoryGrid=$('#eh-category-grid',root),categoryTitle=$('#eh-category-title',root),categorySearch=$('#eh-category-search',root),categoryOptions=$('#eh-category-options',root);
+ let selected='all',position=null,countryList=countryFallback,allResults=[];
  const setStatus=t=>status.textContent=t;
  const fillCountries=async()=>{
   try{const res=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2');if(!res.ok)throw 0;const data=await res.json();countryList=data.map(c=>[c.cca2,c.name?.common||c.cca2]).sort((a,b)=>a[1].localeCompare(b[1]));}catch{}
-  country.innerHTML=countryList.map(([c,n])=>`<option value="${esc(c)}" ${c==='BD'?'selected':''}>${esc(n)} (${c})</option>`).join('');
+  countryList=countryList.filter(x=>x[0]&&x[1]).sort((a,b)=>a[1].localeCompare(b[1]));
+  renderCountryOptions();
  };
+ const renderCountryOptions=()=>{const q=(countrySearch.value||'').trim().toLowerCase();const list=countryList.filter(([cc,n])=>(n+' '+cc).toLowerCase().includes(q));const previous=country.value||'BD';country.innerHTML=list.map(([cc,n])=>`<option value="${esc(cc)}">${esc(n)} (${esc(cc)})</option>`).join('');if(list.some(x=>x[0]===previous))country.value=previous;else if(list.length)country.value=list[0][0];};
+ countrySearch.oninput=renderCountryOptions;
  const loadNumbers=async()=>{
   const {data,error}=await db.from('emergency_numbers').select('*').eq('country_code',country.value).eq('verification_status','verified').order('service_type');
   if(error){numbers.textContent='জরুরি নম্বর লোড করা যায়নি।';return}
   if(!data?.length){numbers.innerHTML='<div style="padding:12px;border:1px solid #d99;border-radius:10px">এই দেশের জরুরি নম্বর এখনো আমাদের যাচাইকৃত তালিকায় নেই। স্থানীয় সরকারি জরুরি নম্বর যাচাই না করে কল করবেন না।</div>';return}
-  numbers.innerHTML='<h3 style="margin:8px 0">যাচাইকৃত জরুরি নম্বর</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">'+data.map(n=>`<article style="padding:12px;border:1px solid #9a9;border-radius:10px"><small>${esc(n.label)}</small><div style="font-size:23px;font-weight:800">${esc(n.phone)}</div><small>সরকারি উৎস · যাচাইকৃত</small><div><button type="button" data-call="${esc(n.phone)}">কল করুন</button></div></article>`).join('')+'</div>';
+  numbers.innerHTML='<h3 style="margin:8px 0">যাচাইকৃত জরুরি নম্বর</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">'+data.map(n=>`<article style="padding:15px;background:#fff;color:#111;border:2px solid #16834a;border-radius:12px;box-shadow:0 2px 8px #0002"><small style="display:block;font-size:14px;font-weight:700;color:#333">${esc(n.label)}</small><div style="font-size:clamp(30px,8vw,38px);line-height:1.25;font-weight:900;letter-spacing:1px;color:#075b35;overflow-wrap:anywhere;margin:5px 0">${esc(n.phone)}</div><small style="font-size:12px;color:#333">সরকারি উৎস · যাচাইকৃত</small><div style="margin-top:9px"><button type="button" data-call="${esc(n.phone)}" style="font-size:16px;font-weight:700;padding:10px 16px">📞 কল করুন</button></div></article>`).join('')+'</div>';
   numbers.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>callNumber(b.dataset.call));
  };
  const callNumber=p=>{if(!p)return;if(confirm('এই নম্বরে কল করতে চান? '+p)){location.href='tel:'+safePhone(p)}};
- const drawFilters=()=>{filters.innerHTML=TYPES.map(([k,n])=>`<button type="button" data-type="${k}" style="white-space:nowrap;padding:8px 12px;border-radius:20px;border:1px solid #888;background:${selected===k?'#273b70':'transparent'};color:${selected===k?'white':'inherit'}">${n}</button>`).join('');filters.querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=b.dataset.type;drawFilters();if(position)searchPlaces()})};
+ const drawFilters=()=>{
+  if(selected==='all'){categoryHome.hidden=false;categoryPage.hidden=true;categoryGrid.innerHTML=TYPES.map(([k,n])=>`<button type="button" data-type="${k}" style="min-height:82px;padding:14px 10px;border:1px solid #aab;border-radius:13px;background:var(--card,#f3f4f6);color:var(--text,#222);font-size:16px;font-weight:750;text-align:center">${k==='all'?'🔎':'🆘'}<br>${n}</button>`).join('');categoryGrid.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>openCategory(b.dataset.type));return;}
+  categoryHome.hidden=true;categoryPage.hidden=false;const label=TYPES.find(x=>x[0]===selected)?.[1]||'জরুরি সেবা';categoryTitle.textContent=label+' — সেবা খুঁজুন';
+  categoryOptions.innerHTML='<small style="opacity:.75">এই ক্যাটাগরির পাওয়া সেবা ও প্রতিষ্ঠান নিচে দেখানো হবে। সার্চ বারে নাম, ঠিকানা বা ফোন লিখে খুঁজুন।</small>';
+ };
+ const openCategory=k=>{selected=k;categorySearch.value='';drawFilters();if(position)searchPlaces();else results.innerHTML='<p>এই ক্যাটাগরির সেবা দেখতে শহর/এলাকা লিখে সার্চ করুন অথবা GPS চাপুন।</p>';};
+ const filterVisibleResults=()=>{const q=(categorySearch.value||'').trim().toLowerCase();results.querySelectorAll('[data-place-card]').forEach(card=>{card.hidden=!!q&&!card.dataset.search.includes(q)});};
+ categorySearch.oninput=filterVisibleResults;
+ $('#eh-back',root).onclick=()=>{selected='all';drawFilters();results.innerHTML='<p>একটি ক্যাটাগরি বেছে নিন।</p>'};
  const getPosition=()=>new Promise((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('GPS unavailable'));return}navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude}),reject,{enableHighAccuracy:true,timeout:12000})});
- const syncCountryFromGPS=async p=>{try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&addressdetails=1&lat='+p.lat+'&lon='+p.lon);if(!r.ok)return;const d=await r.json(),cc=d.address?.country_code?.toUpperCase();if(cc&&countryList.some(x=>x[0]===cc)&&country.value!==cc){country.value=cc;await loadNumbers();setStatus('GPS অনুযায়ী দেশ নির্বাচন করা হয়েছে: '+(country.options[country.selectedIndex]?.text||cc));}}catch{}};
+ const syncCountryFromGPS=async p=>{try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&addressdetails=1&lat='+p.lat+'&lon='+p.lon);if(!r.ok)throw Error('country lookup failed');const d=await r.json(),cc=d.address?.country_code?.toUpperCase(),name=d.address?.country;if(!cc)throw Error('country code unavailable');if(!countryList.some(x=>x[0]===cc)){countryList.push([cc,name||cc]);countryList.sort((a,b)=>a[1].localeCompare(b[1]));}countrySearch.value='';renderCountryOptions();country.value=cc;await loadNumbers();setStatus('আপনার GPS অনুযায়ী দেশ শনাক্ত হয়েছে: '+(name||cc));}catch(e){console.warn(e);setStatus('GPS লোকেশন পাওয়া গেছে, কিন্তু দেশের নাম শনাক্ত হয়নি। দেশটি Country সার্চে লিখে বেছে নিন।')}};
  const geocode=async q=>{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes='+country.value.toLowerCase()+'&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw Error('Location search failed');const d=await r.json();if(!d.length)throw Error('এই এলাকায় লোকেশন পাওয়া যায়নি');return {lat:+d[0].lat,lon:+d[0].lon}};
  const searchPlaces=async()=>{
   if(!position){setStatus('প্রথমে GPS দিন অথবা শহর/এলাকার নাম লিখুন।');return}
@@ -73,7 +95,8 @@ export default {async render(root){
    const own=(submitted||[]).map(p=>({id:p.id,name:p.name,type:p.service_type,phone:p.phone,address:p.address,lat:p.latitude,lon:p.longitude,source:p.verification_status}));
    const all=[...osm,...own].filter(p=>selected==='all'||p.type===selected).map(p=>({...p,km:distance(position,{lat:p.lat,lon:p.lon})})).filter(p=>p.km<=15).sort((a,b)=>a.km-b.km).slice(0,50);
    if(!all.length){results.innerHTML='<p>এই ১৫ কিমি এলাকার মধ্যে কোনো ফল পাওয়া যায়নি। অন্য এলাকা বা সেবা বেছে দেখুন।</p>';setStatus('অনুসন্ধান শেষ।');return}
-   results.innerHTML='<h3>কাছের সেবা ('+all.length+')</h3>'+all.map(p=>`<article style="padding:13px;margin:8px 0;border:1px solid #aaa;border-radius:12px"><b>${esc(p.name)}</b><div style="font-size:13px;opacity:.8">${esc(labels[p.type]||'জরুরি সেবা')} · ${p.km.toFixed(1)} কিমি দূরে</div><div style="margin:5px 0">${esc(p.address||'ঠিকানা দেওয়া নেই')}</div><small>${p.source==='official_verified'?'সরকারি যাচাইকৃত':p.source==='user_submitted'?'ব্যবহারকারী জমা':'OpenStreetMap'}</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${p.phone?`<button type="button" data-call="${esc(p.phone)}">📞 ${esc(p.phone)}</button>`:''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">🗺️ ম্যাপে দেখুন</a>${p.id.startsWith('osm-')?'':`<button type="button" data-report="${esc(p.id)}">রিপোর্ট</button>`}</div></article>`).join('');
+   allResults=all;
+   results.innerHTML='<h3>কাছের সেবা ('+all.length+')</h3>'+all.map(p=>`<article data-place-card data-search="${esc([p.name,p.address,p.phone,labels[p.type]||''].join(' ').toLowerCase())}" style="padding:13px;margin:8px 0;border:1px solid #aaa;border-radius:12px"><b>${esc(p.name)}</b><div style="font-size:13px;opacity:.8">${esc(labels[p.type]||'জরুরি সেবা')} · ${p.km.toFixed(1)} কিমি দূরে</div><div style="margin:5px 0">${esc(p.address||'ঠিকানা দেওয়া নেই')}</div><small>${p.source==='official_verified'?'সরকারি যাচাইকৃত':p.source==='user_submitted'?'ব্যবহারকারী জমা':'OpenStreetMap'}</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${p.phone?`<button type="button" data-call="${esc(p.phone)}">📞 ${esc(p.phone)}</button>`:''}<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}">🗺️ ম্যাপে দেখুন</a>${p.id.startsWith('osm-')?'':`<button type="button" data-report="${esc(p.id)}">রিপোর্ট</button>`}</div></article>`).join('');
    results.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>callNumber(b.dataset.call));
    results.querySelectorAll('[data-report]').forEach(b=>b.onclick=async()=>{const reason=prompt('সমস্যার কারণ লিখুন: wrong_phone / closed / wrong_location / duplicate / spam / other');if(!reason)return;const u=await user();if(!u){alert('রিপোর্ট করতে লগইন করুন।');return}const {error}=await db.from('emergency_place_reports').insert({place_id:b.dataset.report,reason:['wrong_phone','closed','wrong_location','duplicate','spam','other'].includes(reason)?reason:'other',reported_by:u.id});alert(error?'রিপোর্ট জমা হয়নি।':'রিপোর্ট জমা হয়েছে।')});
    setStatus('অনুসন্ধান শেষ · OpenStreetMap ও ব্যবহারকারী জমা তথ্য।');
