@@ -82,6 +82,13 @@ export default {async render(root){
  </section>`;
  const country=$('#eh-country',root),countrySearch=$('#eh-country-search',root),place=$('#eh-place',root),status=$('#eh-status',root),results=$('#eh-results',root),numbers=$('#eh-numbers',root);
  const COUNTRY_LANGUAGE={BD:'bn',IN:'hi',PK:'ur',NP:'ne',SA:'ar',AE:'ar',EG:'ar',JO:'ar',QA:'ar',KW:'ar',OM:'ar',BH:'ar',IQ:'ar',MA:'ar',DZ:'ar',TN:'ar',YE:'ar',US:'en',GB:'en',CA:'en',AU:'en',NZ:'en',IE:'en',SG:'en',NG:'en',GH:'en',KE:'en',ZA:'en',PH:'en',JM:'en',IN:'hi',LK:'ta',JP:'ja',CN:'zh-CN',TW:'zh-CN',HK:'zh-CN',KR:'ko',DE:'de',AT:'de',CH:'de',FR:'fr',BE:'fr',ES:'es',MX:'es',AR:'es',CL:'es',CO:'es',PE:'es',BR:'pt',PT:'pt',RU:'ru',TR:'tr',ID:'id',MY:'ms',TH:'th',VN:'vi',IT:'it'};
+ const applyCountryLanguage=()=>{
+  const lang=COUNTRY_LANGUAGE[country.value]||'en';
+  let oldLang='auto';try{oldLang=localStorage.getItem('sb-lang')||'auto'}catch{}
+  if(oldLang===lang)return false;
+  try{localStorage.setItem('sb-lang',lang)}catch{}
+  location.reload();return true;
+ };
 
  const simCodeData={
   gp:{name:'Grameenphone (GP)',codes:[['মূল ব্যালেন্স চেক','*566#'],['নিজের নম্বর','*2#'],['ইন্টারনেট ব্যালেন্স','*121*1*4#'],['মিনিট / প্যাকেজ ব্যালেন্স','*121*1*2#'],['সেলফ-কেয়ার ও অফার মেনু','*121#'],['ইমার্জেন্সি ব্যালেন্স','*121*1#'],['কাস্টমার কেয়ার','121']]},
@@ -153,7 +160,7 @@ export default {async render(root){
  categorySearch.oninput=filterVisibleResults;
  $('#eh-back',root).onclick=()=>{seq++;voiceType=null;voiceCallIntent=false;selected=null;drawFilters();results.innerHTML='<p>একটি ক্যাটাগরি বেছে নিন।</p>'};
  const getPosition=()=>new Promise((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('GPS unavailable'));return}navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude}),reject,{enableHighAccuracy:true,timeout:12000})});
- const syncCountryFromGPS=async p=>{try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&addressdetails=1&lat='+p.lat+'&lon='+p.lon);if(!r.ok)throw Error('country lookup failed');const d=await r.json(),cc=d.address?.country_code?.toUpperCase(),name=d.address?.country;if(!cc)throw Error('country code unavailable');if(!countryList.some(x=>x[0]===cc)){countryList.push([cc,name||cc]);countryList.sort((a,b)=>a[1].localeCompare(b[1]));}countrySearch.value='';renderCountryOptions();country.value=cc;await loadNumbers();setStatus('আপনার GPS অনুযায়ী দেশ শনাক্ত হয়েছে: '+(name||cc));}catch(e){console.warn(e);setStatus('GPS লোকেশন পাওয়া গেছে, কিন্তু দেশের নাম শনাক্ত হয়নি। দেশটি Country সার্চে লিখে বেছে নিন।')}};
+ const syncCountryFromGPS=async p=>{try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&addressdetails=1&lat='+p.lat+'&lon='+p.lon);if(!r.ok)throw Error('country lookup failed');const d=await r.json(),cc=d.address?.country_code?.toUpperCase(),name=d.address?.country;if(!cc)throw Error('country code unavailable');if(!countryList.some(x=>x[0]===cc)){countryList.push([cc,name||cc]);countryList.sort((a,b)=>a[1].localeCompare(b[1]));}countrySearch.value='';renderCountryOptions();country.value=cc;try{localStorage.setItem('eh-country',cc)}catch{}if(applyCountryLanguage())return;await loadNumbers();setStatus('আপনার GPS অনুযায়ী দেশ শনাক্ত হয়েছে: '+(name||cc));}catch(e){console.warn(e);setStatus('GPS লোকেশন পাওয়া গেছে, কিন্তু দেশের নাম শনাক্ত হয়নি। দেশটি Country সার্চে লিখে বেছে নিন।')}};
  const geocode=async q=>{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes='+country.value.toLowerCase()+'&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw Error('Location search failed');const d=await r.json();if(!d.length)throw Error('এই এলাকায় লোকেশন পাওয়া যায়নি');return {lat:+d[0].lat,lon:+d[0].lon}};
  const searchPlaces=async()=>{
   const my=++seq,type=selected||'all',cc=country.value;
@@ -212,9 +219,7 @@ export default {async render(root){
  country.onchange=()=>{
   seq++;voiceType=null;position=null;place.value='';
   try{localStorage.setItem('eh-country',country.value)}catch{}
-  const lang=COUNTRY_LANGUAGE[country.value]||'en';
-  let oldLang='auto';try{oldLang=localStorage.getItem('sb-lang')||'auto'}catch{}
-  if(oldLang!==lang){try{localStorage.setItem('sb-lang',lang)}catch{};location.reload();return}
+  if(applyCountryLanguage())return;
   results.innerHTML='<p>এই দেশের শহর লিখে সার্চ করুন অথবা GPS চাপুন।</p>';loadNumbers()
  };
  $('#eh-fillgps',root).onclick=async()=>{try{const p=await getPosition();await syncCountryFromGPS(p);$('#eh-add [name=lat]',root).value=p.lat;$('#eh-add [name=lon]',root).value=p.lon}catch{alert('GPS অনুমতি দিন অথবা অক্ষাংশ-দ্রাঘিমাংশ লিখুন।')}};
