@@ -4,7 +4,7 @@ export const avatar=v=>`<a class="face" href="#user/${v.user_id}" aria-label="�
 let box;
 const close=()=>{box?.remove();box=null;document.body.style.overflow=''};
 addEventListener('popstate',close);addEventListener('hashchange',close);
-document.head.insertAdjacentHTML('beforeend','<style>.watch .player{overflow:visible}.dots{width:36px;padding:4px;margin:0;background:#0008;color:#fff}.player>.dots{position:absolute;top:6px;right:6px;z-index:3}.dmenu{position:absolute;right:6px;top:46px;z-index:4;min-width:190px;max-height:60vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.dmenu button,.dmenu a{display:block;width:100%;margin:0;padding:10px 14px;background:none;color:var(--ink);text-align:left;text-decoration:none;border:0;border-radius:0}.dwrap{position:relative}.dwrap .dmenu{right:0}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.watch .player{overflow:visible}.dots{width:36px;padding:4px;margin:0;background:#0008;color:#fff}.player>.dots{position:absolute;top:6px;right:6px;z-index:3}.player .back,.player>.dots{transition:opacity .18s ease}.player.controls-hidden .back,.player.controls-hidden>.dots{opacity:0;pointer-events:none}.dmenu{position:absolute;right:6px;top:46px;z-index:4;min-width:190px;max-height:60vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.dmenu button,.dmenu a{display:block;width:100%;margin:0;padding:10px 14px;background:none;color:var(--ink);text-align:left;text-decoration:none;border:0;border-radius:0}.dwrap{position:relative}.dwrap .dmenu{right:0}</style>');
 // হোম বাটন: সরাসরি একদম উপরে
 addEventListener('click',e=>{if(!e.target.closest('#nav a[href="#home"]'))return;
   if(document.body.dataset.page==='home'){e.preventDefault();scrollTo(0,0)}else setTimeout(()=>scrollTo(0,0))});
@@ -69,12 +69,25 @@ export async function openWatch(v,all){
   const back='<button class="back" aria-label="ফিরে যান">←</button>';
   if(isVideo(v)){
     el.innerHTML=`<div class="player">${back}<video controls autoplay playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback src="${esc(v.images[0])}"></video></div><section data-post>${info(v)}</section><div class="related"></div>`;
-    const vid=el.querySelector('.player video'),arrow=el.querySelector('.back'),post=el.querySelector('[data-post]');
-    // ভিডিও চললে ব্যাক আইকন লুকানো, থামলে দেখা যাবে
-    vid.addEventListener('play',()=>arrow.hidden=true);
-    ['pause','ended'].forEach(n=>vid.addEventListener(n,()=>arrow.hidden=false));
+    const vid=el.querySelector('.player video'),post=el.querySelector('[data-post]');
+    const player=el.querySelector('.player');
+    dots(player,v,u,vid,t=>post.querySelector('[role=status]').textContent=t);
+    const dotsButton=player.querySelector('.dots');
+    // ভিডিওর ব্যাক ও থ্রি-ডট: টাচে দেখাবে, ৫ সেকেন্ড পর লুকাবে
+    let controlsTimer;
+    const showControls=()=>player.classList.remove('controls-hidden');
+    const hideControls=()=>{if(!vid.paused)player.classList.add('controls-hidden')};
+    const scheduleHide=()=>{clearTimeout(controlsTimer);controlsTimer=setTimeout(hideControls,5000)};
+    vid.addEventListener('play',()=>{showControls();scheduleHide()});
+    ['pause','ended'].forEach(n=>vid.addEventListener(n,()=>{clearTimeout(controlsTimer);showControls()}));
+    player.addEventListener('pointerup',e=>{
+      if(e.target.closest('.back,.dots,.dmenu'))return;
+      if(player.classList.contains('controls-hidden')){showControls();if(!vid.paused)scheduleHide()}
+      else if(!vid.paused){clearTimeout(controlsTimer);hideControls()}
+      else showControls();
+    });
+    dotsButton?.addEventListener('click',()=>{showControls();if(!vid.paused)scheduleHide()});
     track(vid,v.post);vid.play().catch(()=>{});
-    dots(el.querySelector('.player'),v,u,vid,t=>post.querySelector('[role=status]').textContent=t);
     wire(post,v,u,mine);if(near.length)cards(el.querySelector('.related'),near);
   }else{
     const list=[v,...near];
