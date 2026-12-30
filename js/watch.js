@@ -69,9 +69,11 @@ export async function openWatch(v,all){
   const back='<button class="back" aria-label="ফিরে যান">←</button>';
   if(isVideo(v)){
     el.innerHTML=`<div class="player">${back}<video controls autoplay playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback src="${esc(v.images[0])}"></video></div><section data-post>${info(v)}</section><div class="related"></div>`;
-    const vid=el.querySelector('.player video'),arrow=el.querySelector('.back'),post=el.querySelector('[data-post]');
+    const vid=el.querySelector('.player video'),post=el.querySelector('[data-post]');
+    const player=el.querySelector('.player');
+    dots(player,v,u,vid,t=>post.querySelector('[role=status]').textContent=t);
+    const dotsButton=player.querySelector('.dots');
     // ভিডিওর ব্যাক ও থ্রি-ডট: টাচে দেখাবে, ৫ সেকেন্ড পর লুকাবে
-    const player=el.querySelector('.player'),dotsButton=player.querySelector('.dots');
     let controlsTimer;
     const showControls=()=>player.classList.remove('controls-hidden');
     const hideControls=()=>{if(!vid.paused)player.classList.add('controls-hidden')};
@@ -86,7 +88,6 @@ export async function openWatch(v,all){
     });
     dotsButton?.addEventListener('click',()=>{showControls();if(!vid.paused)scheduleHide()});
     track(vid,v.post);vid.play().catch(()=>{});
-    dots(el.querySelector('.player'),v,u,vid,t=>post.querySelector('[role=status]').textContent=t);
     wire(post,v,u,mine);if(near.length)cards(el.querySelector('.related'),near);
   }else{
     const list=[v,...near];
