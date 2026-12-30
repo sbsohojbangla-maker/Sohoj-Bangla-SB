@@ -50,6 +50,19 @@ export default {async render(root){
    <input id="eh-category-search" type="search" placeholder="নাম, ঠিকানা বা ফোন নম্বর লিখুন…" style="display:block;width:100%;padding:13px;margin:7px 0 10px;border:1px solid #999;border-radius:10px">
    <div id="eh-category-options" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"></div>
   </section>
+  <section id="eh-sim-panel" class="eh-panel" style="margin:14px 0">
+   <h3 style="margin:8px 0 12px">📱 বাংলাদেশের SIM অপারেটর ও USSD কোড</h3>
+   <p>অপারেটর নির্বাচন করুন। প্রতিটি কোডের পাশে কপি ও ডায়াল করার সুবিধা থাকবে।</p>
+   <div id="eh-sim-grid" class="eh-grid">
+    <button type="button" class="eh-tile" data-sim="gp"><span>📶</span>Grameenphone (GP)</button>
+    <button type="button" class="eh-tile" data-sim="robi"><span>📶</span>Robi</button>
+    <button type="button" class="eh-tile" data-sim="airtel"><span>📶</span>Airtel</button>
+    <button type="button" class="eh-tile" data-sim="banglalink"><span>📶</span>Banglalink</button>
+    <button type="button" class="eh-tile" data-sim="teletalk"><span>📶</span>Teletalk</button>
+   </div>
+   <div id="eh-sim-codes" hidden style="margin-top:12px"></div>
+   <small style="display:block;margin-top:10px">নোট: অপারেটর কোড পরিবর্তন করতে পারে এবং কিছু কোড প্যাকেজ/সিমের ধরনভেদে আলাদা হতে পারে। ডায়াল করার আগে স্ক্রিনে দেখানো তথ্য যাচাই করুন।</small>
+  </section>
   <div id="eh-numbers" class="eh-panel" style="margin:14px 0"></div>
   <div id="eh-results" aria-live="polite"><p>প্রথমে একটি ক্যাটাগরি বেছে নিন।</p></div>
   <details style="margin-top:18px;padding:12px;border:1px solid #aaa;border-radius:12px">
@@ -68,6 +81,24 @@ export default {async render(root){
   <p style="font-size:12px;opacity:.7;margin-top:14px">তথ্যের উৎস: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> ও ব্যবহারকারীদের জমা। জরুরি নম্বর কেবল যাচাইকৃত উৎস থাকলে দেখানো হবে। এই ডিরেক্টরি জরুরি পরিষেবা পাঠায় না; ফোন করার আগে নম্বর ও সেবা নিশ্চিত করুন।</p>
  </section>`;
  const country=$('#eh-country',root),countrySearch=$('#eh-country-search',root),place=$('#eh-place',root),status=$('#eh-status',root),results=$('#eh-results',root),numbers=$('#eh-numbers',root);
+
+ const simCodeData={
+  gp:{name:'Grameenphone (GP)',codes:[['মূল ব্যালেন্স চেক','*566#'],['নিজের নম্বর','*2#'],['ইন্টারনেট ব্যালেন্স','*121*1*4#'],['মিনিট / প্যাকেজ ব্যালেন্স','*121*1*2#'],['সেলফ-কেয়ার ও অফার মেনু','*121#'],['ইমার্জেন্সি ব্যালেন্স','*121*1#'],['কাস্টমার কেয়ার','121']]},
+  robi:{name:'Robi',codes:[['মূল ব্যালেন্স চেক','*222#'],['নিজের নম্বর','*2#'],['ইন্টারনেট ব্যালেন্স','*8444*88#'],['মিনিট ব্যালেন্স','*222*3#'],['SMS ব্যালেন্স','*222*12#'],['অফার ও সার্ভিস মেনু','*123#'],['ইমার্জেন্সি ব্যালেন্স (Jhotpot)','*8#'],['কাস্টমার কেয়ার','123']]},
+  airtel:{name:'Airtel',codes:[['মূল ব্যালেন্স চেক','*778#'],['নিজের নম্বর','*2#'],['ইন্টারনেট ব্যালেন্স','*3#'],['মিনিট ব্যালেন্স','*778*0#'],['SMS ব্যালেন্স','*778*6#'],['অফার ও সার্ভিস মেনু','*121#'],['ইমার্জেন্সি ব্যালেন্স','*141#'],['কাস্টমার কেয়ার','121']]},
+  banglalink:{name:'Banglalink',codes:[['মূল ব্যালেন্স চেক','*124#'],['নিজের নম্বর','*511#'],['ইন্টারনেট ব্যালেন্স','*5000*500#'],['মিনিট ব্যালেন্স','*124*2#'],['SMS ব্যালেন্স','*124*3#'],['অফার মেনু','*888#'],['ইমার্জেন্সি ব্যালেন্স','*121*5#'],['কাস্টমার কেয়ার','121']]},
+  teletalk:{name:'Teletalk',codes:[['মূল ব্যালেন্স / প্যাকেজ ব্যালেন্স','*152#'],['নিজের নম্বর','*551#'],['ইন্টারনেট, মিনিট ও SMS তথ্য','*152#'],['প্যাকেজ ও সার্ভিস মেনু','*111#'],['ইমার্জেন্সি ব্যালেন্স','*1122#'],['কাস্টমার কেয়ার','121']]}
+ };
+ const simGrid=$('#eh-sim-grid',root),simCodes=$('#eh-sim-codes',root);
+ simGrid.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{
+  const op=simCodeData[b.dataset.sim];if(!op)return;
+  simGrid.querySelectorAll('[data-sim]').forEach(x=>x.style.borderColor=x===b?'#15945f':'');
+  simCodes.hidden=false;
+  simCodes.innerHTML='<h3>'+esc(op.name)+' — কোড তালিকা</h3>'+op.codes.map(([label,code])=>'<article class="eh-place" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>'+esc(label)+'</b><div style="font-size:21px;font-weight:800;letter-spacing:.4px">'+esc(code)+'</div></div><div style="display:flex;gap:6px"><button type="button" data-sim-copy="'+esc(code)+'">কপি</button><button type="button" data-sim-dial="'+esc(code)+'">ডায়াল</button></div></article>').join('');
+  simCodes.querySelectorAll('[data-sim-copy]').forEach(x=>x.onclick=async()=>{const code=x.dataset.simCopy;try{await navigator.clipboard.writeText(code);x.textContent='কপি হয়েছে';}catch{const t=document.createElement('textarea');t.value=code;root.appendChild(t);t.select();document.execCommand('copy');t.remove();x.textContent='কপি হয়েছে';}});
+  simCodes.querySelectorAll('[data-sim-dial]').forEach(x=>x.onclick=()=>{const code=x.dataset.simDial;if(confirm('এই কোডটি ডায়াল করতে চান? '+code)){location.href='tel:'+encodeURIComponent(code)}});
+ });
+
  const categoryHome=$('#eh-category-home',root),categoryPage=$('#eh-category-page',root),categoryGrid=$('#eh-category-grid',root),categoryTitle=$('#eh-category-title',root),categorySearch=$('#eh-category-search',root),categoryOptions=$('#eh-category-options',root);
  let selected=null,seq=0,numberData=[],numberSeq=0,voiceType=null,position=null,countryList=countryFallback,allResults=[],voiceCallIntent=false;
  const setStatus=t=>status.textContent=t;
