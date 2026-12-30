@@ -5,12 +5,13 @@
 import {db,esc} from './js/core.js';
 const msg=document.getElementById('msg'),list=document.getElementById('list');
 async function load(){
-  const {data,error}=await db.from('reports').select('id,reason,post_id,posts(body,images,blocked)').eq('done',false).order('created_at').limit(50);
+  const {data,error}=await db.from('reports').select('id,reason,post_id,community_id,posts(body,images,blocked),community(body)').eq('done',false).order('created_at').limit(50);
   if(error){msg.textContent='লোড হয়নি।';return}
   msg.textContent=data.length?'':'কোনো রিপোর্ট নেই (অথবা আপনি অ্যাডমিন হিসেবে লগইন করা নেই)।';
-  list.innerHTML=data.map(r=>`<article><b>${esc(r.reason)}</b><p>${esc(r.posts?.body||'')}</p><a href="${esc(r.posts?.images?.[0]||'')}" target="_blank" rel="noopener">ছবি/ভিডিও দেখুন</a><p><button data-r="${r.id}" data-p="${r.post_id}">⛔ পোস্ট বন্ধ করুন</button><button data-r="${r.id}">✓ সমস্যা নেই</button></p></article>`).join('');
+  list.innerHTML=data.map(r=>`<article><b>${esc(r.reason)}</b><p>${esc(r.posts?.body||r.community?.body||'')}</p>${r.posts?`<a href="${esc(r.posts.images?.[0]||'')}" target="_blank" rel="noopener">ছবি/ভিডিও দেখুন</a>`:''}<p><button data-r="${r.id}" ${r.post_id?`data-p="${r.post_id}"`:`data-c="${r.community_id}"`}>⛔ সরিয়ে দিন</button><button data-r="${r.id}">✓ সমস্যা নেই</button></p></article>`).join('');
   list.querySelectorAll('button').forEach(b=>b.onclick=async()=>{b.disabled=true;
     if(b.dataset.p){const {data,error}=await db.from('posts').update({blocked:true}).eq('id',b.dataset.p).select('id');if(error||!data.length){msg.textContent='বন্ধ করা যায়নি।';b.disabled=false;return}}
+    if(b.dataset.c){const {data,error}=await db.from('community').delete().eq('id',b.dataset.c).select('id');if(error||!data.length){msg.textContent='সরানো যায়নি।';b.disabled=false}else load();return}
     const {error}=await db.from('reports').update({done:true}).eq('id',b.dataset.r);
     if(error){msg.textContent='হয়নি।';b.disabled=false}else load()});
 }

@@ -1,0 +1,35 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কমিউনিটি · Sheba Tube</title>
+<style>:root{color-scheme:light dark}body{font-family:sans-serif;max-width:600px;margin:auto;padding:16px}textarea,input{width:100%;box-sizing:border-box;padding:10px;font:inherit;border-radius:10px}article{border:1px solid #8886;border-radius:12px;padding:12px;margin:12px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}button{padding:8px 12px;margin:4px 6px 0 0}.c{margin-left:16px;border-left:3px solid #8886;padding-left:10px}</style></head>
+<body><a href="./">← অ্যাপে ফিরুন</a><h2>কমিউনিটি</h2>
+<form id="new"><textarea rows="3" maxlength="2000" placeholder="কিছু লিখুন বা প্রশ্ন করুন" required></textarea><button>পোস্ট করুন</button></form>
+<p id="msg" role="status">লোড হচ্ছে…</p><div id="feed"></div>
+<script type="module">
+import {db,esc,user} from './js/core.js';
+const $=s=>document.querySelector(s),msg=$('#msg'),feed=$('#feed');
+let me,admin=false;
+async function send(body,parent_id){
+  if(!me){msg.textContent='লিখতে হলে আগে অ্যাপে লগইন করুন।';alert(msg.textContent);return false}
+  const {error}=await db.from('community').insert({body:body.trim(),parent_id});
+  if(error){alert('পাঠানো যায়নি।');return false}
+  await load();return true}
+const item=(x,names)=>`<b>${esc(names[x.user_id]||'ব্যবহারকারী')}</b><p>${esc(x.body)}</p>${me&&(me.id===x.user_id||admin)?`<button data-del="${x.id}">ডিলিট</button>`:''}${me&&me.id!==x.user_id?`<button data-rep="${x.id}">🚩 রিপোর্ট</button>`:''}`;
+async function load(){
+  const {data:posts,error}=await db.from('community').select('*').is('parent_id',null).order('id',{ascending:false}).limit(30);
+  if(error){msg.textContent='লোড হয়নি। নেট দেখে আবার খুলুন।';return}
+  const {data:com}=await db.from('community').select('*').in('parent_id',posts.map(p=>p.id)).order('id').limit(500);
+  const all=[...posts,...(com||[])];
+  const {data:people}=await db.from('profiles').select('id,name').in('id',[...new Set(all.map(x=>x.user_id))]);
+  const names=Object.fromEntries((people||[]).map(p=>[p.id,p.name]));
+  msg.textContent=posts.length?'':'এখনো কিছু লেখা হয়নি। প্রথম পোস্টটা করুন।';
+  feed.innerHTML=posts.map(p=>`<article>${item(p,names)}${(com||[]).filter(c=>c.parent_id===p.id).map(c=>`<div class="c">${item(c,names)}</div>`).join('')}<form data-to="${p.id}"><input maxlength="2000" placeholder="মন্তব্য লিখে Enter চাপুন" required><button>মন্তব্য</button></form></article>`).join('');
+  feed.querySelectorAll('form').forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value;if(v.trim())send(v,+f.dataset.to)});
+  feed.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('ডিলিট করবেন?'))return;await db.from('community').delete().eq('id',b.dataset.del);load()});
+  feed.querySelectorAll('[data-rep]').forEach(b=>b.onclick=async()=>{const reason=(prompt('কেন রিপোর্ট করছেন?')||'').trim();if(reason.length<3)return;
+    const {error}=await db.from('reports').insert({community_id:+b.dataset.rep,reason:reason.slice(0,500)});
+    if(!error||error.code==='23505')b.textContent='✓ রিপোর্ট জমা আছে';else alert('রিপোর্ট পাঠানো যায়নি।')});
+}
+$('#new').onsubmit=async e=>{e.preventDefault();const t=e.target.querySelector('textarea');if(t.value.trim()&&await send(t.value,null))t.value=''};
+me=await user();
+if(me){const {data}=await db.rpc('is_admin');admin=!!data}
+load();
+</script></body></html>
