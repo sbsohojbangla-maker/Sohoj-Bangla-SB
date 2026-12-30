@@ -3,4 +3,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://hiwzzlzpjbtmjacmymeg.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/theme.css?v=25"><link rel="stylesheet" href="css/app.css?v=25"></head>
-<body><header></header><form id="search" role="search" hidden><input type="search" placeholder="কী খুঁজছেন?" aria-label="খুঁজুন"><button>খুঁজুন</button></form><main id="view"></main><nav id="nav"></nav><script type="module" src="js/main.js?v=25"></script><script src="pwa.js"></script></body></html>
+<body><div id="splash" role="status" aria-label="Loading"><img src="icon-512.png" alt=""><b>Sheba<span>Tube</span></b><small>Video · Services · Food</small><i></i></div>
+<style>#splash{display:none}
+@media (display-mode:standalone){#splash{display:flex;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#1b2240,#2a1038);color:#fff;font-family:Poppins,sans-serif;transition:opacity .4s}
+#splash img{width:150px;border-radius:36px;box-shadow:0 0 45px #35c8ff66;animation:sp 1.4s ease-in-out infinite}
+#splash b{font-size:32px}#splash b span{color:#ff5a36}#splash small{font:15px Poppins,sans-serif;opacity:.75}
+#splash i{width:140px;height:4px;border-radius:4px;margin-top:18px;background:linear-gradient(90deg,#35c8ff,#ff5a36) no-repeat 0 0/40% 100% #ffffff22;animation:bar 1.1s linear infinite}
+#splash.done{opacity:0;pointer-events:none}}
+@keyframes sp{50%{transform:scale(1.06)}}@keyframes bar{from{background-position:-70% 0}to{background-position:170% 0}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}</style>
+<header></header><form id="search" role="search" hidden><input type="search" placeholder="কী খুঁজছেন?" aria-label="খুঁজুন"><button>খুঁজুন</button></form><main id="view"></main><nav id="nav"></nav><script>(()=>{const s=document.getElementById('splash'),v=document.getElementById('view'),t=Date.now();let gone=false;
+const hide=()=>{if(gone)return;gone=true;setTimeout(()=>{s.classList.add('done');setTimeout(()=>s.remove(),500)},Math.max(0,800-(Date.now()-t)))};
+new MutationObserver((_,o)=>{if(v.childElementCount){o.disconnect();hide()}}).observe(v,{childList:true});setTimeout(hide,8000)})();</script><script type="module" src="js/main.js?v=25"></script><script src="pwa.js"></script></body></html>
