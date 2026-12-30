@@ -2,6 +2,13 @@
 (()=>{
   if(window.sbLang)return;window.sbLang=true;
   const langs={auto:'📱 Phone default',bn:'বাংলা',en:'English',hi:'हिन्दी',ur:'اردو',ar:'العربية',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',ru:'Русский',tr:'Türkçe',id:'Indonesia',ms:'Melayu',th:'ไทย',vi:'Tiếng Việt',ne:'नेपाली',ta:'தமிழ்','zh-CN':'中文',ja:'日本語',ko:'한국어'};
+  // ইউজারের লেখা টাইটেল ও পোস্ট যেমন আছে তেমনই থাকবে, অনুবাদ হবে না
+  const keep=()=>{
+    let q='.vcard .row b,.watch .info>b,article.card>p,#feed article p';
+    if(location.hash==='#account/myposts')q+=',#view .card';
+    document.querySelectorAll(q).forEach(e=>{if(!e.classList.contains('notranslate')){e.classList.add('notranslate');e.setAttribute('translate','no')}});
+  };
+  new MutationObserver(keep).observe(document.body,{childList:true,subtree:true});keep();
   let saved='auto';try{saved=localStorage.getItem('sb-lang')||'auto'}catch{}
   const phone=(navigator.language||'bn').split('-')[0];
   const target=saved==='auto'?(phone==='zh'?'zh-CN':phone):saved;
