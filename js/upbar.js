@@ -1,14 +1,15 @@
-// হোমে নিচ থেকে ওপরে স্ক্রল করলে ওপরের সব বাটন একসাথে ভেসে আসে
-const form=document.getElementById('search');
-const row=()=>document.querySelector('#view .home-head>span');
+// হোমে নিচ থেকে ওপরে স্ক্রল করলে খুঁজুন ও সব দেখুন বার আসে
+const bar=document.createElement('div');bar.id='upbar';bar.hidden=true;
+bar.innerHTML='<button>🔍 খুঁজুন</button><button>সব দেখুন</button>';document.body.append(bar);
+const [find,all]=bar.children,form=document.getElementById('search');
 let last=0;
-const hide=()=>{const r=row();if(r){r.classList.remove('float');r.parentElement.style.minHeight=''}form.classList.remove('float')};
+const hide=()=>{bar.hidden=true;form.classList.remove('float')};
 addEventListener('scroll',()=>{const y=scrollY,up=y<last-4,down=y>last+4;last=y;
-  const r=row();if(!r)return;
-  if(r.parentElement.getBoundingClientRect().bottom>0){hide();return}
-  if(up){r.parentElement.style.minHeight=r.parentElement.offsetHeight+'px';r.classList.add('float')}
-  else if(down&&document.activeElement!==form[0])hide()},{passive:true});
+  if(document.body.dataset.page!=='home'||y<250){hide();return}
+  if(up)bar.hidden=false;else if(down&&document.activeElement!==form[0])hide()},{passive:true});
 addEventListener('hashchange',hide);
+find.onclick=()=>{form.hidden=false;form.classList.add('float');form[0].focus()};
+all.onclick=()=>{hide();scrollTo(0,0);const b=document.querySelector('.all');if(b&&b.textContent!=='কম দেখুন')b.click()};
 // নিচের বাটন: নিচে গেলে লুকাবে, ওপরে ফিরলে আসবে
 const nav=document.getElementById('nav');
 const auto=(node,get)=>{let at=0;node.addEventListener('scroll',()=>{const y=get();if(Math.abs(y-at)<5)return;nav.classList.toggle('off',y>at&&y>80);at=y},{passive:true})};

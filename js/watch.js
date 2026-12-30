@@ -1,36 +1,10 @@
 import {db,esc,bn,user,km} from './core.js';
 import {track} from './track.js';
+import {player} from './player.js';
 export const avatar=v=>`<a class="face" href="#user/${v.user_id}" aria-label="প্রোফাইল">${v.who.avatar_url?`<img alt="" src="${esc(v.who.avatar_url)}">`:esc([...(v.who.name||'?')][0])}</a>`;
 let box;
 const close=()=>{box?.remove();box=null;document.body.style.overflow=''};
 addEventListener('popstate',close);addEventListener('hashchange',close);
-document.head.insertAdjacentHTML('beforeend','<style>.watch .player{overflow:visible}.dots{width:36px;padding:4px;margin:0;background:#0008;color:#fff}.player>.dots{position:absolute;top:6px;right:6px;z-index:3}.dmenu{position:absolute;right:6px;top:46px;z-index:4;min-width:190px;max-height:60vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.dmenu button,.dmenu a{display:block;width:100%;margin:0;padding:10px 14px;background:none;color:var(--ink);text-align:left;text-decoration:none;border:0;border-radius:0}.dwrap{position:relative}.dwrap .dmenu{right:0}</style>');
-// হোম বাটন: সরাসরি একদম উপরে
-addEventListener('click',e=>{if(!e.target.closest('#nav a[href="#home"]'))return;
-  if(document.body.dataset.page==='home'){e.preventDefault();scrollTo(0,0)}else setTimeout(()=>scrollTo(0,0))});
-// মেনুর বাইরে চাপ দিলে মেনু বন্ধ
-addEventListener('pointerdown',e=>{if(!e.target.closest('.dots,.dmenu'))document.querySelectorAll('.dmenu').forEach(x=>x.remove())},true);
-async function report(v,say){
-  if(!await user())return say('রিপোর্ট করতে প্রোফাইল থেকে লগইন করুন।');
-  const reason=(prompt('কেন রিপোর্ট করছেন?')||'').trim();if(!reason)return;
-  if(reason.length<3)return say('কারণটা একটু খুলে লিখুন।');
-  const {error}=await db.from('reports').insert({post_id:v.post,reason:reason.slice(0,500)});
-  say(!error||error.code==='23505'?'✓ রিপোর্ট জমা আছে':'রিপোর্ট পাঠানো যায়নি।');
-}
-// থ্রি ডট মেনু
-function dots(host,v,u,vid,say){
-  const b=document.createElement('button');b.type='button';b.className='dots';b.textContent='⋮';b.setAttribute('aria-label','আরও অপশন');host.append(b);
-  b.onclick=()=>{
-    const old=host.querySelector('.dmenu');if(old)return old.remove();
-    const m=document.createElement('div');m.className='dmenu';host.append(m);
-    const item=(text,fn)=>{const x=document.createElement('button');x.type='button';x.textContent=text;x.onclick=fn;m.append(x)};
-    if(vid){
-      m.insertAdjacentHTML('beforeend',`<a href="${esc(v.images[0])}?download">⬇ ডাউনলোড</a>`);
-      item('⏱ প্লেব্যাক স্পিড',()=>{m.innerHTML='';[0.5,0.75,1,1.25,1.5,2].forEach(s=>item(`${vid.playbackRate===s?'✓ ':''}${s}x`,()=>{vid.playbackRate=s;m.remove()}))});
-    }
-    if(u?.id!==v.user_id)item('🚩 রিপোর্ট',()=>{m.remove();report(v,say)});
-  };
-}
 const isVideo=v=>v.media_type==='video';
 const map=v=>v.lat&&v.lng?`${+v.lat},${+v.lng}`:encodeURIComponent((v.area||'').replace('(ডেমো)',''));
 // একটি পোস্টের নাম, প্রোফাইল ও বাটন
@@ -57,9 +31,8 @@ export async function openWatch(v,all){
   if(!box){box=document.createElement('div');box.className='watch';document.body.append(box);document.body.style.overflow='hidden';history.pushState({watch:1},'')}
   const el=box;el.scrollTop=0;el.innerHTML='<p class="info">লোড হচ্ছে…</p>';
   const {loadVideos,cards}=await import('./pages/video.js');
-  // ভিডিওর সাথে শুধু ভিডিও, ছবির সাথে শুধু ছবি; একই ক্যাটাগরি, কাছের থেকে দূরে
-  const type=isVideo(v)?'video':'image',same=all.filter(x=>x.media_type===v.media_type);
-  const pool=v.category?await loadVideos(null,type,v.category).catch(()=>same):same;
+  // একই ক্যাটাগরির সব পোস্ট, কাছের থেকে দূরে
+  const pool=v.category?await loadVideos(null,null,v.category).catch(()=>all):all;
   const far=x=>v.lat&&x.lat?km([v.lat,v.lng],[x.lat,x.lng]):Infinity;
   const near=pool.filter(x=>x.post!==v.post).map(x=>({...x,d:far(x)})).sort((a,b)=>a.d-b.d||0);
   const u=await user(),mine={likes:new Set(),follows:new Set(),saved:new Set()};
@@ -68,21 +41,13 @@ export async function openWatch(v,all){
   if(box!==el)return;
   const back='<button class="back" aria-label="ফিরে যান">←</button>';
   if(isVideo(v)){
-    el.innerHTML=`<div class="player">${back}<video controls autoplay playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback src="${esc(v.images[0])}"></video></div><section data-post>${info(v)}</section><div class="related"></div>`;
-    const vid=el.querySelector('.player video'),arrow=el.querySelector('.back'),post=el.querySelector('[data-post]');
-    // ভিডিও চললে ব্যাক আইকন লুকানো, থামলে দেখা যাবে
-    vid.addEventListener('play',()=>arrow.hidden=true);
-    ['pause','ended'].forEach(n=>vid.addEventListener(n,()=>arrow.hidden=false));
-    track(vid,v.post);vid.play().catch(()=>{});
-    dots(el.querySelector('.player'),v,u,vid,t=>post.querySelector('[role=status]').textContent=t);
-    wire(post,v,u,mine);if(near.length)cards(el.querySelector('.related'),near);
+    el.innerHTML=`<div class="player">${back}<video autoplay playsinline src="${esc(v.images[0])}"></video></div><section data-post>${info(v)}</section><div class="related"></div>`;
+    const vid=el.querySelector('.player video');track(vid,v.post);player(el.querySelector('.player'));vid.play().catch(()=>{});
+    wire(el.querySelector('[data-post]'),v,u,mine);if(near.length)cards(el.querySelector('.related'),near);
   }else{
     const list=[v,...near];
-    el.innerHTML=`<div class="topbar">${back}<b>${esc(v.category||'পোস্ট')}</b></div>`+list.map(x=>`<section class="feed" data-post>${x.images.map(i=>`<img loading="lazy" alt="" src="${esc(i)}">`).join('')}${info(x)}</section>`).join('');
-    el.querySelectorAll('[data-post]').forEach((s,i)=>{wire(s,list[i],u,mine);
-      if(u?.id===list[i].user_id)return;
-      const w=document.createElement('span');w.className='dwrap';s.querySelector('.acts').append(w);
-      dots(w,list[i],u,null,t=>s.querySelector('[role=status]').textContent=t)});
+    el.innerHTML=`<div class="topbar">${back}<b>${esc(v.category||'পোস্ট')}</b></div>`+list.map(x=>`<section class="feed" data-post>${isVideo(x)?`<video controls playsinline preload="metadata" src="${esc(x.images[0])}#t=0.5"></video>`:x.images.map(i=>`<img loading="lazy" alt="" src="${esc(i)}">`).join('')}${info(x)}</section>`).join('');
+    el.querySelectorAll('[data-post]').forEach((s,i)=>{wire(s,list[i],u,mine);const vid=s.querySelector('video');if(vid)track(vid,list[i].post)});
   }
   el.querySelector('.back').onclick=()=>history.back();
 }
