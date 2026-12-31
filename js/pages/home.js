@@ -18,6 +18,6 @@ export default {title:'হোম',async render(el){
   try{const [vids,pics]=await Promise.all([loadVideos(null,'video',null,null,7),loadVideos(null,'image',null,null,14)]),mix=[];
     while(vids.length||pics.length){mix.push(...vids.splice(0,1),...pics.splice(0,2))} // ভিডিও ও ছবি মিশিয়ে
     cards(list,mix,true)}catch{list.textContent='পোস্ট লোড হয়নি।'}
-  const {data:ads}=await db.from('ads').select('title,body,images,video,cta,link,area').eq('approved',true).order('created_at',{ascending:false}).limit(5);
+const {data:ads}=await db.from('ads').select('id,title,body,images,video,cta,link,area').eq('approved',true).order('created_at',{ascending:false}).limit(5);
   el.querySelector('.ads').innerHTML=(ads||[]).map(adCard).join('');
 }};
