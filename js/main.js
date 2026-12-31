@@ -3,13 +3,13 @@ import {parseHelp} from './helpq.js';
 const pages={
   user:()=>import('./pages/user.js'),
   home:()=>import('./pages/home.js'),
-  find:()=>import('./pages/find.js?v=2'),
+  find:()=>import('./pages/find.js?v=5'),
   posts:()=>import('./pages/posts.js?v=11'),
   video:()=>import('./pages/video.js'),
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
     account:()=>import('./pages/profile.js'),
-  share:()=>import('./pages/share.js?v=3')
+  share:()=>import('./pages/share.js?v=4')
 };
 const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['share','🤝','দেওয়া-নেওয়া ও রক্ত'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
 const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
@@ -45,3 +45,4 @@ addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.t
 // ঐচ্ছিক UI স্ক্রিপ্ট ব্যর্থ হলেও মূল অ্যাপ চলবে।
 import('./upbar.js').catch(e=>console.error('Top bar unavailable:',e));
 import('./banner.js').catch(e=>console.error('Banner unavailable:',e));
+import('./suggest.js').catch(e=>console.error('Suggestions unavailable:',e));

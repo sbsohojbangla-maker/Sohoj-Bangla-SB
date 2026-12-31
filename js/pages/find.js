@@ -1,4 +1,5 @@
 import {db,esc,bn,km,areaPicker} from '../core.js';
+import {near,score as hits} from '../fuzzy.js';
 import {cats} from '../data/categories.js';
 import {groups,groupTile,itemTile} from '../data/groups.js';
 export default {title:'খুঁজুন',render(el,arg){
@@ -13,20 +14,25 @@ export default {title:'খুঁজুন',render(el,arg){
     // হুবহু নাম, না হলে সবচেয়ে লম্বা মিল
     let c=Object.keys(cats).find(k=>k.normalize()===t),len=0;
     if(!c)for(const k in cats)for(const w of cats[k])if(w.length>len&&t.includes(w.normalize())){c=k;len=w.length}
+    // ক্যাটাগরির নামে বানান ভুল থাকলে কাছেরটি ধরা
+    if(!c){const typed=t.split(/\s+/).filter(w=>w.length>2);for(const k in cats)if(cats[k].some(n=>typed.some(w=>(/^[a-z]+$/i.test(w)||Math.abs(n.length-w.length)<3)&&near(w,n)))){c=k;break}}
     const term=(c||raw.replace(/লেগেছে|লাগবে|দরকার|চাই|খুঁজছি/g,'')).replace(/[,()"\\*%]/g,'').trim();
     if(!term){out.textContent='কাজের নাম বা ব্যক্তির নাম লিখুন।';return}
-    const forms=[...new Set([term,term.normalize()])];
-    const like=cols=>cols.flatMap(col=>forms.map(v=>`${col}.ilike."*${v}*"`)).join(',');
+    // লেখার প্রতিটি শব্দ দিয়েও পোস্ট খোঁজা
+    const words=[...new Set([term,...raw.replace(/[,()"\\*%.?!।]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(লেগেছে|লাগবে|দরকার|চাই|খুঁজছি|আমার|একটা|কিছু|lagbe|dorkar|chai|amar|ekta|kichu)$/.test(w.normalize('NFC')))])].slice(0,8);
+    const score=x=>hits(words,[x.body,x.category,x.sub,x.name,x.area,x.title,x.details,x.district].filter(Boolean).join(' '));
     out.textContent='খোঁজা হচ্ছে…';
     const [{data,error},{data:posts},{data:items}]=await Promise.all([
-      db.from('profiles').select('*').or(like(['category','sub','title','name'])).limit(1000),
-      db.from('posts').select('body,area,phone,images,media_type').or(like(['category'])).order('created_at',{ascending:false}).limit(30),
-      db.from('sb_items').select('title,district').or(like(['title'])).order('created_at',{ascending:false}).limit(5)]);
+      db.from('profiles').select('*').limit(1000),
+      db.from('posts').select('body,category,area,phone,images,media_type,hidden').order('created_at',{ascending:false}).limit(500),
+      db.from('sb_items').select('title,details,district').order('created_at',{ascending:false}).limit(500)]);
     if(error){out.textContent='খোঁজা যায়নি, আবার চেষ্টা করুন।';return}
-    const p=where(),list=data.map(x=>({...x,d:x.lat==null?Infinity:km([p.lat,p.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d).slice(0,20);
+    const p=where(),list=data.filter(x=>score(x)).map(x=>({...x,d:x.lat==null?Infinity:km([p.lat,p.lng],[x.lat,x.lng])})).sort((a,b)=>a.d-b.d).slice(0,20);
     out.innerHTML=list.map(x=>`<div class="card row"><div class="mile">${x.d===Infinity?'–':bn(x.d)}<br>কিমি</div><div><b>${esc(x.name)}</b><br>${esc([x.category,x.sub,x.title,x.area].filter(Boolean).join(', '))}<br>${x.phone?`<a href="tel:${esc(x.phone)}">কল করুন</a>`:''}${x.lat==null?'':` <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+x.lat},${+x.lng}">রাস্তা দেখুন</a>`}</div></div>`).join('')||`<p>"${esc(term)}" হিসেবে এখনো কেউ যোগ দেননি।</p>`;
-    const feed=(posts||[]).map(x=>`<article class="card"><p>${esc(x.body)}</p>${x.media_type==='video'?`<video controls playsinline preload="metadata" style="width:100%" src="${esc(x.images[0])}"></video>`:x.images.map(i=>`<img loading="lazy" alt="" src="${esc(i)}">`).join('')}<small>${esc(x.area)}</small>${x.phone?` <a href="tel:${esc(x.phone)}">কল করুন</a>`:''}</article>`).join('');
-    if(items?.length)out.insertAdjacentHTML('afterbegin',`<h2>দেওয়া-নেওয়া ও সাহায্য</h2>${items.map(x=>`<a class="card" style="display:block" href="#share/${encodeURIComponent(term)}">${esc(x.title)} · ${esc(x.district)}</a>`).join('')}`);
+    const found=(items||[]).filter(score).sort((a,b)=>score(b)-score(a)).slice(0,20);
+    const feed=(posts||[]).filter(x=>!x.hidden&&score(x)).sort((a,b)=>score(b)-score(a)).slice(0,30).map(x=>`<article class="card"><p>${esc(x.body)}</p>${x.media_type==='video'?`<video controls playsinline preload="metadata" style="width:100%" src="${esc(x.images[0])}"></video>`:x.images.map(i=>`<img loading="lazy" alt="" src="${esc(i)}">`).join('')}<small>${esc(x.area)}</small>${x.phone?` <a href="tel:${esc(x.phone)}">কল করুন</a>`:''}</article>`).join('');
+    if(found.length)out.insertAdjacentHTML('afterbegin',`<h2>দেওয়া-নেওয়া ও সাহায্য</h2>${found.map(x=>`<a class="card" style="display:block" href="#share/${encodeURIComponent(x.title.replace(/[🚨🩸🔎:]/gu,'').trim())}">${esc(x.title)} · ${esc(x.district)}</a>`).join('')}`);
+    if(!list.length&&(feed||found.length))out.querySelector(':scope>p')?.remove();
     if(feed)out.insertAdjacentHTML('beforeend',`<h2>${esc(term)}: পোস্ট ও ভিডিও</h2>${feed}`);
   };
   if(arg)go.onclick();

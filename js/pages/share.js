@@ -20,7 +20,7 @@ export default {title:'দেওয়া-নেওয়া ও রক্ত',a
  <section data-add hidden><div class="row"><button data-add-type="blood" aria-pressed="false">🩸 রক্তদাতা</button><button data-add-type="item" aria-pressed="true">📦 পণ্য</button><button data-add-type="help" aria-pressed="false">🙏 সাহায্য</button><button data-add-type="lost" aria-pressed="false">🔎 হারানো/পাওয়া</button></div><form></form></section>
  <div class="row"><button data-type="all" aria-pressed="true">সব</button><button data-type="item" aria-pressed="false">📦 পণ্য</button><button data-type="blood" aria-pressed="false">🩸 রক্ত</button><button data-type="help" aria-pressed="false">🙏 সাহায্য</button></div>
  <div class="row"><select data-district aria-label="জেলা"><option value="">সব জেলা</option>${opts(D)}</select></div>
- <p data-msg role="status"></p><div data-mine-help></div><div data-req></div><div data-list></div></div>`;
+ <p data-msg role="status"></p>${arg&&!arg.startsWith('ok-')?`<p><a href="#find/${encodeURIComponent(arg)}">🔍 আপলোড করা পোস্ট ও ভিডিওতেও খুঁজুন</a></p>`:''}<div data-mine-help></div><div data-req></div><div data-list></div></div>`;
  const $=s=>el.querySelector(s),form=$('form'),list=$('[data-list]'),msg=t=>$('[data-msg]').textContent=t;
  const wait=p=>Promise.race([p,new Promise((_,no)=>setTimeout(no,20000))]);
  const isBlood=x=>x.blood||x.title?.includes('🩸'),urgent=x=>x.title?.startsWith('🚨')?1:0;
