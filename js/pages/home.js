@@ -2,11 +2,13 @@ import {db,esc} from '../core.js';
 import {loadVideos,cards} from './video.js';
 import {groups,groupTile} from '../data/groups.js';
 import {adCard} from '../adcard.js';
+import {mountSlides} from '../slides.js';
 const FIRST=8;
 export default {title:'হোম',async render(el){
   const tiles=n=>groups.slice(0,n).map(groupTile).join('');
   el.innerHTML=`<div class="head home-head"><h2>ক্যাটাগরি</h2><span><button class="more find" aria-label="খুঁজুন"><i>🔍</i><small>খুঁজুন</small></button><button class="more all"><i>▦</i><small>সব দেখুন</small></button></span></div><div class="grid">${tiles(FIRST)}</div><h2>সাম্প্রতিক পোস্ট ও ভিডিও</h2><div class="posts"></div><div class="ads"></div>`;
-  const banner=document.querySelector('header');if(banner)el.querySelector('.grid').after(banner); // ক্যাটাগরির নিচে ব্যানার
+  const banner=document.querySelector('header');
+  if(banner){el.querySelector('.grid').after(banner);mountSlides(banner)} // ক্যাটাগরির নিচে ব্যানার বা স্লাইড
   db.from('settings').select('notice,rules').single().then(({data:c})=>{if(!c)return;
     if(c.notice)el.insertAdjacentHTML('afterbegin',`<div class="card">📢 ${esc(c.notice)}</div>`);
     if(c.rules)el.insertAdjacentHTML('beforeend',`<details class="card"><summary>নিয়ম ও নীতিমালা</summary><p style="white-space:pre-wrap">${esc(c.rules)}</p></details>`)});

@@ -1,5 +1,6 @@
 import {db,esc,bn} from '../core.js';
 import money from './admin-money.js';
+import {slideAdmin} from '../slides.js';
 export default {async render(el){
   const [st,s,ads,posts,bl]=await Promise.all([db.rpc('admin_stats'),db.from('settings').select('*').single(),
     db.from('ads').select('*').eq('approved',false).limit(30),db.from('posts').select('id,user_id,body,images,created_at').order('created_at',{ascending:false}).limit(30),db.from('blocked').select('user_id')]);
@@ -12,6 +13,7 @@ export default {async render(el){
   <h2>বিজ্ঞাপন অনুমোদন</h2>${(ads.data||[]).map(a=>`<div class="card">${esc(a.title)}<br><small>${bn(a.days)} দিন, ${bn(a.daily_budget)} টাকা, ${esc(a.area)}</small><button data-do="ok" data-id="${a.id}">অনুমোদন</button><button data-do="noad" data-id="${a.id}">বাতিল</button></div>`).join('')||'<p>কিছু নেই।</p>'}
   <h2>সাম্প্রতিক পোস্ট</h2>${(posts.data||[]).map(p=>`<div class="card">${esc(p.body||'লেখা ছাড়া পোস্ট')}<br><a target="_blank" rel="noopener" href="${esc(p.images[0]||'')}">ফাইল দেখুন</a><button data-do="del" data-id="${p.id}">পোস্ট মুছুন</button><button data-do="${blocked.has(p.user_id)?'unblock':'block'}" data-id="${p.user_id}">${blocked.has(p.user_id)?'ব্লক তুলুন':'ইউজার ব্লক'}</button></div>`).join('')}`;
   const box=document.createElement('div');el.append(box);money(box);
+  const slideBox=document.createElement('div');el.append(slideBox);slideAdmin(slideBox);
   const m=el.querySelector('[role=status]'),$=q=>el.querySelector(q);
   $('#save').onclick=async()=>{const {error}=await db.from('settings').update({notice:$('#notice').value,rules:$('#rules').value,uploads_on:$('#up').checked,ads_on:$('#ad').checked}).eq('id',1);m.textContent=error?'সেভ হয়নি।':'সেভ হয়েছে।'};
   const act={ok:id=>db.from('ads').update({approved:true}).eq('id',id),noad:id=>db.from('ads').delete().eq('id',id),del:id=>db.from('posts').delete().eq('id',id),
