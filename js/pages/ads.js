@@ -1,27 +1,41 @@
-import {db,user,areaPicker,uploadPhoto,putFile} from '../core.js';
+import {db,user,uploadPhoto,putFile} from '../core.js';
 import {adCard} from '../adcard.js';
+import {A} from '../data/locations.js';
+const CATS=['ব্যবসা','শিক্ষা','প্রযুক্তি','স্বাস্থ্য','খাবার','কেনাবেচা','বাসা ও জমি','চাকরি','সেবা','ফ্যাশন','যানবাহন ও ভ্রমণ','কৃষি','বিনোদন','অন্যান্য'];
+const PAY=['বিকাশ','নগদ','রকেট','উপায়','ব্যাংক','কার্ড'];
+const opt=l=>l.map(x=>`<option>${x}</option>`).join('');
+const num=n=>Math.floor(n).toLocaleString('bn-BD');
 export default {title:'বিজ্ঞাপন',async render(el){
   const u=await user();
   if(!u){el.innerHTML='<p><a href="#account">বিজ্ঞাপন দিতে লগইন করুন</a></p>';return}
+  const {data:st}=await db.from('settings').select('views_per_100').single(),rate=st?.views_per_100||1000;
   el.innerHTML=`<h2>বিজ্ঞাপন দিন</h2><div class="adf">
   <input id="t" maxlength="200" placeholder="শিরোনাম">
   <textarea id="x" maxlength="600" rows="3" placeholder="বিস্তারিত (ঐচ্ছিক)"></textarea>
+  <label>ক্যাটাগরি<select id="cat"><option value="">বাছাই করুন</option>${opt(CATS)}</select></label>
   <label>ছবি (৪টি পর্যন্ত) অথবা ১টি ভিডিও<input id="f" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
   <select id="c" aria-label="বাটন"><option value="">কোনো বাটন নয়</option><option value="install">অ্যাপ ইন্সটল</option><option value="visit">ওয়েবসাইট ভিজিট</option><option value="order">অর্ডার করুন</option><option value="whatsapp">হোয়াটসঅ্যাপ মেসেজ</option><option value="call">কল করুন</option></select>
   <input id="l" hidden aria-label="বাটনের লিংক বা নম্বর">
   <label>কত দিন<input id="d" type="number" min="1" value="7"></label><label>দৈনিক বাজেট (টাকা)<input id="b" type="number" min="1" value="100"></label>
-  <span>আপনার এলাকা</span><div id="area"></div><button type="button" id="see">প্রিভিউ দেখুন</button><div id="pv"></div><button type="button" id="go">জমা দিন</button><p role="status"></p></div><div id="wait"></div>`;
-  const $=s=>el.querySelector(s),where=areaPicker($('#area')),m=$('[role=status]'),c=$('#c'),l=$('#l');
+  <p id="est"></p>
+  <label>কোথায় দেখাবে<select id="sc"><option value="d">নির্দিষ্ট জেলা</option><option>বাংলাদেশ</option><option>পুরো বিশ্ব</option></select></label>
+  <select id="dist" aria-label="জেলা">${opt(A.map(d=>d[0]).sort((a,b)=>a.localeCompare(b,'bn')))}</select>
+  <span>পেমেন্ট পদ্ধতি</span><div>${PAY.map(p=>`<button type="button" data-m>${p}</button>`).join(' ')}</div><small id="pm" role="alert"></small><button type="button" id="see">প্রিভিউ দেখুন</button><div id="pv"></div><button type="button" id="go">জমা দিন</button><p role="status"></p></div><div id="wait"></div>`;
+  const $=s=>el.querySelector(s),sc=$('#sc'),m=$('[role=status]'),c=$('#c'),l=$('#l');
   const phone=()=>c.value==='whatsapp'||c.value==='call';
   c.onchange=()=>{l.hidden=!c.value;l.value='';l.type=phone()?'tel':'url';l.placeholder=phone()?'মোবাইল নম্বর, যেমন 017XXXXXXXX':c.value==='install'?'Play Store বা অ্যাপের লিংক':'ওয়েবসাইটের লিংক'};
+  sc.onchange=()=>$('#dist').hidden=sc.value!=='d';
+  const est=()=>{const t=(+$('#b').value||0)*(+$('#d').value||0);$('#est').innerHTML=`মোট খরচ: <b>৳${num(t)}</b><br>সর্বোচ্চ ভিউ: <b>${num(t*rate/100)}</b> (প্রতি ৳১০০ = ${num(rate)} ভিউ)`};
+  $('#b').oninput=$('#d').oninput=est;est();
+  el.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>$('#pm').textContent=`${x.textContent} পেমেন্ট শীঘ্রই চালু হবে।`);
   const read=()=>{
     let link=l.value.trim();
     if(c.value&&phone())link=link.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^\d+]/g,'');
     else if(c.value&&link&&!/^https?:\/\//i.test(link))link='https://'+link;
     link=link.replace(/^http:/i,'https:');
     const files=[...$('#f').files],video=files.find(f=>f.type.startsWith('video/'));
-    const bad=!$('#t').value.trim()?'শিরোনাম দিন।':video&&files.length>1?'ভিডিও দিলে শুধু ১টি ভিডিও দিন।':files.length>4?'সর্বোচ্চ ৪টি ছবি দিন।':c.value&&!(phone()?/^\+?\d{6,15}$/.test(link):/^https:\/\/[^\s.]+\.\S+$/i.test(link))?'বাটনের সঠিক লিংক বা নম্বর দিন।':'';
-    return {bad,files,video,row:{title:$('#t').value.trim(),body:$('#x').value.trim()||null,cta:c.value||null,link:c.value?link.replace(/^https:/i,'https:'):null,days:+$('#d').value,daily_budget:+$('#b').value,area:where().area}}};
+    const bad=!$('#t').value.trim()?'শিরোনাম দিন।':!$('#cat').value?'ক্যাটাগরি বাছাই করুন।':!(Number.isInteger(+$('#b').value)&&+$('#b').value>=50&&+$('#b').value<=100000)?'দৈনিক বাজেট ৫০ থেকে ১,০০,০০০ টাকা দিন।':!(Number.isInteger(+$('#d').value)&&+$('#d').value>=1&&+$('#d').value<=90)?'১ থেকে ৯০ দিন দিন।':video&&files.length>1?'ভিডিও দিলে শুধু ১টি ভিডিও দিন।':files.length>4?'সর্বোচ্চ ৪টি ছবি দিন।':c.value&&!(phone()?/^\+?\d{6,15}$/.test(link):/^https:\/\/[^\s.]+\.\S+$/i.test(link))?'বাটনের সঠিক লিংক বা নম্বর দিন।':'';
+    return {bad,files,video,row:{title:$('#t').value.trim(),body:$('#x').value.trim()||null,cta:c.value||null,link:c.value?link.replace(/^https:/i,'https:'):null,days:+$('#d').value,daily_budget:+$('#b').value,category:$('#cat').value,area:sc.value==='d'?$('#dist').value:sc.value}}};
   $('#see').onclick=()=>{const {bad,files,video,row}=read();m.textContent=bad;if(bad)return;
     const urls=files.map(f=>URL.createObjectURL(f));
     $('#pv').innerHTML=adCard({...row,video:video?urls[0]:null,images:video?[]:urls})};
