@@ -1,14 +1,15 @@
 // প্রতিটি পেজ আলাদাভাবে লোড হবে, যাতে একটি ফিচারের ত্রুটিতে পুরো সাইট বন্ধ না হয়।
+import {parseHelp} from './helpq.js';
 const pages={
   user:()=>import('./pages/user.js'),
   home:()=>import('./pages/home.js'),
-  find:()=>import('./pages/find.js'),
+  find:()=>import('./pages/find.js?v=2'),
   posts:()=>import('./pages/posts.js?v=11'),
   video:()=>import('./pages/video.js'),
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
     account:()=>import('./pages/profile.js'),
-  share:()=>import('./pages/share.js')
+  share:()=>import('./pages/share.js?v=2')
 };
 const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['share','🤝','দেওয়া-নেওয়া ও রক্ত'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
 const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
@@ -36,8 +37,8 @@ async function route(){
     el.querySelector('#retry-page')?.addEventListener('click',()=>route());
   }
 }
-form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;const h='#find/'+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
-addEventListener('hashchange',()=>{if(!location.hash.startsWith('#find'))form.hidden=true;route()});
+form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;const h=(parseHelp(q).type?'#share/':'#find/')+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
+addEventListener('hashchange',()=>{if(!/^#(find|share)\//.test(location.hash))form.hidden=true;route()});
 route();
 addEventListener('scroll',()=>{if(scrollY>40&&document.activeElement!==form[0])form.hidden=true},{passive:true});
 addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
