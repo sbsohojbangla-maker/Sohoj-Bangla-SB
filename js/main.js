@@ -7,10 +7,10 @@ const pages={
   video:()=>import('./pages/video.js'),
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
-  account:()=>import('./pages/profile.js'),
-  
+    account:()=>import('./pages/profile.js'),
+  share:()=>import('./pages/share.js')
 };
-const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
+const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['share','🤝','দেওয়া-নেওয়া ও রক্ত'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
 const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
 const view=document.getElementById('view'),nav=document.getElementById('nav'),form=document.getElementById('search');
 async function route(){
