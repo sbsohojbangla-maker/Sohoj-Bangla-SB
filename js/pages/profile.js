@@ -32,7 +32,8 @@ export default {title:'প্রোফাইল',async render(el,arg){
     el.innerHTML=`<h2>${title}</h2>`+(error?'লোড হয়নি।':data.map(x=>`<div class="card">${row(x)}</div>`).join('')||'<p>এখনো কিছু নেই।</p>');return}
   const {data:me}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
   const bg=me?.cover_url?` style="background-image:url('${esc(me.cover_url)}')"`:'';
-  el.innerHTML=`<div class="cover"${bg}>${me?.cover_url?'':cam('cover_url','কভার ফটো দিন')}</div>${me?.avatar_url?`<img class="avatar" alt="" src="${esc(me.avatar_url)}">`:`<div class="avatar">${cam('avatar_url','প্রোফাইল ছবি দিন')}</div>`}<a class="edit" href="#account/edit">✏️ এডিট</a><p role="status"></p><h2>${esc(me?.name||u.email.split('@')[0])}</h2><p>@${esc(me?.handle)}</p><p>${esc([me?.title,me?.phone,me?.area].filter(Boolean).join(', '))}</p>${menu.map(([h,t])=>`<div class="card"><a href="${h}">${t} ›</a></div>`).join('')}<button>লগআউট</button>`;
+  el.innerHTML=`<div class="cover"${bg}>${me?.cover_url?'':cam('cover_url','কভার ফটো দিন')}</div>${me?.avatar_url?`<img class="avatar" alt="" src="${esc(me.avatar_url)}">`:`<div class="avatar">${cam('avatar_url','প্রোফাইল ছবি দিন')}</div>`}<a class="edit" href="#account/edit">✏️ এডিট</a><p role="status"></p><h2>${esc(me?.name||u.email.split('@')[0])}</h2><p>@${esc(me?.handle)}</p><p>${esc([me?.title,me?.phone,me?.area].filter(Boolean).join(', '))}</p>${menu.map(([h,t],i)=>`<a class="mrow" href="${h}"><i aria-hidden="true">${['🖼️','🔖','🕘','🧰','📢','📋','🛍️','🍽️','💰'][i]}</i><b>${t}</b><span aria-hidden="true">›</span></a>`).join('')}<button class="out">লগআউট</button>`;
+  el.classList.add('prof');
   if((await db.rpc('is_admin')).data)el.insertAdjacentHTML('afterbegin','<p><a class="edit" style="float:none" href="#account">← অ্যাডমিন ড্যাশবোর্ড</a></p>');
   el.querySelectorAll('[data-col]').forEach(i=>i.onchange=async()=>{
     if(!me){location.hash='#account/edit';return}

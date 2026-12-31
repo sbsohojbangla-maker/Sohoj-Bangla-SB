@@ -27,3 +27,19 @@ body nav a svg{width:24px;height:24px}
 body nav a[href="#share"] span{width:54px;height:40px;border-radius:14px;background:linear-gradient(135deg,#0a7f45,#0b6e8f);color:#fff}
 body nav a[href="#share"] svg{width:32px;height:32px}
 body nav a[href="#share"][aria-current] span{outline:3px solid #ffc233}
+
+/* ক্যাটাগরির নিচে ব্যানার */
+body main header{margin:10px 0;border-radius:18px}
+/* প্রোফাইল */
+.prof{text-align:center}.prof .cover{background-color:#6a1bc9;border-radius:18px}.prof .avatar{margin:-48px auto 0;width:96px;height:96px}
+.prof h2{margin:8px 0 0}.prof>p{margin:2px 0;color:var(--soft)}
+body .prof .edit{float:none;display:block;margin:10px 0;padding:11px;border:0;border-radius:14px;background:linear-gradient(90deg,#6a1bc9,#c2187a);color:#fff;font-weight:600}
+.mrow{display:flex;align-items:center;gap:12px;text-align:left;margin:8px 0;padding:10px 12px;border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.mrow i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e3f0ff}
+.mrow:nth-of-type(3n) i{background:#f1e8ff}.mrow:nth-of-type(3n+1) i{background:#e1f7ea}.mrow b{flex:1}
+body .prof button.out{background:#c8102e}
+/* তিন ডট মেনু */
+body button#dots{position:absolute;top:calc(4px + env(safe-area-inset-top));right:8px;z-index:4;width:44px;margin:0;padding:0;background:#ffffff1f;box-shadow:none;font-size:1.5rem}
+#side{margin:0 0 0 auto;height:100%;max-height:100%;width:min(300px,82vw);border:0;padding:16px;background:var(--bg);color:var(--ink);text-align:left}
+#side::backdrop{background:#0008}
+#side a.mrow b{font-weight:600}

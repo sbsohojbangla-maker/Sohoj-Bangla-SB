@@ -2,14 +2,14 @@
 import {parseHelp} from './helpq.js';
 const pages={
   user:()=>import('./pages/user.js'),
-  home:()=>import('./pages/home.js'),
+  home:()=>import('./pages/home.js?v=2'),
   find:()=>import('./pages/find.js?v=6'),
   posts:()=>import('./pages/posts.js?v=12'),
   video:()=>import('./pages/video.js'),
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
-    account:()=>import('./pages/profile.js'),
-  share:()=>import('./pages/share.js?v=4')
+    account:()=>import('./pages/profile.js?v=2'),
+  share:()=>import('./pages/share.js?v=5')
 };
 const bar=[['home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>','হোম'],['video','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM10 9v6l5-3z"/></svg>','ভিডিও'],['share','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7-.9l.5.3a2 2 0 0 0 1.400.2L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>','দেওয়া-নেওয়া ও রক্ত'],['posts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5M6 11l6-6 6 6M4 21h16"/></svg>','আপলোড'],['account','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>','প্রোফাইল']];
 const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
@@ -18,6 +18,7 @@ async function route(){
   const [name,arg]=location.hash.slice(1).split('/').map(decodeURIComponent);
   const key=pages[name]?name:'home',el=document.createElement('div');
   document.body.dataset.page=key;
+  const banner=document.querySelector('header');if(banner)form.before(banner); // ব্যানার আগের জায়গায় রেখে পেজ বদলানো
   view.replaceChildren(el);
   nav.innerHTML=bar.map(([k,i,t])=>`<a href="#${k}" aria-label="${t}" title="${t}" ${k===key?'aria-current="page"':''}><span aria-hidden="true">${i}</span></a>`).join('');
   try{
@@ -40,6 +41,7 @@ async function route(){
 form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;const h=(parseHelp(q).type?'#share/':'#find/')+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
 addEventListener('hashchange',()=>{if(!/^#(find|share)\//.test(location.hash))form.hidden=true;route()});
 route();
+import('./menu.js').catch(e=>console.error('Menu unavailable:',e));
 addEventListener('scroll',()=>{if(scrollY>40&&document.activeElement!==form[0])form.hidden=true},{passive:true});
 addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
 // ঐচ্ছিক UI স্ক্রিপ্ট ব্যর্থ হলেও মূল অ্যাপ চলবে।
