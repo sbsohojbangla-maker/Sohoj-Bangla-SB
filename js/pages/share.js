@@ -1,4 +1,5 @@
 import {db,esc,user} from '../core.js';
+import {badges,panel} from '../helprec.js';
 import {parseHelp} from '../helpq.js';
 const D='বাগেরহাট|বান্দরবান|বরগুনা|বরিশাল|ভোলা|বগুড়া|ব্রাহ্মণবাড়িয়া|চাঁদপুর|চট্টগ্রাম|চুয়াডাঙ্গা|কুমিল্লা|কক্সবাজার|ঢাকা|দিনাজপুর|ফরিদপুর|ফেনী|গাইবান্ধা|গাজীপুর|গোপালগঞ্জ|হবিগঞ্জ|জামালপুর|যশোর|ঝালকাঠি|ঝিনাইদহ|জয়পুরহাট|খাগড়াছড়ি|খুলনা|কিশোরগঞ্জ|কুড়িগ্রাম|কুষ্টিয়া|লক্ষ্মীপুর|লালমনিরহাট|মাদারীপুর|মাগুরা|মানিকগঞ্জ|মেহেরপুর|মৌলভীবাজার|মুন্সিগঞ্জ|ময়মনসিংহ|নওগাঁ|নড়াইল|নারায়ণগঞ্জ|নরসিংদী|নাটোর|চাঁপাইনবাবগঞ্জ|নেত্রকোনা|নীলফামারী|নোয়াখালী|পাবনা|পঞ্চগড়|পটুয়াখালী|পিরোজপুর|রাজবাড়ী|রাজশাহী|রাঙামাটি|রংপুর|সাতক্ষীরা|শরীয়তপুর|শেরপুর|সিরাজগঞ্জ|সুনামগঞ্জ|সিলেট|টাঙ্গাইল|ঠাকুরগাঁও'.split('|');
 const B=['A+','A-','B+','B-','AB+','AB-','O+','O-'],K={need:'দরকার',give:'বিনামূল্যে দেব',sell:'বিক্রি',help:'সাহায্য চাই'};
@@ -19,7 +20,7 @@ export default {title:'দেওয়া-নেওয়া ও রক্ত',a
  <section data-add hidden><div class="row"><button data-add-type="blood" aria-pressed="false">🩸 রক্তদাতা</button><button data-add-type="item" aria-pressed="true">📦 পণ্য</button><button data-add-type="help" aria-pressed="false">🙏 সাহায্য</button><button data-add-type="lost" aria-pressed="false">🔎 হারানো/পাওয়া</button></div><form></form></section>
  <div class="row"><button data-type="all" aria-pressed="true">সব</button><button data-type="item" aria-pressed="false">📦 পণ্য</button><button data-type="blood" aria-pressed="false">🩸 রক্ত</button><button data-type="help" aria-pressed="false">🙏 সাহায্য</button></div>
  <div class="row"><select data-district aria-label="জেলা"><option value="">সব জেলা</option>${opts(D)}</select></div>
- <p data-msg role="status"></p><div data-req></div><div data-list></div></div>`;
+ <p data-msg role="status"></p><div data-mine-help></div><div data-req></div><div data-list></div></div>`;
  const $=s=>el.querySelector(s),form=$('form'),list=$('[data-list]'),msg=t=>$('[data-msg]').textContent=t;
  const wait=p=>Promise.race([p,new Promise((_,no)=>setTimeout(no,20000))]);
  const isBlood=x=>x.blood||x.title?.includes('🩸'),urgent=x=>x.title?.startsWith('🚨')?1:0;
@@ -27,7 +28,7 @@ export default {title:'দেওয়া-নেওয়া ও রক্ত',a
   const rows=all.filter(x=>(type==='all'||type===(isBlood(x)?'blood':x.kind==='help'?'help':'item'))&&(!dist||x.district===dist)&&words.every(w=>/^(a|b|ab|o)[+-]$/.test(w)?(x.blood?x.blood.toLowerCase()===w:(x.title||'').toLowerCase().split(' ').includes(w)):[x.title,x.name,x.blood,x.details,x.district].join(' ').toLowerCase().includes(w)))
    .map(x=>({...x,d:here&&x.lat!=null?km(here,x):null}));
   rows.sort((a,b)=>urgent(b)-urgent(a)||(here?(a.d??1e9)-(b.d??1e9):b.created_at.localeCompare(a.created_at)));
-  list.innerHTML=rows.map(x=>`<div class="card"><b>${x.blood?`🩸 ${esc(x.blood)} রক্তদাতা · ${esc(x.name)}`:`${isBlood(x)||/^(🚨|🔎)/u.test(x.title)?'':K[x.kind]+': '}${esc(x.title)}`}</b>${x.price!=null?` · ৳${+x.price}`:''}<br><small>${esc(x.district)}${x.d!=null?` · প্রায় ${x.d.toFixed(1)} কিমি`:''}</small><p>${esc(x.details||'')}</p>${okPhoto(x.photo)?`<img src="${esc(x.photo)}" alt="পোস্টের ছবি" loading="lazy">`:''}<a href="tel:${tel(x.phone)}">📞 ${esc(x.phone)}</a>${x.lat!=null?` · <a href="${map(x)}" target="_blank" rel="noopener">🗺️ এখানে যাওয়ার পথ</a>`:''}${x.owner_id===me.id?` <button data-del="${x.id}" data-t="${x.blood?'sb_donors':'sb_items'}">মুছুন</button>`:x.blood?` <button data-send="${x.id}" data-owner="${x.owner_id}">📤 লোকেশন পাঠান</button>`:''}</div>`).join('')||'<p>কোনো পোস্ট পাওয়া যায়নি।</p>';};
+  list.innerHTML=rows.map(x=>`<div class="card"><b>${x.blood?`🩸 ${esc(x.blood)} রক্তদাতা · ${esc(x.name)}`:`${isBlood(x)||/^(🚨|🔎)/u.test(x.title)?'':K[x.kind]+': '}${esc(x.title)}`}</b>${x.price!=null?` · ৳${+x.price}`:''}<br><small>${esc(x.district)}${x.d!=null?` · প্রায় ${x.d.toFixed(1)} কিমি`:''}</small><p>${esc(x.details||'')}</p><div data-h="${x.owner_id}"></div>${okPhoto(x.photo)?`<img src="${esc(x.photo)}" alt="পোস্টের ছবি" loading="lazy">`:''}<a href="tel:${tel(x.phone)}">📞 ${esc(x.phone)}</a>${x.lat!=null?` · <a href="${map(x)}" target="_blank" rel="noopener">🗺️ এখানে যাওয়ার পথ</a>`:''}${x.owner_id===me.id?` <button data-del="${x.id}" data-t="${x.blood?'sb_donors':'sb_items'}">মুছুন</button>`:x.blood?` <button data-send="${x.id}" data-owner="${x.owner_id}">📤 লোকেশন পাঠান</button>`:''}</div>`).join('')||'<p>কোনো পোস্ট পাওয়া যায়নি।</p>';badges(list);};
  const load=async()=>{list.textContent='লোড হচ্ছে…';
   try{const r=await wait(Promise.all(['sb_items','sb_donors'].map(t=>db.from(t).select('*').order('created_at',{ascending:false}).limit(60))));
    if(r.some(x=>x.error))throw 0;all=r.flatMap(x=>x.data);draw()}
@@ -40,7 +41,7 @@ export default {title:'দেওয়া-নেওয়া ও রক্ত',a
  const requests=async()=>{const {data}=await db.from('sb_blood_requests').select('*').eq('donor_owner',me.id).order('created_at',{ascending:false}).limit(5);
   $('[data-req]').innerHTML=data?.length?'<b>🩸 আপনার কাছে আসা অনুরোধ</b>'+data.map(r=>`<div class="card">📞 <a href="tel:${tel(r.phone)}">${esc(r.phone)}</a> · <a href="${map(r)}" target="_blank" rel="noopener">রোগীর লোকেশন</a></div>`).join(''):''};
  form.onchange=()=>{const e=form.elements;if(add==='help'||add==='lost')return;if(add==='item')e.price.hidden=!(e.price.required=e.kind.value==='sell');else e.name.hidden=!(e.name.required=e.mode.value==='donor')};
- el.querySelector('.sh').onclick=async e=>{const b=e.target.closest('button');if(!b||b.hasAttribute('data-save'))return;
+ el.querySelector('.sh').onclick=async e=>{const b=e.target.closest('button');if(!b||b.closest('[data-mine-help]')||b.hasAttribute('data-save'))return;
   if(b.hasAttribute('data-up')){$('[data-add]').hidden=!$('[data-add]').hidden}
   else if(b.dataset.addType){add=b.dataset.addType;setForm()}
   else if(b.dataset.type){pick(b.dataset.type)}
@@ -64,7 +65,8 @@ export default {title:'দেওয়া-নেওয়া ও রক্ত',a
  let last=scrollY;const top=$('.top');const onScroll=()=>{if(!el.isConnected){removeEventListener('scroll',onScroll);return}const y=scrollY;if(Math.abs(y-last)<8)return;top.classList.toggle('hide',y>last&&y>80&&document.activeElement!==$('[data-q]'));last=y};
  addEventListener('scroll',onScroll,{passive:true});
  setForm();
- if(arg){const h=parseHelp(arg),n=s=>s.normalize(),dist=D.find(d=>h.text.includes(n(d)));
+ panel($('[data-mine-help]'),me,D,arg);
+ if(arg&&!arg.startsWith('ok-')){const h=parseHelp(arg),n=s=>s.normalize(),dist=D.find(d=>h.text.includes(n(d)));
   if(dist)$('[data-district]').value=dist;
   const rest=h.text.split(/\s+/).filter(w=>w&&!(dist&&w.startsWith(n(dist)))&&w.toUpperCase()!==h.group&&!/^(রক্ত|রক্তের|গ্রুপ|দরকার|লাগবে|লাগেছে|চাই|সাহায্য|আমার|blood)$/.test(w.normalize('NFC')));
   $('[data-q]').value=[h.group,...rest].filter(Boolean).join(' ');

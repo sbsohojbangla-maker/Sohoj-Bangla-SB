@@ -9,7 +9,7 @@ const pages={
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
     account:()=>import('./pages/profile.js'),
-  share:()=>import('./pages/share.js?v=2')
+  share:()=>import('./pages/share.js?v=3')
 };
 const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['share','🤝','দেওয়া-নেওয়া ও রক্ত'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
 const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
