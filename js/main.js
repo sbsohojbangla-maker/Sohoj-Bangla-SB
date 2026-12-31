@@ -45,6 +45,6 @@ import('./menu.js').catch(e=>console.error('Menu unavailable:',e));
 addEventListener('scroll',()=>{if(scrollY>40&&document.activeElement!==form[0])form.hidden=true},{passive:true});
 addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
 // ঐচ্ছিক UI স্ক্রিপ্ট ব্যর্থ হলেও মূল অ্যাপ চলবে।
-import('./upbar.js').catch(e=>console.error('Top bar unavailable:',e));
+import('./upbar.js?v=2').catch(e=>console.error('Top bar unavailable:',e));
 import('./banner.js').catch(e=>console.error('Banner unavailable:',e));
 import('./suggest.js').catch(e=>console.error('Suggestions unavailable:',e));

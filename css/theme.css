@@ -71,3 +71,9 @@ body .vhead .more{min-height:38px;background:var(--card);border:1px solid var(--
 body .upl button#gps,body .upl button#more{background:var(--card);color:var(--ink);border:1.5px solid #3b6ef5;box-shadow:none}
 body .upl button#go{min-height:52px;font-size:1.05rem;background:linear-gradient(90deg,#0a7f45,#0b6e8f);margin-top:10px}
 body .upl #suggest button{background:var(--card);box-shadow:none}
+/* বাটনের সারি পুরোটা যাবে, পুরোটা আসবে */
+body nav{transition:transform .2s ease,visibility .2s}
+body nav.off{transform:translateY(calc(100% + 32px));visibility:hidden;box-shadow:none}
+body .float{transition:transform .2s ease,visibility .2s}
+body .float.away{transform:translateY(calc(-100% - 100px));visibility:hidden}
+body .sh .top.hide{transform:translateY(calc(-100% - 32px));visibility:hidden}
