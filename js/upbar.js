@@ -1,6 +1,6 @@
 // হোমে নিচ থেকে ওপরে স্ক্রল করলে ওপরের সব বাটন একসাথে ভেসে আসে
 const form=document.getElementById('search');
-const row=()=>document.querySelector('#view .home-head>span');
+const row=()=>document.querySelector('#view .home-head>span, #view .vhead') // হোম ও ভিডিও পেজ;
 let last=0;
 const hide=()=>{const r=row();if(r){r.classList.remove('float');r.parentElement.style.minHeight=''}form.classList.remove('float')};
 addEventListener('scroll',()=>{const y=scrollY,up=y<last-4,down=y>last+4;last=y;

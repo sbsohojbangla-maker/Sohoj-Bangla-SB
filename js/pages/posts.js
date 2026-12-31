@@ -4,8 +4,9 @@ import {cats} from '../data/categories.js';
 export default {title:'আপলোড',async render(el){
   const u=await user();
   if(!u){el.innerHTML='<div class="card"><p>ছবি বা ভিডিও আপলোড করতে আগে লগইন করুন।</p><a href="#account">লগইন / অ্যাকাউন্ট খুলুন</a></div>';return}
+  el.className='upl';
   el.innerHTML=`<h2>ছবি বা ভিডিও আপলোড</h2>
-    <label>সর্বোচ্চ ৪টি ছবি অথবা একটি ভিডিও নির্বাচন করুন
+    <label class="drop"><b aria-hidden="true">＋</b>সর্বোচ্চ ৪টি ছবি অথবা একটি ভিডিও নির্বাচন করুন
       <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
     </label><small>একসাথে একাধিক ছবি দিতে পারবেন। ভিডিও দিতে হলে শুধু একটি ভিডিও নির্বাচন করুন।</small>
     <div class="preview"></div>

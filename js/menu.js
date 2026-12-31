@@ -1,7 +1,7 @@
 // ডানপাশের তিন ডট মেনু। নতুন সেটিং যোগ করতে নিচের তালিকায় একটি লাইন দিন
 const items=[['','💬','চ্যাট (শিগগির আসছে)'],['#account','👤','আমার প্রোফাইল'],['#account/edit','✏️','প্রোফাইল পরিবর্তন'],['#account/service','🧰','সেবা প্রোফাইল'],['#account/saved','🔖','সেভ করা'],['','⚙️','সেটিংস (শিগগির আসছে)']];
 const open=document.createElement('button'),side=document.createElement('dialog');
-open.id='dots';open.type='button';open.textContent='⋮';open.setAttribute('aria-label','মেনু');
+open.id='dots';open.type='button';open.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>';open.setAttribute('aria-label','মেনু');
 side.id='side';
 side.innerHTML='<button type="button" data-x>বন্ধ করুন</button>'+items.map(([h,i,t])=>`<a class="mrow" ${h?`href="${h}"`:'aria-disabled="true"'}><i aria-hidden="true">${i}</i><b>${t}</b></a>`).join('');
 open.onclick=()=>side.showModal();

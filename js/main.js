@@ -4,7 +4,7 @@ const pages={
   user:()=>import('./pages/user.js'),
   home:()=>import('./pages/home.js?v=2'),
   find:()=>import('./pages/find.js?v=6'),
-  posts:()=>import('./pages/posts.js?v=12'),
+  posts:()=>import('./pages/posts.js?v=13'),
   video:()=>import('./pages/video.js'),
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
@@ -27,7 +27,7 @@ async function route(){
       const {user}=await import('./core.js');
       studio=!!(await user());
     }
-    nav.innerHTML=(studio?tools:bar).map(([k,i,t])=>`<a href="#${k}" aria-label="${t}" title="${t}" ${k===(studio?[key,arg].filter(Boolean).join('/'):key)?'aria-current="page"':''}><span aria-hidden="true">${i}</span><small>${k==='share'&&!studio?'দেওয়া-নেওয়া':t}</small></a>`).join('');
+    nav.innerHTML=(studio?tools:bar).map(([k,i,t])=>`<a href="#${k}" aria-label="${t}" title="${t}" ${k===(studio?[key,arg].filter(Boolean).join('/'):key)?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${studio?`<small>${t}</small>`:''}</a>`).join('');
     const module=await pages[key]();
     if(!module.default||typeof module.default.render!=='function')throw new Error('পেজ মডিউল সঠিকভাবে লোড হয়নি');
     await module.default.render(el,arg);

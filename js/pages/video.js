@@ -55,7 +55,7 @@ export function cards(box,videos,pick){
   if(!pick)user().then(u=>u&&items.forEach((a,i)=>{if(videos[i].user_id===u.id)ownerButtons(a,videos[i])}));
 }
 export default {title:'ভিডিও',async render(el){
-  el.innerHTML='<div class="head"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button></div><input type="search" placeholder="ভিডিও খুঁজুন" hidden><div class="posts"></div>';
+  el.innerHTML='<div class="vwrap"><div class="head vhead"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button><input type="search" placeholder="ভিডিও খুঁজুন" hidden></div></div><div class="posts"></div>';
   const q=el.querySelector('input');el.querySelector('button').onclick=()=>{q.hidden=!q.hidden;q.focus()};
   q.oninput=()=>el.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
   cards(el.querySelector('.posts'),await loadVideos());
