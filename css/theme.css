@@ -1,3 +1,16 @@
-/* রং, ফন্ট, আকার বদলাতে শুধু এই ফাইল */
-:root{color-scheme:light dark;--bg:#f3f6fb;--card:#fff;--ink:#111a2e;--soft:#64708a;--line:#e2e8f2;--green:#067a5b;--on:#fff;--mile:#ffc233;--mileink:#231800;--radius:14px;--head:'Poppins','Hind Siliguri',sans-serif;--body:'Hind Siliguri',sans-serif;--shadow:0 4px 16px #0b1b3a14}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151c30;--ink:#eaf0ff;--soft:#9aa6c4;--line:#27314d;--green:#2fd3a0;--on:#04150f}}
+/* রং, ফন্ট, আকার বদলাতে শুধু এই ফাইল (--green = মূল রং) */
+:root{color-scheme:light dark;--bg:#f6f5fa;--card:#fff;--ink:#16193a;--soft:#60627f;--line:#e6e3ef;--green:#c4125a;--on:#fff;--grad:linear-gradient(90deg,#d7143f,#a4168f);--navy:#16193a;--mile:#ffc233;--mileink:#231800;--radius:16px;--head:'Poppins','Hind Siliguri',sans-serif;--body:'Hind Siliguri',sans-serif;--shadow:0 4px 16px #16193a14}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f22;--card:#191c36;--ink:#eef0ff;--soft:#a5a8c8;--line:#2b2f52;--green:#ff6b93;--on:#16051a;--navy:#1d2150;--shadow:0 4px 16px #0006}}
+/* বাটন */
+body button{background:var(--grad);color:#fff;border-radius:99px}
+/* হোমের ওপরের অংশ */
+body .home-head{background:var(--navy);color:#fff;padding:12px;border-radius:24px}
+body .home-head>span>.more,body .home-head>span>.lang-quick{border-radius:18px}
+/* ক্যাটাগরি: নিচে রঙের দাগ */
+body .grid a{min-height:62px;font-weight:600;border-bottom:3px solid #3b6ef5}
+body .grid a:nth-child(8n+2){border-bottom-color:#0c9f7a}body .grid a:nth-child(8n+3){border-bottom-color:#7a4ce0}
+body .grid a:nth-child(8n+4){border-bottom-color:#e8720c}body .grid a:nth-child(8n+5){border-bottom-color:#3f9b35}
+body .grid a:nth-child(8n+6){border-bottom-color:#1488c9}body .grid a:nth-child(8n+7){border-bottom-color:#d9601a}
+body .grid a:nth-child(8n){border-bottom-color:#d7143f}
+body .card{border-radius:20px}
+body nav{border-radius:20px 20px 0 0;box-shadow:var(--shadow)}
