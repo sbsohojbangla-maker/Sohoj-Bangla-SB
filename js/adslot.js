@@ -14,6 +14,8 @@ async function homeAd(card){
   if(fits(card.dataset.area,await myDistrict)){card.hidden=false;eye.observe(card)}else card.remove();
 }
 async function watchAd(related){
+  const {data:st}=await db.from('settings').select('ads_on').single();
+  if(st&&!st.ads_on)return;
   const {data}=await db.from('ads').select('id,title,body,images,video,cta,link,area').eq('approved',true).gt('ends_at',new Date().toISOString()).limit(50);
   const d=await myDistrict,list=(data||[]).filter(a=>fits(a.area,d));
   if(list.length)related.insertAdjacentHTML('beforebegin',adCard(list[Math.floor(Math.random()*list.length)]));

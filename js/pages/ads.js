@@ -8,7 +8,10 @@ const num=n=>Math.floor(n).toLocaleString('bn-BD');
 export default {title:'বিজ্ঞাপন',async render(el){
   const u=await user();
   if(!u){el.innerHTML='<p><a href="#account">বিজ্ঞাপন দিতে লগইন করুন</a></p>';return}
-  const {data:st}=await db.from('settings').select('views_per_100').single(),rate=st?.views_per_100||1000;
+  const {data:st}=await db.from('settings').select('views_per_100,max_days,min_budget,max_budget,ads_on,uploads_on').single();
+  const rate=st?.views_per_100||1000,maxDays=st?.max_days||90,minB=st?.min_budget||50,maxB=st?.max_budget||100000,adsOn=st?.ads_on??true,upOn=st?.uploads_on??true;
+  if(!adsOn){el.innerHTML='<p>এখন নতুন বিজ্ঞাপন দেওয়া বন্ধ আছে।</p>';return}
+  const startB=Math.min(maxB,Math.max(minB,100));
   el.innerHTML=`<h2>বিজ্ঞাপন দিন</h2><div class="adf">
   <input id="t" maxlength="200" placeholder="শিরোনাম">
   <textarea id="x" maxlength="600" rows="3" placeholder="বিস্তারিত (ঐচ্ছিক)"></textarea>
@@ -16,11 +19,11 @@ export default {title:'বিজ্ঞাপন',async render(el){
   <label>ছবি (৪টি পর্যন্ত) অথবা ১টি ভিডিও<input id="f" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
   <select id="c" aria-label="বাটন"><option value="">কোনো বাটন নয়</option><option value="install">অ্যাপ ইন্সটল</option><option value="visit">ওয়েবসাইট ভিজিট</option><option value="order">অর্ডার করুন</option><option value="whatsapp">হোয়াটসঅ্যাপ মেসেজ</option><option value="call">কল করুন</option></select>
   <input id="l" hidden aria-label="বাটনের লিংক বা নম্বর">
-  <label>কত দিন<input id="d" type="number" min="1" value="7"></label><label>দৈনিক বাজেট (টাকা)<input id="b" type="number" min="1" value="100"></label>
+  <label>কত দিন<input id="d" type="number" min="1" max="${maxDays}" value="7"></label><label>দৈনিক বাজেট (টাকা)<input id="b" type="number" min="${minB}" max="${maxB}" value="${startB}"></label>
   <p id="est"></p>
   <label>কোথায় দেখাবে<select id="sc"><option value="d">নির্দিষ্ট জেলা</option><option>বাংলাদেশ</option><option>পুরো বিশ্ব</option></select></label>
   <select id="dist" aria-label="জেলা">${opt(A.map(d=>d[0]).sort((a,b)=>a.localeCompare(b,'bn')))}</select>
-  <span>পেমেন্ট পদ্ধতি</span><div>${PAY.map(p=>`<button type="button" data-m>${p}</button>`).join(' ')}</div><small id="pm" role="alert"></small><button type="button" id="see">প্রিভিউ দেখুন</button><div id="pv"></div><button type="button" id="go">জমা দিন</button><p role="status"></p></div><div id="wait"></div>`;
+  <span>পেমেন্ট পদ্ধতি</span><div>${PAY.map(p=>`<button type="button" data-m>${p}</button>`).join(' ')}</div><small id="pm" role="alert"></small><button type="button" id="see">প্রিভিউ দেখুন</button><div id="pv"></div><button type="button" id="go"${upOn?'':' disabled'}>জমা দিন</button><p role="status">${upOn?'':'নতুন বিজ্ঞাপন জমা এখন বন্ধ আছে।'}</p></div><div id="wait"></div>`;
   const $=s=>el.querySelector(s),sc=$('#sc'),m=$('[role=status]'),c=$('#c'),l=$('#l');
   const phone=()=>c.value==='whatsapp'||c.value==='call';
   c.onchange=()=>{l.hidden=!c.value;l.value='';l.type=phone()?'tel':'url';l.placeholder=phone()?'মোবাইল নম্বর, যেমন 017XXXXXXXX':c.value==='install'?'Play Store বা অ্যাপের লিংক':'ওয়েবসাইটের লিংক'};
@@ -34,12 +37,15 @@ export default {title:'বিজ্ঞাপন',async render(el){
     else if(c.value&&link&&!/^https?:\/\//i.test(link))link='https://'+link;
     link=link.replace(/^http:/i,'https:');
     const files=[...$('#f').files],video=files.find(f=>f.type.startsWith('video/'));
-    const bad=!$('#t').value.trim()?'শিরোনাম দিন।':!$('#cat').value?'ক্যাটাগরি বাছাই করুন।':!(Number.isInteger(+$('#b').value)&&+$('#b').value>=50&&+$('#b').value<=100000)?'দৈনিক বাজেট ৫০ থেকে ১,০০,০০০ টাকা দিন।':!(Number.isInteger(+$('#d').value)&&+$('#d').value>=1&&+$('#d').value<=90)?'১ থেকে ৯০ দিন দিন।':video&&files.length>1?'ভিডিও দিলে শুধু ১টি ভিডিও দিন।':files.length>4?'সর্বোচ্চ ৪টি ছবি দিন।':c.value&&!(phone()?/^\+?\d{6,15}$/.test(link):/^https:\/\/[^\s.]+\.\S+$/i.test(link))?'বাটনের সঠিক লিংক বা নম্বর দিন।':'';
-    return {bad,files,video,row:{title:$('#t').value.trim(),body:$('#x').value.trim()||null,cta:c.value||null,link:c.value?link.replace(/^https:/i,'https:'):null,days:+$('#d').value,daily_budget:+$('#b').value,category:$('#cat').value,area:sc.value==='d'?$('#dist').value:sc.value}}};
+    const bud=+$('#b').value,days=+$('#d').value;
+    const bad=!$('#t').value.trim()?'শিরোনাম দিন।':!$('#cat').value?'ক্যাটাগরি বাছাই করুন।':!(Number.isInteger(bud)&&bud>=minB&&bud<=maxB)?`দৈনিক বাজেট ${num(minB)} থেকে ${num(maxB)} টাকা দিন।`:!(Number.isInteger(days)&&days>=1&&days<=maxDays)?`১ থেকে ${num(maxDays)} দিন দিন।`:video&&files.length>1?'ভিডিও দিলে শুধু ১টি ভিডিও দিন।':files.length>4?'সর্বোচ্চ ৪টি ছবি দিন।':c.value&&!(phone()?/^\+?\d{6,15}$/.test(link):/^https:\/\/[^\s.]+\.\S+$/i.test(link))?'বাটনের সঠিক লিংক বা নম্বর দিন।':'';
+    return {bad,files,video,row:{title:$('#t').value.trim(),body:$('#x').value.trim()||null,cta:c.value||null,link:c.value?link.replace(/^https:/i,'https:'):null,days,daily_budget:bud,category:$('#cat').value,area:sc.value==='d'?$('#dist').value:sc.value}}};
   $('#see').onclick=()=>{const {bad,files,video,row}=read();m.textContent=bad;if(bad)return;
     const urls=files.map(f=>URL.createObjectURL(f));
     $('#pv').innerHTML=adCard({...row,video:video?urls[0]:null,images:video?[]:urls})};
-  $('#go').onclick=async e=>{const {bad,files,video,row}=read();if(bad){m.textContent=bad;return}
+  $('#go').onclick=async e=>{
+    if(!upOn){m.textContent='নতুন বিজ্ঞাপন জমা এখন বন্ধ আছে।';return}
+    const {bad,files,video,row}=read();if(bad){m.textContent=bad;return}
     e.target.disabled=true;m.textContent='জমা হচ্ছে…';
     try{
       if(video)row.video=await putFile(`${u.id}/${crypto.randomUUID()}.${video.name.split('.').pop().toLowerCase()}`,video,p=>m.textContent=`ভিডিও আপলোড হচ্ছে… ${Math.round(p*100)}%`);
