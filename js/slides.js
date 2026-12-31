@@ -1,12 +1,15 @@
 import {db,esc,putFile} from './core.js';
 const INTERVAL=5000;
 let timer=null;
-// স্লাইডের CSS: ব্যানারের মাপ ও আকৃতি আগের মতোই থাকবে (header, ৩:১)
-const css=`header.has-slides{background-image:none}
-header.has-slides #bt{display:none}
-.hslides{position:absolute;inset:0}
-.hslides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0;border-radius:0;opacity:0;transition:opacity .6s ease}
-.hslides img.on{opacity:1}`;
+// স্লাইডের CSS: মাপ ও আকৃতি (৩:১, একই ঘর) আগের মতোই থাকবে
+const css=`header.has-slides{background:none}
+header.no-slides{display:none!important}
+.hslides{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.htrack{display:flex;height:100%;transition:transform .5s ease}
+.htrack img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;margin:0;border-radius:0;pointer-events:none}
+.hdots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;align-items:center;gap:6px}
+.hdots button{width:8px;min-height:8px;height:8px;padding:0;margin:0;border:0;border-radius:99px;background:#ffffffaa;box-shadow:0 0 3px #0006;transition:width .3s ease,background .3s ease}
+.hdots button[aria-current=true]{width:22px;background:#fff}`;
 if(!document.getElementById('slides-css')){const s=document.createElement('style');s.id='slides-css';s.textContent=css;document.head.append(s)}
 
 // বড় ছবি ছোট করে JPG বানায়, যাতে ফোনের বড় ছবিও দ্রুত আপলোড হয়
@@ -17,25 +20,42 @@ async function shrink(file){
   return new Promise((ok,fail)=>c.toBlob(x=>x?ok(x):fail(new Error('blob')),'image/jpeg',.85));
 }
 
-// হোম পেজের ব্যানারের ভেতরে স্লাইড বসায়। ছবি না থাকলে পুরোনো ব্যানারই থাকবে।
+// হোম পেজের ওপরের ঘরে স্লাইড বসায়। পুরোনো স্থির ছবি/লেখা সরিয়ে দেয়।
+// ছবি না থাকলে ঘরটিই দেখাবে না।
 export async function mountSlides(host){
   clearInterval(timer);
-  host.classList.remove('has-slides');
+  host.querySelector('#bt')?.remove();
   host.querySelector('.hslides')?.remove();
+  host.classList.remove('has-slides','no-slides');
   const {data,error}=await db.from('home_slides').select('url').order('sort',{ascending:true}).order('id',{ascending:true});
-  if(error||!data?.length)return;
+  if(error||!data?.length){host.classList.add('no-slides');return}
+  const n=data.length;
   const wrap=document.createElement('div');wrap.className='hslides';
-  wrap.innerHTML=data.map((s,i)=>`<img alt="" src="${esc(s.url)}" class="${i?'':'on'}">`).join('');
+  wrap.innerHTML=`<div class="htrack">${data.map(s=>`<img alt="" draggable="false" src="${esc(s.url)}">`).join('')}</div>`+
+    (n>1?`<div class="hdots" role="tablist">${data.map((_,k)=>`<button type="button" aria-label="ছবি ${k+1}" aria-current="${k?'false':'true'}"></button>`).join('')}</div>`:'');
   host.append(wrap);host.classList.add('has-slides');
-  const imgs=[...wrap.children];
-  if(imgs.length<2)return;
-  let i=0;
-  timer=setInterval(()=>{
-    if(!host.offsetParent)return; // হোম পেজ ছাড়া অন্য পেজে থাকলে বদলাবে না
-    imgs[i].classList.remove('on');
-    i=(i+1)%imgs.length;
-    imgs[i].classList.add('on');
-  },INTERVAL);
+  const track=wrap.querySelector('.htrack'),dots=[...wrap.querySelectorAll('.hdots button')];
+  let idx=0,sx=null;
+  const go=i=>{
+    idx=(i+n)%n;
+    track.style.transform=`translateX(${-idx*100}%)`;
+    dots.forEach((d,k)=>d.setAttribute('aria-current',k===idx?'true':'false'));
+  };
+  const restart=()=>{
+    clearInterval(timer);
+    if(n>1)timer=setInterval(()=>{if(host.offsetParent)go(idx+1)},INTERVAL);
+  };
+  dots.forEach((d,k)=>d.onclick=()=>{go(k);restart()});
+  // আঙুল বা মাউস দিয়ে টানলে আগে/পরে যাবে
+  wrap.onpointerdown=e=>{sx=e.clientX;clearInterval(timer)};
+  wrap.onpointerup=e=>{
+    if(sx===null)return;
+    const dx=e.clientX-sx;sx=null;
+    if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));
+    restart();
+  };
+  wrap.onpointercancel=wrap.onpointerleave=()=>{if(sx!==null){sx=null;restart()}};
+  restart();
 }
 
 // অ্যাডমিন ড্যাশবোর্ডে ছবি আপলোড ও মোছার অংশ
@@ -43,7 +63,7 @@ export async function slideAdmin(box){
   const {data}=await db.from('home_slides').select('id,path,url').order('sort',{ascending:true}).order('id',{ascending:true});
   const list=data||[];
   box.innerHTML=`<h2>হোম পেজের ছবি স্লাইড</h2>
-  <p>এই ছবিগুলো হোম পেজের ব্যানারের জায়গায় প্রতি ৫ সেকেন্ড পর পর বদলে দেখাবে। ছবি ৩:১ অনুপাতে কেটে দেখানো হবে। কোনো ছবি না থাকলে পুরোনো ব্যানার দেখাবে।</p>
+  <p>এই ছবিগুলো হোম পেজের ওপরের ঘরে প্রতি ৫ সেকেন্ড পর পর বদলে দেখাবে। টেনে বা ফোটায় চাপ দিয়েও আগে-পরে দেখা যাবে। ছবি ৩:১ অনুপাতে কেটে দেখানো হবে। কোনো ছবি না থাকলে ওই ঘরটি দেখাবে না।</p>
   <div class="posts">${list.map(s=>`<div class="card"><img src="${esc(s.url)}" alt=""><button type="button" data-del="${s.id}" data-path="${esc(s.path)}">মুছুন</button></div>`).join('')||'<p>এখন কোনো ছবি নেই।</p>'}</div>
   <label>নতুন ছবি (একাধিক বাছাই করা যাবে)<input id="sfile" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
   <button type="button" id="supload">আপলোড করুন</button><p role="status"></p>`;
