@@ -13,6 +13,7 @@ export default {title:'আপলোড',async render(el){
     <label for="category">ক্যাটাগরি (নির্বাচন করুন বা নিজে লিখুন)</label>
     <input id="category" autocomplete="off" maxlength="60" placeholder="যেমন: ই লিখলে ইঞ্জিনিয়ার, ইলেকট্রিশিয়ান আসবে">
     <div id="suggest" style="max-height:220px;overflow-y:auto" hidden></div>
+    <select id="role" aria-label="আপনি কে"><option value="">আপনি কে? (ঐচ্ছিক)</option><option>মালিক</option><option>কর্মচারী</option><option>স্বনিযুক্ত (নিজের কাজ)</option><option>গ্রাহক</option></select><select id="job" aria-label="কাজের অবস্থা"><option value="">কাজের অবস্থা (ঐচ্ছিক)</option><option>কাজ করছি</option><option>কাজ খুঁজছি</option><option>কর্মী খুঁজছি</option></select>
     <button type="button" id="gps">📍 আমার লোকেশন যোগ করুন</button><input id="area" placeholder="লোকেশন (ঐচ্ছিক)">
     <input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)">
     <label>ভিডিওর থাম্বনেইল (ঐচ্ছিক)<input id="thumb" type="file" accept="image/*"></label>
@@ -59,11 +60,11 @@ export default {title:'আপলোড',async render(el){
           urls.push(await putFile(path,f,pct))}
       }
       const extra={};
-      for(const k of ['age','years','exp']){const v=$('#'+k).value.trim();if(v)extra[k]=v}
+      for(const k of ['age','years','exp','role','job']){const v=$('#'+k).value.trim();if(v)extra[k]=v}
       for(const k of ['cert','thumb']){const f=$('#'+k).files[0];if(f&&(k==='cert'||isVideo))extra[k]=await uploadPhoto(u.id,f)}
       const row={user_id:u.id,body,category:known||category,...(Object.keys(extra).length?{extra}:{}),area:areaBox.value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,...spot,media_type:isVideo?'video':'image'};
       const {error}=await db.from('posts').insert(row);if(error)throw error;
-      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
+      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb','role','job'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
     }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
     go.disabled=false;
   };
