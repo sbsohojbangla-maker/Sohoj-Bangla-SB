@@ -11,7 +11,7 @@ const pages={
     account:()=>import('./pages/profile.js'),
   share:()=>import('./pages/share.js?v=4')
 };
-const bar=[['home','⌂','হোম'],['video','▶','ভিডিও'],['share','🤝','দেওয়া-নেওয়া ও রক্ত'],['posts','＋','আপলোড'],['account','♙','প্রোফাইল']];
+const bar=[['home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>','হোম'],['video','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM10 9v6l5-3z"/></svg>','ভিডিও'],['share','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7-.9l.5.3a2 2 0 0 0 1.400.2L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>','দেওয়া-নেওয়া ও রক্ত'],['posts','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5M6 11l6-6 6 6M4 21h16"/></svg>','আপলোড'],['account','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>','প্রোফাইল']];
 const tools=[['home','⌂','হোম'],['account','▦','ড্যাশবোর্ড'],['account/analytics','📊','অ্যানালিটিক্স'],['account/myposts','▤','কনটেন্ট'],['account/community','☺','কমিউনিটি'],['account/earn','৳','আয়'],['ads','📢','অ্যাড']];
 const view=document.getElementById('view'),nav=document.getElementById('nav'),form=document.getElementById('search');
 async function route(){
@@ -26,7 +26,7 @@ async function route(){
       const {user}=await import('./core.js');
       studio=!!(await user());
     }
-    nav.innerHTML=(studio?tools:bar).map(([k,i,t])=>`<a href="#${k}" aria-label="${t}" title="${t}" ${k===(studio?[key,arg].filter(Boolean).join('/'):key)?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${studio?`<small>${t}</small>`:''}</a>`).join('');
+    nav.innerHTML=(studio?tools:bar).map(([k,i,t])=>`<a href="#${k}" aria-label="${t}" title="${t}" ${k===(studio?[key,arg].filter(Boolean).join('/'):key)?'aria-current="page"':''}><span aria-hidden="true">${i}</span><small>${k==='share'&&!studio?'দেওয়া-নেওয়া':t}</small></a>`).join('');
     const module=await pages[key]();
     if(!module.default||typeof module.default.render!=='function')throw new Error('পেজ মডিউল সঠিকভাবে লোড হয়নি');
     await module.default.render(el,arg);

@@ -1,3 +1,29 @@
 /* রং, ফন্ট, আকার বদলাতে শুধু এই ফাইল */
 :root{color-scheme:light dark;--bg:#f3f6fb;--card:#fff;--ink:#111a2e;--soft:#64708a;--line:#e2e8f2;--green:#067a5b;--on:#fff;--mile:#ffc233;--mileink:#231800;--radius:14px;--head:'Poppins','Hind Siliguri',sans-serif;--body:'Hind Siliguri',sans-serif;--shadow:0 4px 16px #0b1b3a14}
 @media(prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151c30;--ink:#eaf0ff;--soft:#9aa6c4;--line:#27314d;--green:#2fd3a0;--on:#04150f}}
+
+/* নতুন রঙিন ডিজাইন */
+:root{--bg:#f6f5ff;--ink:#151b4d;--soft:#4a5080;--line:#dcddf5;--green:#1457d9;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f22;--card:#191c36;--ink:#eef0ff;--soft:#a5a8c8;--line:#2b2f52;--green:#8fb4ff;--on:#08102a}}
+body::before{content:"▶  Sheba Tube";display:block;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:#141a45;color:#fff;font:700 21px var(--head)}
+body button:where(:not(.thumb):not(.back)){background:linear-gradient(90deg,#6a1bc9,#c2187a);color:#fff;border-radius:14px;min-height:44px;box-shadow:0 3px 8px #2a2a7026}
+body .home-head>span>.more,body .home-head>span>.lang-quick{background:#1457d9;color:#fff;border:0}
+body .acts button,body .acts a{border-radius:14px;background:#1457d9;color:#fff;border:0}
+body .acts .on{background:#c8102e}
+body .sh button{background:#1457d9;color:#fff;border:0;border-radius:14px}
+body .sh .top button[data-up]{background:#6a1bc9}
+body .sh .top button[data-blood],body .sh [aria-pressed=true]{background:#c8102e;color:#fff}
+body .grid a{border:0;border-radius:16px;min-height:66px;font-weight:600;background:#e3f0ff;color:#0f47b3}
+body .grid a:nth-child(5n+2){background:#e1f7ea;color:#07653a}
+body .grid a:nth-child(5n+3){background:#f1e8ff;color:#5a16ab}
+body .grid a:nth-child(5n+4){background:#ffeedc;color:#8f3a00}
+body .grid a:nth-child(5n){background:#ffe6ec;color:#a80d27}
+body .card{border:0;border-radius:16px}
+/* নিচের বাটন */
+body nav{align-items:flex-end;border-radius:18px 18px 0 0;box-shadow:0 -3px 14px #2a2a7022}
+body nav a{gap:2px;font-weight:600}
+body nav a small{font-size:.66rem;white-space:nowrap}
+body nav a svg{width:24px;height:24px}
+body nav a[href="#share"] span{width:54px;height:40px;border-radius:14px;background:linear-gradient(135deg,#0a7f45,#0b6e8f);color:#fff}
+body nav a[href="#share"] svg{width:32px;height:32px}
+body nav a[href="#share"][aria-current] span{outline:3px solid #ffc233}
