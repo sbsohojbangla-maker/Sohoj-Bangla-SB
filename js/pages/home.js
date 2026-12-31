@@ -1,6 +1,7 @@
 import {db,esc} from '../core.js';
 import {loadVideos,cards} from './video.js';
 import {groups,groupTile} from '../data/groups.js';
+import {adCard} from '../adcard.js';
 const FIRST=8;
 export default {title:'হোম',async render(el){
   const tiles=n=>groups.slice(0,n).map(groupTile).join('');
@@ -17,6 +18,6 @@ export default {title:'হোম',async render(el){
   try{const [vids,pics]=await Promise.all([loadVideos(null,'video',null,null,7),loadVideos(null,'image',null,null,14)]),mix=[];
     while(vids.length||pics.length){mix.push(...vids.splice(0,1),...pics.splice(0,2))} // ভিডিও ও ছবি মিশিয়ে
     cards(list,mix,true)}catch{list.textContent='পোস্ট লোড হয়নি।'}
-  const {data:ads}=await db.from('ads').select('title,area').eq('approved',true).limit(5);
-  el.querySelector('.ads').innerHTML=(ads||[]).map(a=>`<div class="card"><b>${esc(a.title)}</b><br><small>বিজ্ঞাপন, ${esc(a.area)}</small></div>`).join('');
+  const {data:ads}=await db.from('ads').select('title,body,images,video,cta,link,area').eq('approved',true).order('created_at',{ascending:false}).limit(5);
+  el.querySelector('.ads').innerHTML=(ads||[]).map(adCard).join('');
 }};
