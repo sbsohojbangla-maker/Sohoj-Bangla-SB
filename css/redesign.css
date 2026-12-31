@@ -1,0 +1,64 @@
+/* তিন পেজের নতুন ডিজাইন। আগের ডিজাইনে ফিরতে index.html থেকে এই ফাইলের লাইন মুছুন */
+body nav#nav{margin:0 8px 6px;padding:5px;border-radius:22px;background:var(--card);align-items:stretch}
+body nav#nav a{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:2px 0;border-radius:16px;text-align:center;line-height:1.2}
+body nav#nav a:not(:has(small))::after{content:attr(aria-label);font-size:9px;font-weight:600}
+body nav#nav a[aria-current]{background:linear-gradient(135deg,#6a1bc9,#c2187a);color:#fff}
+body nav#nav a[href="#share"] span{height:28px;width:40px;outline:0}
+body nav#nav a small{font-size:9px}
+body nav#nav a:has(small) span{font-size:0}
+body nav#nav a:has(small) span::before{content:"";display:block;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;width:22px;height:22px}
+#view .sh .top{gap:8px}
+#view .sh .top button{min-height:60px;font-size:0;gap:3px}
+#view .sh .top button::before{content:"";display:block;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;width:22px;height:22px}
+#view .sh .top button small{font-size:13px}
+#view .sh>.row:has(>[data-type]){gap:2px;padding:4px;border-radius:14px;background:var(--card)}
+#view .sh>.row>[data-type]{min-height:40px;padding:2px;border:0;box-shadow:none;border-radius:11px;font-size:13px}
+#view .sh>.row>[data-type][aria-pressed=true]{background:#c8102e;color:#fff}
+#view .upl{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row dense;gap:8px}
+#view .upl>*{grid-column:1/-1;min-width:0;width:100%;margin:0;box-sizing:border-box}
+#view .upl>h2,#view .upl>label[for=category]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#view .upl>.preview:empty,#view .upl>[role=status]:empty{display:none}
+#view .upl .drop{position:relative;padding:12px}
+#view .upl .drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#view .upl .drop:focus-within{outline:3px solid #ffc233}
+#view .upl>#role{grid-column:1}#view .upl>#job{grid-column:2}
+#view .upl>#area{grid-column:1}
+body #view .upl>button#gps{grid-column:2;font-size:12px;padding:4px}
+#view .upl>label:has(#thumb){font-size:12px}
+#view .prof{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:start}
+#view .prof>*{grid-column:1/-1;order:9;margin:0;min-width:0}
+#view .prof>p:first-child:has(a){order:0}
+#view .prof>.cover{order:1;height:96px;min-height:96px}
+#view .prof>.avatar{order:2;grid-column:1/3;grid-row:span 2;width:76px;height:76px;margin:-36px auto 0;border-radius:24px;border:4px solid var(--bg);position:relative}
+#view .prof>h2{order:3;grid-column:3/6;text-align:left;font-size:18px;overflow-wrap:anywhere}
+body #view .prof>a.edit{order:4;grid-column:6;grid-row:span 2;align-self:center;padding:10px 0;font-size:11px}
+#view .prof>h2+p{order:5;grid-column:3/6;text-align:left;overflow-wrap:anywhere}
+#view .prof>h2+p+p{order:6}
+#view .prof>p[role=status]{order:7}
+#view .prof>p:empty{display:none}
+#view .prof>.mrow{order:8;grid-column:span 2;flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center;font-size:12px;line-height:1.3}
+#view .prof>.mrow>span{display:none}
+#view .prof>.mrow b{flex:none}
+#view .prof>.mrow i{background:none;width:28px;height:28px;font-size:0;color:#4f86f7}
+#view .prof>.mrow:nth-of-type(3n+2) i{color:#a66be8}
+#view .prof>.mrow:nth-of-type(3n) i{color:#1fa97c}
+#view .prof>.mrow i::before{content:"";display:block;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;width:26px;height:26px}
+#nav a[href="#home"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2011l9-8%209%208v10h-6v-6H9v6H3z%27/%3E%3C/svg%3E")}
+#nav a[href="#account"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h6v6H4zM14%204h6v6h-6zM4%2014h6v6H4zM14%2014h6v6h-6z%27/%3E%3C/svg%3E")}
+#nav a[href="#account/analytics"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020V10M12%2020V4M20%2020v-7%27/%3E%3C/svg%3E")}
+#nav a[href="#account/myposts"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%204h14v16H5zM8%209h8M8%2013h8%27/%3E%3C/svg%3E")}
+#nav a[href="#account/community"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%209a3%203%200%201%200%206%200%203%203%200%201%200-6%200M3%2020c0-7%2012-7%2012%200M16%206a3%203%200%200%201%200%206M18%2015c2%201%203%202%203%205%27/%3E%3C/svg%3E")}
+#nav a[href="#account/earn"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%204c3%200%202%204%202%207v5c0%205%208%205%208-2h-3M6%2010h10%27/%3E%3C/svg%3E")}
+#nav a[href="#ads"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2010v4h4l10%205V5L7%2010zM7%2014l2%206%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#account/myposts"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%204h14v16H5zM8%209h8M8%2013h8%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#account/saved"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%203h12v18l-6-4-6%204z%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#account/history"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2012a9%209%200%201%200%2018%200%209%209%200%201%200-18%200M12%207v5l3%202%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#account/service"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%208h18v12H3zM9%208V4h6v4%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#ads"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2010v4h4l10%205V5L7%2010zM7%2014l2%206%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#account/myads"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%205h18v14H3zM10%209v6l5-3z%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#account/orders"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%208h14l-1%2013H6zM9%208V6a3%203%200%200%201%206%200v2%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#food"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%203v7a2%202%200%200%200%204%200V3M8%2012v9M17%203c-3%203-3%209%200%209v9%27/%3E%3C/svg%3E")}
+.prof .mrow[href="#account/earn"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%204c3%200%202%204%202%207v5c0%205%208%205%208-2h-3M6%2010h10%27/%3E%3C/svg%3E")}
+.sh .top button[data-up]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E")}
+.sh .top button[data-blood]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203s7%207%207%2012a7%207%200%200%201-14%200c0-5%207-12%207-12z%27/%3E%3C/svg%3E")}
+.sh .top button[data-near]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2021s7-6%207-12a7%207%200%200%200-14%200c0%206%207%2012%207%2012zM10%209h4%27/%3E%3C/svg%3E")}
