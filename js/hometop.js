@@ -14,6 +14,9 @@ body #search.float{top:${H}}
 body #view .sh .top{position:static}
 body #view .sh .top.hide{transform:none;visibility:visible}
 .home-head>span>.find{display:none!important}
+/* আপলোড ও প্রোফাইলে ওপরের হেডার থাকবে না */
+body:is([data-page=posts],[data-page=account])::before,body:is([data-page=posts],[data-page=account]) :is(button#dots,button#hs,#search){display:none}
+body:is([data-page=posts],[data-page=account]){padding-top:env(safe-area-inset-top)}
 </style>`);
 
 const hs=document.createElement('button');

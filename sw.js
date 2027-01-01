@@ -1,5 +1,5 @@
 // আপডেট প্রকাশের সময় সংখ্যাটা বাড়ান
-const CACHE='sb-c-v6';
+const CACHE='sb-c-v7';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','manifest.webmanifest']))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sb-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='update')skipWaiting()});
