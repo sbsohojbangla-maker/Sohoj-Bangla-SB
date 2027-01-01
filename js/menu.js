@@ -7,3 +7,9 @@ side.innerHTML='<button type="button" data-x>বন্ধ করুন</button>'
 open.onclick=()=>side.showModal();
 side.onclick=e=>{if(e.target===side||e.target.closest('[data-x],a[href]'))side.close()};
 document.body.append(open,side);
+
+// থিম বদলানোর বাটন
+const th=document.createElement('button');th.type='button';th.className='mrow';
+const label=()=>th.innerHTML=document.documentElement.dataset.theme==='light'?'<i aria-hidden="true">🌙</i><b>কালো থিম করুন</b>':'<i aria-hidden="true">☀️</i><b>সাদা থিম করুন</b>';
+label();th.onclick=()=>{window.sbTheme?.();label()};
+side.querySelector('[data-x]').after(th);

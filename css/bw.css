@@ -1,0 +1,23 @@
+/* সাদা ও কালো থিম। ফিরতে চাইলে index.html থেকে এই ফাইলের লাইন মুছুন */
+:root,:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#141416;--ink:#f5f5f5;--soft:#b0b0b8;--line:#2c2c31;--green:#8fb4ff;--on:#08102a;--shadow:none}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--card:#f5f6f8;--ink:#111;--soft:#50535c;--line:#e2e4e9;--green:#1457d9;--on:#fff;--shadow:0 2px 8px #0000000f}
+/* ওপরের বার, মেনু ও নিচের বার একই রং */
+body::before{background:var(--bg);color:var(--ink)}
+body button#dots{color:var(--ink)}
+body nav{background:var(--bg);border-top:1px solid var(--line);box-shadow:none}
+/* ক্যাটাগরির ঘর: হালকা, মসৃণ রং */
+body .grid a{background:#121a28;color:#b9d0f5;border:1px solid #1f2b42}
+body .grid a:nth-child(5n+2){background:#11201a;color:#b5e0c8;border-color:#1d352a}
+body .grid a:nth-child(5n+3){background:#1b1628;color:#d3c3f2;border-color:#2d2542}
+body .grid a:nth-child(5n+4){background:#231b12;color:#efd0ad;border-color:#3a2d1e}
+body .grid a:nth-child(5n){background:#241519;color:#f1c1ca;border-color:#3c232a}
+.mrow i{background:#121a28}.mrow:nth-of-type(3n) i{background:#1b1628}.mrow:nth-of-type(3n+1) i{background:#11201a}
+:root[data-theme=light] body .grid a{background:#f1f6fd;color:#1d4a8f;border-color:#dce8f8}
+:root[data-theme=light] body .grid a:nth-child(5n+2){background:#f0f9f4;color:#1c6040;border-color:#d9eee2}
+:root[data-theme=light] body .grid a:nth-child(5n+3){background:#f6f3fc;color:#553088;border-color:#e8e0f5}
+:root[data-theme=light] body .grid a:nth-child(5n+4){background:#fdf6ee;color:#7d461a;border-color:#f3e5d3}
+:root[data-theme=light] body .grid a:nth-child(5n){background:#fcf1f3;color:#8c2a40;border-color:#f4dde2}
+:root[data-theme=light] .mrow i{background:#eef1f6}
+/* চালু হওয়ার পর্দা */
+html #splash{background:var(--bg);color:var(--ink)}
+body #side button.mrow{background:var(--card);color:var(--ink);box-shadow:none;width:100%}
