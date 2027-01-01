@@ -8,8 +8,9 @@ open.onclick=()=>side.showModal();
 side.onclick=e=>{if(e.target===side||e.target.closest('[data-x],a[href]'))side.close()};
 document.body.append(open,side);
 
-// থিম বদলানোর বাটন
+// থিম বদলানোর বাটন: অটো → সাদা → কালো
 const th=document.createElement('button');th.type='button';th.className='mrow';
-const label=()=>th.innerHTML=document.documentElement.dataset.theme==='light'?'<i aria-hidden="true">🌙</i><b>কালো থিম করুন</b>':'<i aria-hidden="true">☀️</i><b>সাদা থিম করুন</b>';
-label();th.onclick=()=>{window.sbTheme?.();label()};
+const names={auto:['📱','থিম: অটো (ফোনের মতো)'],light:['☀️','থিম: সাদা'],dark:['🌙','থিম: কালো']},order=['auto','light','dark'];
+const label=()=>{const [i,t]=names[window.sbTheme?.()||'auto'];th.innerHTML=`<i aria-hidden="true">${i}</i><b>${t}</b>`};
+label();th.onclick=()=>{window.sbTheme?.(order[(order.indexOf(window.sbTheme())+1)%3]);label()};
 side.querySelector('[data-x]').after(th);
