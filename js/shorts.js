@@ -1,6 +1,7 @@
 // শর্ট ভিডিও: লম্বালম্বি ভিডিও নিজে থেকে শর্টে যায় (ডাটাবেস বদলাতে হয় না)
 import {db,esc,bn,user,ago} from './core.js';
 import {openWatch} from './watch.js';
+import {openComments} from './comments.js';
 document.head.insertAdjacentHTML('beforeend','<style>.is-short{display:none!important}.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}body .sgrid button{aspect-ratio:9/16;padding:0;margin:0;background:#000;overflow:hidden}.sgrid video,.sgrid img{width:100%;height:100%;object-fit:cover;margin:0}#sv{position:fixed;inset:0;z-index:15;background:#000;color:#fff}#sv .list{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}#sv section{height:100%;scroll-snap-align:start;position:relative}#sv video{width:100%;height:100%;object-fit:contain}#sv .bar{position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:2;display:flex;gap:8px;padding:8px;justify-content:space-between}body #sv .bar button{width:46px;margin:0;background:#0008;color:#fff}#sv input{margin:0}#sv .side{position:absolute;right:8px;bottom:90px;display:grid;gap:10px}body #sv .side button{width:58px;margin:0;padding:4px;background:#0008;color:#fff;font-size:22px}#sv .side b{display:block;font-size:11px}body #sv [aria-pressed=true]{background:#c8102e}#sv .who{position:absolute;left:12px;right:80px;bottom:24px;text-shadow:0 1px 4px #000}#sv .who a{color:#fff;font-weight:700;display:block}.talkbox{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:60%;overflow-y:auto;padding:10px;background:var(--card);color:var(--ink);text-shadow:none;border-radius:14px 14px 0 0}.fb .talkbox{position:static;max-height:260px}.fb>.row{padding:10px 0 6px}.fbar{display:flex;gap:6px}body .fbar button{margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}body .fbar [aria-pressed=true]{color:var(--green)}.fb{border-bottom:6px solid var(--line);padding-bottom:6px}</style>');
 const memo=new Map();
 export const isShort=v=>{if(v.media_type!=='video')return Promise.resolve(false);const src=v.images[0];
@@ -16,14 +17,7 @@ export async function like(v,b){const u=await need();if(!u||b.disabled)return;b.
   b.disabled=false}
 export async function share(v){const url=location.origin+location.pathname+'#user/'+v.user_id+'/'+v.post;
   try{if(navigator.share)await navigator.share({title:v.body||'Sheba Tube',url});else{await navigator.clipboard.writeText(url);alert('লিংক কপি হয়েছে।')}}catch{}}
-export async function talk(v,host){
-  host.querySelector('.talkbox')?.remove();const d=document.createElement('div');d.className='talkbox';host.append(d);
-  const {data}=await db.from('comments').select('*').eq('post_id',v.post).order('created_at',{ascending:false}).limit(50);
-  const {data:p}=await db.from('profiles').select('id,name').in('id',(data||[]).map(c=>c.user_id));
-  d.innerHTML='<button type="button" data-shut>বন্ধ করুন</button><input maxlength="500" placeholder="কমেন্ট লিখুন"><button type="button" data-send>পাঠান</button>'+(data||[]).map(c=>`<p><b>${esc(p?.find(x=>x.id===c.user_id)?.name||'ব্যবহারকারী')}</b><br>${esc(c.body)}</p>`).join('');
-  d.onclick=async e=>{e.stopPropagation();if(e.target.closest('[data-shut]'))return d.remove();
-    if(e.target.closest('[data-send]')){const body=d.querySelector('input').value.trim();if(!body||!await need())return;
-      const {error}=await db.from('comments').insert({post_id:v.post,body});if(error)return alert('কমেন্ট যায়নি।');v.comments=+(v.comments||0)+1;talk(v,host)}}}
+export const talk=(v,host)=>openComments(v,host.querySelector('[data-a=talk]'));
 let sound=true;
 function play(all,n){
   const p=document.createElement('div');p.id='sv';

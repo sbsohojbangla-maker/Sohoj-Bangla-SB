@@ -1,89 +1,21 @@
-/* Sheba Tube একীভূত বাটন ডিজাইন।
-   - উচ্চতা 44px, কোণ 12px, একই লাইন-আইকন (js/button-style.js বসায়)।
-   - প্রাথমিক বাটন: নীল।  .sb-danger (বাতিল/মুছুন/ডিলিট/লগআউট/রিপোর্ট): লাল।
-   - .sb-secondary (আরও তথ্য, সরান, কল, ফিরে যান ইত্যাদি): সাদা ঘর + নীল বর্ডার।
-   - disabled (যেমন "বন্ধ আছে"): ধূসর।
-   - .sb-icon-only (শুধু আইকন, লেখা নেই): পেছনে কোনো ঘর/ছায়া নেই।
-   - লেখা বা ঘর আগে যেখানে ছিল শুধু সেখানেই থাকবে। নিচের নেভিগেশন (#nav) ও সার্চ বার (#search) বদলায় না। */
-
-:root {
-  --sb-primary: #1457d9;
-  --sb-danger: #c8102e;
-  --sb-line: #3b6ef5;
-  --sb-disabled: #e3e6ec;
-  --sb-disabled-ink: #6b7280;
-  --sb-radius: 12px;
-  --sb-height: 44px;
-}
-
-body button.sb-btn {
-  min-height: var(--sb-height);
-  height: auto;
-  border: 0;
-  border-radius: var(--sb-radius);
-  padding: 0 16px;
-  font-weight: 600;
-  line-height: 1.2;
-  box-shadow: none;
-  background: var(--sb-primary);
-  color: #fff;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity .15s ease;
-}
-
-body button.sb-btn.sb-danger {
-  background: var(--sb-danger);
-  color: #fff;
-}
-
-body button.sb-btn.sb-secondary {
-  background: var(--card, #fff);
-  color: var(--sb-primary);
-  border: 1.5px solid var(--sb-line);
-}
-
-body button.sb-btn:disabled {
-  background: var(--sb-disabled);
-  color: var(--sb-disabled-ink);
-  cursor: not-allowed;
-  opacity: 1;
-}
-
-body button.sb-btn.sb-icon-only {
-  width: var(--sb-height);
-  min-width: var(--sb-height);
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  border: 0;
-  box-shadow: none;
-}
-
-/* লাইন-আইকন: ইমোজির জায়গায় বসে, রং বাটনের লেখার রং নেয় */
-body button.sb-btn .sb-ic {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-
-body button.sb-btn .sb-ic svg {
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-body button.sb-btn.sb-icon-only .sb-ic svg {
-  width: 24px;
-  height: 24px;
-}
-
-body button.sb-btn.sb-secondary .sb-ic,
-body button.sb-btn.sb-icon-only .sb-ic {
-  color: currentColor;
-}
+/* Sheba Tube বাটন ডিজাইন: 44px, কোণ 12px। যেখানে আগে ঘর ছিল না সেখানে ঘর হয় না। */
+body button:where(:not(.thumb):not(.back):not(.dots):not(#dots):not(.mrow)){min-height:44px;border-radius:12px;background:#1457d9;color:#fff;box-shadow:none;font-weight:600}
+body button.sb-danger{background:#c8102e;color:#fff}
+body button:disabled{background:#e3e6ec;color:#6b7280}
+body .acts button,body .acts a,body .fbar button,body #view .sh .top button{min-height:44px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body .acts .on,body .fbar [aria-pressed=true],body button.sb-soft,body .acts button.sb-soft{background:#e8f0fe;color:#1457d9;border-color:#e8f0fe}
+body #sv .side button{border-radius:12px;background:#252a3d;color:#fff;min-height:54px;display:grid;justify-items:center;gap:2px}
+body #sv [aria-pressed=true]{background:#1457d9}
+body #sv .bar button,body .back,body .dots{border-radius:12px}
+body .row>button[data-k]{background:var(--card);color:var(--ink);border:1px solid var(--line);opacity:1!important}
+body .row>button[data-k][aria-pressed=true]{background:#1457d9;color:#fff}
+.sb-ic{display:inline-grid;place-items:center;width:20px;height:20px;vertical-align:-4px;font-style:normal}
+.sb-ic svg{width:20px;height:20px}
+dialog.sbc{position:fixed;inset:auto 0 0;width:100%;max-width:640px;height:70dvh;margin:0 auto;padding:0;border:0;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink)}
+dialog.sbc[open]{display:flex;flex-direction:column}dialog.sbc::backdrop{background:#0006}
+.sbc header,.sbc form{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.sbc header b{flex:1}.sbc .list{flex:1;overflow-y:auto;padding:0 12px;overflow-wrap:anywhere}
+.sbc form{border-top:1px solid var(--line);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.sbc input{flex:1;min-width:0;margin:0}
+body .sbc button{width:auto;margin:0;flex:none;padding:0 14px}
+body .sbc header button{background:none;color:var(--ink)}

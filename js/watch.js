@@ -1,5 +1,6 @@
 import {db,esc,bn,user,km,ago} from './core.js';
 import {track} from './track.js';
+import {openComments} from './comments.js';
 export const avatar=v=>`<a class="face" href="#user/${v.user_id}" aria-label="প্রোফাইল">${v.who.avatar_url?`<img alt="" src="${esc(v.who.avatar_url)}">`:esc([...(v.who.name||'?')][0])}</a>`;
 let box;
 const close=()=>{box?.remove();box=null;document.body.style.overflow=''};
@@ -47,11 +48,7 @@ function wire(el,v,u,mine){
   btn('save').onclick=async()=>{if(need())return;const on=mine.saved.has(v.post),{error}=on?await db.from('saved').delete().eq('post_id',v.post).eq('user_id',u.id):await db.from('saved').insert({post_id:v.post});if(error){m.textContent='সেভ হয়নি।';return}on?mine.saved.delete(v.post):mine.saved.add(v.post);keep()};
   btn('share').onclick=async()=>{const url=location.origin+location.pathname+'#user/'+v.user_id+'/'+v.post;
     try{if(navigator.share)await navigator.share({title:v.body||'Sohoj Bangla',url});else{await navigator.clipboard.writeText(url);m.textContent='লিংক কপি হয়েছে।'}}catch{}};
-  const talk=$('.talk'),load=async()=>{const {data}=await db.from('comments').select('*').eq('post_id',v.post).order('created_at',{ascending:false}).limit(50);
-    const {data:p}=await db.from('profiles').select('id,name').in('id',(data||[]).map(c=>c.user_id));
-    talk.innerHTML='<input placeholder="কমেন্ট লিখুন" maxlength="500"><button>পাঠান</button>'+(data||[]).map(c=>`<p><b>${esc(p?.find(x=>x.id===c.user_id)?.name||'ব্যবহারকারী')}</b><br>${esc(c.body)}</p>`).join('');
-    talk.querySelector('button').onclick=async()=>{if(need())return;const body=talk.querySelector('input').value.trim();if(!body)return;const {error}=await db.from('comments').insert({post_id:v.post,body});if(error){m.textContent='কমেন্ট যায়নি।';return}v.comments=+(v.comments||0)+1;btn('talk').textContent=`💬 ${bn(v.comments)}`;await load()}};
-  btn('talk').onclick=()=>{talk.hidden=!talk.hidden;if(!talk.hidden)load()};
+  btn('talk').onclick=()=>openComments(v,btn('talk'));
 }
 export async function openWatch(v,all){
   if(!box){box=document.createElement('div');box.className='watch';document.body.append(box);document.body.style.overflow='hidden';history.pushState({watch:1},'')}

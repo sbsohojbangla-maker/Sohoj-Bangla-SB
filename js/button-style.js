@@ -35,78 +35,19 @@ const ICON = {
   '⌂': SVG('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'),
 };
 
-// বাটনের লেখার ভিত্তিতে রং: বাতিল/মুছুন লাল, বাকি সাদা-নীল বর্ডার সহ যেগুলো সেকেন্ডারি
-const DANGER = /(বাতিল|মুছুন|ডিলিট|লগআউট|রিপোর্ট)/;
-const SECONDARY = /^(আরও তথ্য|সরান|সব দেখুন|কল|ফিরে যান|প্রিভিউ দেখুন|ফলো করছেন|বন্ধ করুন|.*বদলান)/;
-const EMOJI_SRC = Object.keys(ICON).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-const EMOJI = new RegExp(EMOJI_SRC, 'gu');   // শুধু replace/exec এর জন্য (lastIndex সমস্যা এড়াতে)
-const HAS_EMOJI = new RegExp(EMOJI_SRC, 'u');  // শুধু test এর জন্য
-
-function iconFor(emoji) {
-  const s = document.createElement('i');
-  s.className = 'sb-ic';
-  s.setAttribute('aria-hidden', 'true');
-  s.innerHTML = ICON[emoji];
-  return s;
+const EMOJI=new RegExp(Object.keys(ICON).join('|'),'gu');
+function paint(b){
+  const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),nodes=[];
+  while(w.nextNode())if(!w.currentNode.parentElement.closest('.sb-ic,svg')&&w.currentNode.nodeValue.search(EMOJI)>-1)nodes.push(w.currentNode);
+  nodes.forEach(n=>{const t=document.createElement('template');
+    t.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';').replace(EMOJI,e=>`<i class="sb-ic" aria-hidden="true">${ICON[e]}</i>`);
+    n.replaceWith(t.content)});
+  const x=b.textContent.trim();
+  b.classList.toggle('sb-danger',/(বাতিল|মুছুন|ডিলিট|লগআউট|রিপোর্ট)/.test(x));
+  b.classList.toggle('sb-soft',/ফলো করছেন|লোকেশন (পাওয়া|যোগ হয়েছে)|সেভ হয়েছে/.test(x));
 }
-
-function swapEmojiIcons(btn) {
-  const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) if (HAS_EMOJI.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode);
-  nodes.forEach(node => {
-    const text = node.nodeValue;
-    const frag = document.createDocumentFragment();
-    let last = 0, m;
-    EMOJI.lastIndex = 0;
-    while ((m = EMOJI.exec(text))) {
-      if (m.index > last) frag.append(text.slice(last, m.index));
-      frag.append(iconFor(m[0]));
-      last = m.index + m[0].length;
-    }
-    if (last < text.length) frag.append(text.slice(last));
-    node.replaceWith(frag);
-  });
-}
-
-// বাটনের আইকন বদলানো (যেমন শব্দ চালু/বন্ধ): লাইন-আইকন থাকলে সেটাই বদলায়
-export function setIcon(btn, emoji) {
-  const first = btn.firstChild;
-  if (!first) return;
-  if (first.nodeType === 1 && first.classList.contains('sb-ic') && ICON[emoji]) first.innerHTML = ICON[emoji];
-  else first.textContent = emoji;
-}
-
-function classify(btn) {
-  const text = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-  btn.classList.toggle('sb-danger', DANGER.test(text));
-  btn.classList.toggle('sb-secondary', !DANGER.test(text) && SECONDARY.test(text));
-  btn.classList.add('sb-btn');
-  // লেখা নেই (শুধু আইকন বা খালি): পেছনে ঘর থাকবে না
-  btn.classList.toggle('sb-icon-only', text === '');
-}
-
-function process(root) {
-  const buttons = (root.matches?.('button') ? [root] : []).concat([...(root.querySelectorAll?.('button') || [])]);
-  buttons.forEach(btn => {
-    if (btn.closest('#nav') || btn.closest('#search')) return;
-    swapEmojiIcons(btn);
-    classify(btn);
-  });
-}
-
-process(document.body);
-let queued = false;
-new MutationObserver(records => {
-  if (queued) return;
-  queued = true;
-  requestAnimationFrame(() => {
-    queued = false;
-    records.forEach(r => r.addedNodes.forEach(n => n.nodeType === 1 && process(n)));
-    // লেখা বদলালে (যেমন ফলো করুন → ফলো করছেন) রং আবার মেলানো
-    records.forEach(r => {
-      const b = r.target.nodeType === 1 ? r.target.closest('button') : r.target.parentElement?.closest('button');
-      if (b && !b.closest('#nav') && !b.closest('#search')) classify(b);
-    });
-  });
-}).observe(document.body, { childList: true, subtree: true, characterData: true });
+const SEL='button,.acts a';
+const scan=n=>{const own=n.closest?.(SEL);if(own&&!own.closest('#nav,#search'))paint(own);
+  n.querySelectorAll?.(SEL).forEach(b=>b.closest('#nav,#search')||paint(b))};
+scan(document.body);
+new MutationObserver(r=>r.forEach(m=>{m.addedNodes.length&&scan(m.target.nodeType===1?m.target:m.target.parentElement)})).observe(document.body,{childList:true,subtree:true});

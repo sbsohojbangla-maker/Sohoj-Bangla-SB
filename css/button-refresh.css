@@ -1,4 +1,4 @@
-/* Sheba Tube: minimal search + circular play icon. CSS only; no feature or route changes. */
+/* Sheba Tube: minimal search + square play icon. CSS only; no feature or route changes. */
 :root {
   --st-play: #168a55;
   --st-search: #168a55;
@@ -25,7 +25,7 @@
   width: 34px;
   height: 34px;
   border: 2.5px solid currentColor;
-  border-radius: 50%;
+  border-radius: 8px;
   box-sizing: border-box;
 }
 #nav a[href="#video"] span::after {
