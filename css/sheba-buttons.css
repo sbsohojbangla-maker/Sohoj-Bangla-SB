@@ -13,9 +13,14 @@ body .row>button[data-k][aria-pressed=true]{background:#1457d9;color:#fff}
 .sb-ic svg{width:20px;height:20px}
 dialog.sbc{position:fixed;inset:auto 0 0;width:100%;max-width:640px;height:70dvh;margin:0 auto;padding:0;border:0;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink)}
 dialog.sbc[open]{display:flex;flex-direction:column}dialog.sbc::backdrop{background:#0006}
-.sbc header,.sbc form{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
-.sbc header b{flex:1}.sbc .list{flex:1;overflow-y:auto;padding:0 12px;overflow-wrap:anywhere}
+.sbc .sbh,.sbc form{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.sbc .sbh{position:relative;touch-action:none;padding-top:16px}.sbc .sbh i{position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--line)}.sbc .sbh b{flex:1}.sbc .list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;overflow-wrap:anywhere}
 .sbc form{border-top:1px solid var(--line);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .sbc input{flex:1;min-width:0;margin:0}
 body .sbc button{width:auto;margin:0;flex:none;padding:0 14px}
-body .sbc header button{background:none;color:var(--ink)}
+body .sbc .sbh button{background:none;color:var(--ink)}
+dialog.sbc{max-height:100%;top:auto}
+body .sbc .list button,body .sbc .to button{min-height:30px;padding:0 4px;background:none;color:#4c8dff}
+.sbc .kids{margin-left:24px;padding-left:10px;border-left:2px solid var(--line)}
+.sbc .to{display:flex;justify-content:space-between;align-items:center;padding:4px 12px;border-top:1px solid var(--line)}
+.sbc .to[hidden]{display:none}

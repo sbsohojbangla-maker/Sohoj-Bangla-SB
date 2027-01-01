@@ -80,3 +80,8 @@ body[data-page="find"] #view > button:focus-visible {
   outline: 2px solid var(--st-search) !important;
   outline-offset: 3px;
 }
+
+/* ভিডিও আইকন চ্যাপ্টা, হোম আইকনের মাপে; ওপরের সার্চ একটু বড় */
+#nav a[href="#video"] span::before{width:30px;height:22px;border-radius:7px}
+#nav a[href="#video"] span::after{border-top-width:5px;border-bottom-width:5px;border-left-width:8px}
+body button#hs .sb-ic,body button#hs .sb-ic svg{width:25px;height:25px}

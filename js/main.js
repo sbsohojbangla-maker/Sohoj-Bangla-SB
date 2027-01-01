@@ -47,5 +47,4 @@ addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.t
 // ঐচ্ছিক UI স্ক্রিপ্ট ব্যর্থ হলেও মূল অ্যাপ চলবে।
 import('./upbar.js?v=3').catch(e=>console.error('Top bar unavailable:',e));
 import('./button-style.js').catch(e=>console.error('Buttons unavailable:',e));
-import('./banner.js').catch(e=>console.error('Banner unavailable:',e));
 import('./suggest.js?v=2').catch(e=>console.error('Suggestions unavailable:',e));
