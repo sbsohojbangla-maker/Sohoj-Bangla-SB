@@ -65,5 +65,18 @@ export function fbStyle(box,videos){
     const bar=document.createElement('div');bar.className='fbar';
     bar.innerHTML=`<button type="button" data-a="like">👍 <b>${bn(v.likes||0)}</b></button><button type="button" data-a="talk">💬 ${bn(v.comments||0)}</button><button type="button" data-a="share">↗ শেয়ার</button>`;
     bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a;k==='like'?like(v,b):k==='talk'?talk(v,a):share(v)};
-    a.querySelector('.thumb').after(bar)});
+    const t=a.querySelector('.thumb');t.after(bar);if(v.media_type==='video')auto(t,v,videos)});
+}
+// হোমে ভিডিও নিজে চলে; দুই টেপে ১০% আগে-পিছে; এক টেপে ভিডিও পর্দা
+const watching=new IntersectionObserver(a=>a.forEach(e=>{const x=e.target;e.intersectionRatio>=.6&&!navigator.connection?.saveData?x.play().catch(()=>{}):x.pause()}),{threshold:[0,.6]});
+function auto(t,v,all){
+  const x=document.createElement('video');x.muted=x.loop=x.playsInline=true;x.preload='none';x.poster=v.extra?.thumb||'';x.src=v.images[0];
+  x.style.cssText='display:block;width:100%;height:auto;max-height:70vh;aspect-ratio:16/9;object-fit:contain';
+  x.onloadedmetadata=()=>x.style.aspectRatio=x.videoWidth+'/'+x.videoHeight;
+  t.replaceChildren(x);t.style.touchAction='manipulation';watching.observe(x);
+  let timer,last=0;
+  t.onclick=e=>{const now=Date.now(),r=t.getBoundingClientRect(),dir=e.clientX-r.left<r.width/2?-1:1;
+    if(now-last<300){clearTimeout(timer);if(x.duration){x.currentTime=Math.min(x.duration-.1,Math.max(0,x.currentTime+dir*x.duration*.1));x.play().catch(()=>{})}}
+    else timer=setTimeout(()=>{if(!t.isConnected)return;x.pause();openWatch(v,all)},300);
+    last=now};
 }
