@@ -1,0 +1,8 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>যোগাযোগ | Sheba Tube</title><link rel="stylesheet" href="css/legal.css"></head><body><header><a href="./">← Sheba Tube</a></header><main><h1>যোগাযোগ</h1><p>সর্বশেষ হালনাগাদ: ১ জানুয়ারি ২০২৭</p><form id="f"><label>নাম<input name="name" required maxlength="80"></label><label>ফোন বা ইমেইল<input name="contact" required minlength="5" maxlength="120"></label><label>বার্তা<textarea name="message" rows="6" required minlength="5" maxlength="2000"></textarea></label><button>পাঠান</button><p id="s" role="status"></p></form><script type="module">
+import {SUPABASE_URL,SUPABASE_KEY} from './js/config.js';
+const f=document.getElementById('f'),s=document.getElementById('s'),b=f.querySelector('button');
+f.onsubmit=async e=>{e.preventDefault();b.disabled=true;s.textContent='পাঠানো হচ্ছে…';
+try{const r=await fetch(SUPABASE_URL+'/rest/v1/contact_messages',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+if(!r.ok)throw 0;f.reset();s.textContent='বার্তা পাঠানো হয়েছে। ধন্যবাদ।'}catch{s.textContent='পাঠানো যায়নি। আবার চেষ্টা করুন।'}
+b.disabled=false};
+</script></main></body></html>

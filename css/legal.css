@@ -1,0 +1,7 @@
+:root{color-scheme:light dark;--bg:#f6f5ff;--card:#fff;--ink:#151b4d;--line:#dcddf5;--link:#1457d9}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f22;--card:#191c36;--ink:#eef0ff;--line:#2b2f52;--link:#8fb4ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Hind Siliguri',system-ui,sans-serif}
+header{background:#141a45;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}header a{color:#fff;font-weight:700;text-decoration:none}
+main{max-width:720px;margin:auto;padding:16px}h1{font-size:1.4rem}h2{font-size:1.1rem}a{color:var(--link)}
+input,textarea,button{box-sizing:border-box;width:100%;margin:4px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+button{background:#1457d9;color:#fff;border:0}
