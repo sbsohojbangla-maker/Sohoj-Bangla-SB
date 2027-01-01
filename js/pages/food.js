@@ -10,12 +10,12 @@ export default {title:'খাবার',async render(el,arg){
   el.innerHTML='<h2>খাবার অর্ডার</h2><div class="row"><button data-t="">রেস্টুরেন্ট</button><button data-t="mine">আমার অর্ডার</button><button data-t="shop">আমার দোকান</button></div><div id="fb">লোড হচ্ছে…</div>';
   el.querySelector('.row').onclick=e=>{const t=e.target.dataset.t;if(t!=null)location.hash=t?'food/'+t:'food'};
   const box=el.querySelector('#fb');
-  if(arg&&!u){box.innerHTML='<p><a href="#account">আগে লগইন করুন</a></p>';return}
-  try{await (arg==='mine'?orders(box,u,false):arg==='shop'?shop(box,u):browse(box,u))}
+  if((arg==='mine'||arg==='shop')&&!u){box.innerHTML='<p><a href="#account">আগে লগইন করুন</a></p>';return}
+  try{await (arg==='mine'?orders(box,u,false):arg==='shop'?shop(box,u):browse(box,u,arg))}
   catch(e){console.error(e);box.textContent='লোড হয়নি, আবার চেষ্টা করুন।'}
 }};
 const need=({data,error})=>{if(error)throw error;return data};
-async function browse(box,u){
+async function browse(box,u,open){
   const items=need(await db.from('menu_items').select('*').eq('available',true).limit(1000));
   const ids=[...new Set(items.map(i=>i.user_id))];
   if(!ids.length){box.innerHTML='<p>এখনো কোনো রেস্টুরেন্ট মেনু দেয়নি।</p>';return}
@@ -46,6 +46,7 @@ async function browse(box,u){
     if(b.dataset.shop)menu(b.dataset.shop);
     else if(b.matches('[data-near]'))locate().then(x=>{me=[x.lat,x.lng];list()},()=>b.textContent='Location চালু করে আবার চাপুন')};
   box.onclick=click;list();
+  if(shops.some(s=>s.id===open))menu(open);
 }
 async function orders(box,u,seller){
   const draw=async()=>{
