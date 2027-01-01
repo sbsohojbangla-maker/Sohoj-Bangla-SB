@@ -1,0 +1,70 @@
+
+/* Sheba Tube: button-only visual refresh. Keeps existing actions and destinations. */
+
+/* Feed/watch actions: remove the extra button tile; keep the familiar action glyphs and counters. */
+body .acts button,
+body .acts a {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 5px 9px;
+  margin: 0;
+  background: transparent !important;
+  color: var(--soft, #53627a) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+body .acts button:active,
+body .acts a:active { transform: scale(.96); }
+body .acts button.on,
+body .acts button[aria-pressed="true"] {
+  color: #1457d9 !important;
+  background: transparent !important;
+}
+body .acts button:focus-visible,
+body .acts a:focus-visible {
+  outline: 2px solid #3982ff;
+  outline-offset: 2px;
+}
+
+/* Keep the blood/help page's three main actions as direct controls, not nested tiles. */
+body #view .sh .top button {
+  background: transparent !important;
+  color: var(--green, #1457d9) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+body #view .sh .top button:active { transform: scale(.97); }
+
+/* GPS/location action in upload forms: simple outlined icon-action, not a filled tile. */
+body #view .upl button#gps {
+  background: transparent !important;
+  color: #1457d9 !important;
+  border: 1px solid #9bb8f5 !important;
+  box-shadow: none !important;
+}
+
+/* Do not change the existing bottom navigation except the video symbol. */
+#nav a[href="#video"] span {
+  font-size: 0 !important;
+}
+#nav a[href="#video"] span::before {
+  content: "";
+  display: block;
+  width: 23px;
+  height: 23px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m10 8 6 4-6 4z' fill='black' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m10 8 6 4-6 4z' fill='black' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#nav a[href="#video"][aria-current] span::before { transform: scale(1.08); }
+
+/* Preserve the existing labels, layout, hit targets, and other bottom-nav icons. */
