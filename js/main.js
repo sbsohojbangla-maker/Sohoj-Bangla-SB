@@ -2,7 +2,7 @@
 import {parseHelp} from './helpq.js';
 const pages={
   user:()=>import('./pages/user.js'),
-  home:()=>import('./pages/home.js?v=9'),
+  home:()=>import('./pages/home.js?v=13'),
   find:()=>import('./pages/find.js?v=6'),
   posts:()=>import('./pages/posts.js?v=14'),
   video:()=>import('./pages/video.js'),
