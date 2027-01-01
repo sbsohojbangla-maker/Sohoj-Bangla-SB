@@ -1,7 +1,7 @@
 import {db,esc} from '../core.js';
 import {loadVideos,cards} from './video.js';
 import {groups,groupTile} from '../data/groups.js';
-import {mountShorts,fbStyle} from '../shorts.js';
+import {mountShorts,fbStyle} from '../shorts.js?v=3';
 import {adCard} from '../adcard.js';
 import {mountSlides} from '../slides.js';
 const FIRST=8;

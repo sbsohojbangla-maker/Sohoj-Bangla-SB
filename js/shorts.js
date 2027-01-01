@@ -68,12 +68,20 @@ export function fbStyle(box,videos){
     const t=a.querySelector('.thumb');t.after(bar);if(v.media_type==='video')auto(t,v,videos)});
 }
 // হোমে ভিডিও নিজে চলে; দুই টেপে ১০% আগে-পিছে; এক টেপে ভিডিও পর্দা
-const watching=new IntersectionObserver(a=>a.forEach(e=>{const x=e.target;e.intersectionRatio>=.6&&!navigator.connection?.saveData?x.play().catch(()=>{}):x.pause()}),{threshold:[0,.6]});
+// একবারে একটি ভিডিও: পর্দায় যেটি সবচেয়ে বেশি দেখা যাচ্ছে সেটি শুরু থেকে চলবে
+const vids=new Set();let active=null,waiting=false;
+function pickVideo(){waiting=false;let best=null,most=.45;
+  if(!document.querySelector('.watch,#sv'))for(const x of vids){if(!x.isConnected){vids.delete(x);continue}
+    const r=x.getBoundingClientRect(),part=r.height?(Math.min(r.bottom,innerHeight-60)-Math.max(r.top,0))/r.height:0;if(part>most){most=part;best=x}}
+  if(best===active)return;active?.pause();active=best;if(!best)return;
+  try{best.currentTime=0}catch{}best.muted=true;best.play().catch(()=>{active=null})}
+const later=()=>{if(!waiting){waiting=true;setTimeout(pickVideo,150)}};
+addEventListener('scroll',later,{passive:true});
 function auto(t,v,all){
-  const x=document.createElement('video');x.muted=x.loop=x.playsInline=true;x.preload='none';x.poster=v.extra?.thumb||'';x.src=v.images[0];
+  const x=document.createElement('video');x.muted=x.loop=x.playsInline=true;x.preload='metadata';x.defaultMuted=true;x.setAttribute('muted','');x.setAttribute('playsinline','');x.poster=v.extra?.thumb||'';x.src=v.images[0]+'#t=0.1';
   x.style.cssText='display:block;width:100%;height:auto;max-height:70vh;aspect-ratio:16/9;object-fit:contain';
   x.onloadedmetadata=()=>x.style.aspectRatio=x.videoWidth+'/'+x.videoHeight;
-  t.replaceChildren(x);t.style.touchAction='manipulation';watching.observe(x);
+  t.replaceChildren(x);x.onloadeddata=later;x.onerror=()=>t.insertAdjacentHTML('beforeend','<span>ভিডিওটি লোড হয়নি</span>');t.style.touchAction='manipulation';vids.add(x);later();
   let timer,last=0;
   t.onclick=e=>{const now=Date.now(),r=t.getBoundingClientRect(),dir=e.clientX-r.left<r.width/2?-1:1;
     if(now-last<300){clearTimeout(timer);if(x.duration){x.currentTime=Math.min(x.duration-.1,Math.max(0,x.currentTime+dir*x.duration*.1));x.play().catch(()=>{})}}
