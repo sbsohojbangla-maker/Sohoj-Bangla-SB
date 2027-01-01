@@ -19,8 +19,7 @@ const need=({data,error})=>{if(error)throw error;return data};
 async function browse(box,u,open){
   const items=need(await db.from('menu_items').select('*').eq('available',true).limit(1000));
   const ids=[...new Set(items.map(i=>i.user_id))];
-  if(!ids.length){box.innerHTML='<p>এখনো কোনো রেস্টুরেন্ট মেনু দেয়নি।</p>';return}
-  const shops=need(await db.from('profiles').select('id,name,phone,area,lat,lng').in('id',ids));
+  const shops=ids.length?need(await db.from('profiles').select('id,name,phone,area,lat,lng').in('id',ids)):[];
   let me=null,term='';
   const d=x=>me&&x.lat!=null?km(me,[x.lat,x.lng]):Infinity;
   const norm=t=>String(t).normalize('NFC').toLowerCase();
@@ -31,12 +30,12 @@ async function browse(box,u,open){
     const match=t=>words.some(w=>norm(t).includes(w))||hits(words,t);
     const found=shops.map(s=>{const own=items.filter(i=>i.user_id===s.id),dish=words.length?own.filter(i=>match(i.name+' '+i.category)):[];
       return {s,dish,ok:!words.length||dish.length||match(s.name+' '+(s.area||''))}}).filter(x=>x.ok).sort((a,b)=>d(a.s)-d(b.s)||0);
-    r.innerHTML=found.map(({s,dish})=>`<div class="card"><b>${esc(s.name)}</b><br><small>${esc(s.area||'')}${d(s)<Infinity?' · '+bn(d(s))+' কিমি':''}</small>${dish.length?'<br>'+dish.slice(0,4).map(i=>`${esc(i.name)} ${bn(i.price)}৳`).join(', '):''}<br>${tel(s.phone)}${map(s.lat,s.lng)}<button data-shop="${esc(s.id)}">মেনু দেখুন ও অর্ডার করুন</button></div>`).join('')||'<p>এই নামে কোনো খাবার বা রেস্টুরেন্ট পাওয়া যায়নি।</p>';
+    r.innerHTML=found.map(({s,dish})=>`<div class="card"><b>${esc(s.name)}</b><br><small>${esc(s.area||'')}${d(s)<Infinity?' · '+bn(d(s))+' কিমি':''}</small>${dish.length?'<br>'+dish.slice(0,4).map(i=>`${esc(i.name)} ${bn(i.price)}৳`).join(', '):''}<br>${tel(s.phone)}${map(s.lat,s.lng)}<button data-shop="${esc(s.id)}">মেনু দেখুন ও অর্ডার করুন</button></div>`).join('')||(shops.length?'<p>এই নামে কোনো খাবার বা রেস্টুরেন্ট পাওয়া যায়নি।</p>':'<p>এখনো কোনো রেস্টুরেন্ট মেনু দেয়নি।</p>');
   };
   const near=()=>locate().then(x=>{me=[x.lat,x.lng];const b=box.querySelector('[data-near]');if(b)b.textContent='✅ কাছেরগুলো আগে: '+x.name;show()},
     ()=>{const b=box.querySelector('[data-near]');if(b)b.textContent='📍 Location চালু করে চাপুন'});
   const list=()=>{
-    box.innerHTML=`<input data-q type="search" placeholder="যেমন: বিরিয়ানি, বা রেস্টুরেন্টের নাম" aria-label="খাবার খুঁজুন" value="${esc(term)}"><button data-near>📍 কাছেরগুলো আগে দেখান</button><div data-r></div>`;
+    box.innerHTML=`<input data-q type="search" placeholder="যেমন: বিরিয়ানি, বা রেস্টুরেন্টের নাম" aria-label="খাবার খুঁজুন" value="${esc(term)}"><button data-find>🔍 খুঁজুন</button><button data-near>📍 কাছেরগুলো আগে দেখান</button><div data-r></div>`;
     box.oninput=e=>{if(e.target.matches('[data-q]')){term=e.target.value;show()}};
     show();near();
   };
@@ -59,7 +58,8 @@ async function browse(box,u,open){
   };
   const click=e=>{const b=e.target;
     if(b.dataset.shop)menu(b.dataset.shop);
-    else if(b.matches('[data-near]'))near()};
+    else if(b.matches('[data-near]'))near();
+    else if(b.matches('[data-find]'))show()};
   box.onclick=click;list();
   if(shops.some(s=>s.id===open))menu(open);
 }
