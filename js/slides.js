@@ -20,6 +20,12 @@ async function shrink(file){
   return new Promise((ok,fail)=>c.toBlob(x=>x?ok(x):fail(new Error('blob')),'image/jpeg',.85));
 }
 
+// প্রত্যেক ফোনে এলোমেলো ক্রম; আগেরবার যেটি প্রথমে ছিল, এবার সেটি প্রথমে থাকবে না
+function mix(rows){
+  const a=[...rows];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  try{if(a.length>1&&a[0].url===localStorage.getItem('sb-banner'))a.push(a.shift());localStorage.setItem('sb-banner',a[0].url)}catch{}
+  return a}
+
 // হোম পেজের ওপরের ঘরে স্লাইড বসায়। পুরোনো স্থির ছবি/লেখা সরিয়ে দেয়।
 // ছবি না থাকলে ঘরটিই দেখাবে না।
 export async function mountSlides(host){
@@ -27,9 +33,9 @@ export async function mountSlides(host){
   host.querySelector('#bt')?.remove();
   host.querySelector('.hslides')?.remove();
   host.classList.remove('has-slides','no-slides');
-  const {data,error}=await db.from('home_slides').select('url').order('sort',{ascending:true}).order('id',{ascending:true});
-  if(error||!data?.length){host.classList.add('no-slides');return}
-  const n=data.length;
+  const {data:rows,error}=await db.from('home_slides').select('url').order('sort',{ascending:true}).order('id',{ascending:true});
+  if(error||!rows?.length){host.classList.add('no-slides');return}
+  const data=mix(rows),n=data.length;
   const wrap=document.createElement('div');wrap.className='hslides';
   wrap.innerHTML=`<div class="htrack">${data.map(s=>`<img alt="" draggable="false" src="${esc(s.url)}">`).join('')}</div>`+
     (n>1?`<div class="hdots" role="tablist">${data.map((_,k)=>`<button type="button" aria-label="ছবি ${k+1}" aria-current="${k?'false':'true'}"></button>`).join('')}</div>`:'');

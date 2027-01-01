@@ -3,7 +3,7 @@ import {loadVideos,cards} from './video.js';
 import {groups,groupTile} from '../data/groups.js';
 import {mountShorts,fbStyle} from '../shorts.js?v=3';
 import {adCard} from '../adcard.js';
-import {mountSlides} from '../slides.js';
+import {mountSlides} from '../slides.js?v=2';
 const FIRST=8;
 export default {title:'হোম',async render(el){
   const tiles=n=>groups.slice(0,n).map(groupTile).join('');
