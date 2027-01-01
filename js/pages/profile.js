@@ -1,5 +1,6 @@
 import {db,esc,bn,user,uploadPhoto} from '../core.js';
 const cam=(col,label)=>`<label class="cam ${col}">📷<input type="file" accept="image/*" data-col="${col}" aria-label="${label}" hidden></label>`;
+import {mountTabs} from '../shorts.js';
 import account from './account.js';
 import edit from './editprofile.js';
 import admin from './admin.js';
@@ -25,7 +26,7 @@ export default {title:'প্রোফাইল',async render(el,arg){
       if(arg==='myposts')list=await loadVideos(u.id,null);
       else{const {data,error}=await db.from(arg).select('post_id').order('at',{ascending:false}).limit(60);if(error)throw error;
         const ids=data.map(x=>x.post_id),all=ids.length?await loadVideos(null,null,null,ids):[];list=ids.map(i=>all.find(p=>p.post===i)).filter(Boolean)}
-      cards(box,list);if(!list.length)box.textContent='এখনো কিছু নেই।';
+      cards(box,list);if(!list.length)box.textContent='এখনো কিছু নেই।';else if(arg==='myposts')mountTabs(box,list);
     }catch{box.textContent='লোড হয়নি।'}
     return}
   if(lists[arg]){const [title,table,row]=lists[arg],{data,error}=await db.from(table).select('*').eq('user_id',u.id).order('created_at',{ascending:false}).limit(50);

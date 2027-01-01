@@ -1,4 +1,5 @@
 import {db,esc,bn,user} from '../core.js';
+import {mountShorts} from '../shorts.js';
 import {openWatch,avatar} from '../watch.js';
 // হোম কার্ডে ছবি ও ভিডিও নিজের আসল মাপে
 document.head.insertAdjacentHTML('beforeend','<style>.posts{align-items:start}.vcard .thumb{aspect-ratio:auto}.vcard .thumb>img{height:auto}.vcard .thumb video{display:block;height:auto;aspect-ratio:16/9;object-fit:contain}</style>');
@@ -58,6 +59,6 @@ export default {title:'ভিডিও',async render(el){
   el.innerHTML='<div class="vwrap"><div class="head vhead"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button><input type="search" placeholder="ভিডিও খুঁজুন" hidden></div></div><div class="posts"></div>';
   const q=el.querySelector('input');el.querySelector('button').onclick=()=>{q.hidden=!q.hidden;q.focus()};
   q.oninput=()=>el.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
-  cards(el.querySelector('.posts'),await loadVideos());
+  const all=await loadVideos(),box=el.querySelector('.posts');cards(box,all);mountShorts(box,all);
   if(pending){const v=pending;pending=null;setTimeout(()=>openWatch(v,[v]))}
 }};

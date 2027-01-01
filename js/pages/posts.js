@@ -35,6 +35,18 @@ export default {title:'আপলোড',async render(el){
   cat.onfocus=cat.oninput=suggest;
   list.onclick=e=>{const b=e.target.closest('button');if(b){cat.value=b.textContent;list.hidden=true}};
   file.onchange=()=>{el.querySelector('.preview').innerHTML=[...file.files].map(f=>f.type.startsWith('video/')?`<video controls playsinline src="${URL.createObjectURL(f)}"></video>`:`<img alt="" src="${URL.createObjectURL(f)}">`).join('');m.textContent=''};
+  // ওপরের ঘরেই প্রিভিউ, বদলানো ও ✏️ থাম্বনেইল
+  const drop=el.querySelector('.drop'),hint=drop.nextElementSibling,pv=el.querySelector('.preview'),th=el.querySelector('#thumb');
+  th.parentElement.style.display='none';
+  const boxed=on=>{drop.style.display=hint.style.display=on?'none':''};
+  const show=file.onchange;
+  file.onchange=()=>{th.value='';show();const f=file.files[0];boxed(!!f);if(!f)return;
+    pv.insertAdjacentHTML('beforeend','<button type="button" data-change style="grid-column:1/-1">ছবি/ভিডিও বদলান</button>');
+    const v=pv.querySelector('video');if(!v)return;
+    v.insertAdjacentHTML('afterend','<button type="button" data-pen style="grid-column:1/-1">✏️ থাম্বনেইল বদলান</button>');
+    v.onloadedmetadata=()=>m.textContent=v.videoHeight>v.videoWidth?'লম্বালম্বি ভিডিও: শর্টে যাবে':'চওড়া ভিডিও: বড় ভিডিওতে যাবে'};
+  pv.onclick=e=>{if(e.target.closest('[data-change]'))file.click();if(e.target.closest('[data-pen]'))th.click()};
+  th.onchange=()=>{const v=pv.querySelector('video');if(v&&th.files[0])v.poster=URL.createObjectURL(th.files[0])};
   let spot=null;
   const areaBox=el.querySelector('#area'),gps=el.querySelector('#gps');
   areaBox.oninput=()=>spot=null;
@@ -65,7 +77,7 @@ export default {title:'আপলোড',async render(el){
       for(const k of ['cert','thumb']){const f=$('#'+k).files[0];if(f&&(k==='cert'||isVideo))extra[k]=await uploadPhoto(u.id,f)}
       const row={user_id:u.id,body,category:known||category,...(Object.keys(extra).length?{extra}:{}),area:areaBox.value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,...spot,media_type:isVideo?'video':'image'};
       const {error}=await db.from('posts').insert(row);if(error)throw error;
-      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb','role','job'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
+      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';boxed(false);el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb','role','job'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
     }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
     go.disabled=false;
   };
