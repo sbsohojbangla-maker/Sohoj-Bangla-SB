@@ -1,7 +1,7 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {A as locations} from './data/locations.js';
-export const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+export const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:window.ShebaApp?'pkce':'implicit'}});
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:1});
 export const user=async()=>(await db.auth.getSession()).data.session?.user;
