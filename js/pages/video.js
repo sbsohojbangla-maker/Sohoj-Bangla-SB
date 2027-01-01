@@ -1,10 +1,10 @@
-import {db,esc,bn,user} from '../core.js';
+import {db,esc,bn,user,ago} from '../core.js';
 import {mountShorts} from '../shorts.js';
 import {openWatch,avatar} from '../watch.js';
 // হোম কার্ডে ছবি ও ভিডিও নিজের আসল মাপে
 document.head.insertAdjacentHTML('beforeend','<style>.posts{align-items:start}.vcard .thumb{aspect-ratio:auto}.vcard .thumb>img{height:auto}.vcard .thumb video{display:block;height:auto;aspect-ratio:16/9;object-fit:contain}</style>');
 export async function loadVideos(userId,type='video',category,ids,limit=60){
-  let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng,hidden').order('created_at',{ascending:false}).limit(limit);
+  let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng,hidden,created_at').order('created_at',{ascending:false}).limit(limit);
   if(!userId)q=q.eq('hidden',false); // লুকানো পোস্ট সবার তালিকায় আসবে না
   if(type)q=q.eq('media_type',type);
   if(category)q=q.eq('category',category);
@@ -46,7 +46,7 @@ function infoButton(card,x){
 }
 let pending;
 export function cards(box,videos,pick){
-  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`${v.extra?.thumb?`<img loading="lazy" alt="" src="${esc(v.extra.thumb)}">`:`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video>`}<span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b>${v.extra?.role||v.extra?.job?`<br><small><b>${esc([v.extra.role,v.extra.job].filter(Boolean).join(' · '))}</b></small>`:''}<br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
+  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`${v.extra?.thumb?`<img loading="lazy" alt="" src="${esc(v.extra.thumb)}">`:`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video>`}<span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b>${v.extra?.role||v.extra?.job?`<br><small><b>${esc([v.extra.role,v.extra.job].filter(Boolean).join(' · '))}</b></small>`:''}<br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${ago(v.created_at)} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
   // ভিডিও স্ক্রিনের কাছে এলে তবেই লোড হবে
   const seen=new IntersectionObserver(list=>list.forEach(x=>{if(!x.isIntersecting)return;x.target.preload='metadata';x.target.load();seen.unobserve(x.target)}),{rootMargin:'200px'});
   box.querySelectorAll('video').forEach(v=>{v.onloadedmetadata=()=>{if(v.videoWidth)v.style.aspectRatio=`${v.videoWidth}/${v.videoHeight}`};seen.observe(v)});

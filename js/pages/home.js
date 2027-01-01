@@ -2,13 +2,13 @@ import {db,esc} from '../core.js';
 import {loadVideos,cards} from './video.js';
 import {groups,groupTile} from '../data/groups.js';
 import {mountShorts,fbStyle} from '../shorts.js?v=3';
-import {enhance} from '../feed.js?v=1';
-import {adCard} from '../adcard.js';
+import {enhance} from '../feed.js?v=2';
+import {feedAds} from '../adplay.js';
 import {mountSlides} from '../slides.js?v=2';
 const FIRST=8;
 export default {title:'হোম',async render(el){
   const tiles=n=>groups.slice(0,n).map(groupTile).join('');
-  el.innerHTML=`<div class="head home-head"><h2>ক্যাটাগরি</h2><span><button class="more find" aria-label="খুঁজুন"><i>🔍</i><small>খুঁজুন</small></button><button class="more all"><i>▦</i><small>সব দেখুন</small></button></span></div><div class="grid">${tiles(FIRST)}</div><h2>সাম্প্রতিক পোস্ট ও ভিডিও</h2><div class="posts"></div><div class="ads"></div>`;
+  el.innerHTML=`<div class="head home-head"><h2>ক্যাটাগরি</h2><span><button class="more find" aria-label="খুঁজুন"><i>🔍</i><small>খুঁজুন</small></button><button class="more all"><i>▦</i><small>সব দেখুন</small></button></span></div><div class="grid">${tiles(FIRST)}</div><h2>সাম্প্রতিক পোস্ট ও ভিডিও</h2><div class="posts"></div>`;
   const banner=document.querySelector('header');
   if(banner){el.querySelector('.grid').after(banner);mountSlides(banner)} // ক্যাটাগরির নিচে ব্যানার বা স্লাইড
   db.from('settings').select('notice,rules').single().then(({data:c})=>{if(!c)return;
@@ -21,7 +21,5 @@ export default {title:'হোম',async render(el){
   const list=el.querySelector('.posts');
   try{const [vids,pics]=await Promise.all([loadVideos(null,'video',null,null,7),loadVideos(null,'image',null,null,14)]),mix=[];
     while(vids.length||pics.length){mix.push(...vids.splice(0,1),...pics.splice(0,2))} // ভিডিও ও ছবি মিশিয়ে
-    cards(list,mix);fbStyle(list,mix);await mountShorts(list,mix,list.previousElementSibling);enhance(list,mix).catch(console.error)}catch{list.textContent='পোস্ট লোড হয়নি।'}
-const {data:ads}=await db.from('ads').select('id,title,body,images,video,cta,link,area').eq('approved',true).order('created_at',{ascending:false}).limit(5);
-  el.querySelector('.ads').innerHTML=(ads||[]).map(adCard).join('');
+    cards(list,mix);fbStyle(list,mix);await mountShorts(list,mix,list.previousElementSibling);enhance(list,mix).then(()=>feedAds(list)).catch(console.error)}catch{list.textContent='পোস্ট লোড হয়নি।'}
 }};

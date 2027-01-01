@@ -51,3 +51,7 @@ export function locate(){
     ok({...best,lat:+me[0].toFixed(3),lng:+me[1].toFixed(3)});
   },fail,{enableHighAccuracy:true,timeout:15000}));
 }
+
+// কতদিন আগে পোস্ট হয়েছে
+export const ago=t=>{if(!t)return '';const m=Math.max(1,Math.floor((Date.now()-new Date(t))/60000)),d=Math.floor(m/1440);
+  return m<60?m+'m':d<1?Math.floor(m/60)+'h':d<30?d+'d':d<365?Math.min(11,Math.floor(d/30))+' মাস':Math.floor(d/365)+' বছর'};

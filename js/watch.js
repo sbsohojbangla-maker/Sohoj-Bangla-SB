@@ -1,4 +1,4 @@
-import {db,esc,bn,user,km} from './core.js';
+import {db,esc,bn,user,km,ago} from './core.js';
 import {track} from './track.js';
 export const avatar=v=>`<a class="face" href="#user/${v.user_id}" aria-label="প্রোফাইল">${v.who.avatar_url?`<img alt="" src="${esc(v.who.avatar_url)}">`:esc([...(v.who.name||'?')][0])}</a>`;
 let box;
@@ -34,7 +34,7 @@ function dots(host,v,u,vid,say){
 const isVideo=v=>v.media_type==='video';
 const map=v=>v.lat&&v.lng?`${+v.lat},${+v.lng}`:encodeURIComponent((v.area||'').replace('(ডেমো)',''));
 // একটি পোস্টের নাম, প্রোফাইল ও বাটন
-const info=v=>`<div class="info"><b>${esc(v.body||(isVideo(v)?'ভিডিও':'পোস্ট'))}</b><br><small>${isVideo(v)?bn(v.views||0)+' ভিউ · ':''}${esc([v.category,v.area].filter(Boolean).join(' · '))}${isFinite(v.d)?' · '+bn(v.d)+' কিমি':''}</small>
+const info=v=>`<div class="info"><b>${esc(v.body||(isVideo(v)?'ভিডিও':'পোস্ট'))}</b><br><small>${ago(v.created_at)} · ${isVideo(v)?bn(v.views||0)+' ভিউ · ':''}${esc([v.category,v.area].filter(Boolean).join(' · '))}${isFinite(v.d)?' · '+bn(v.d)+' কিমি':''}</small>
 <div class="row">${avatar(v)}<span class="grow">${esc(v.who.name||'ব্যবহারকারী')}</span><button data-a="follow">+ ফলো</button></div>
 <div class="acts"><button data-a="like">👍 ${bn(v.likes||0)}</button><button data-a="talk">💬 ${bn(v.comments||0)}</button><button data-a="share">↗ শেয়ার</button><button data-a="save">🔖 সেভ</button>${v.phone?`<a href="tel:${esc(v.phone)}">📞 কল</a>`:''}${v.lat||v.area?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${map(v)}">📍 রাস্তা</a>`:''}</div><p role="status"></p><div class="talk" hidden></div></div>`;
 function wire(el,v,u,mine){
