@@ -8,15 +8,15 @@ const tel=p=>p?`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}">📞 ক�
 const map=(a,b)=>a!=null&&b!=null?` · <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${+a},${+b}">📍 ম্যাপ</a>`:'';
 export default {title:'খাবার',async render(el,arg){
   const u=await user();
-  el.innerHTML='<h2>খাবার অর্ডার</h2><div class="row"><button data-t="">রেস্টুরেন্ট</button><button data-t="mine">আমার অর্ডার</button><button data-t="shop">আমার দোকান</button></div><div id="fb">লোড হচ্ছে…</div>';
+  el.innerHTML='<div class="head"><h2>খাবার অর্ডার</h2><button data-find class="more" aria-label="খাবার খুঁজুন" hidden>🔍</button></div><div class="row"><button data-t="">রেস্টুরেন্ট</button><button data-t="mine">আমার অর্ডার</button><button data-t="shop">আমার দোকান</button></div><div id="fb">লোড হচ্ছে…</div>';
   el.querySelector('.row').onclick=e=>{const t=e.target.dataset.t;if(t!=null)location.hash=t?'food/'+t:'food'};
   const box=el.querySelector('#fb');
   if((arg==='mine'||arg==='shop')&&!u){box.innerHTML='<p><a href="#account">আগে লগইন করুন</a></p>';return}
-  try{await (arg==='mine'?orders(box,u,false):arg==='shop'?shop(box,u):browse(box,u,arg))}
+  try{await (arg==='mine'?orders(box,u,false):arg==='shop'?shop(box,u):browse(box,u,arg,el.querySelector('[data-find]')))}
   catch(e){console.error(e);box.textContent='লোড হয়নি, আবার চেষ্টা করুন।'}
 }};
 const need=({data,error})=>{if(error)throw error;return data};
-async function browse(box,u,open){
+async function browse(box,u,open,find){
   const items=need(await db.from('menu_items').select('*').eq('available',true).limit(1000));
   const ids=[...new Set(items.map(i=>i.user_id))];
   const shops=ids.length?need(await db.from('profiles').select('id,name,phone,area,lat,lng').in('id',ids)):[];
@@ -35,12 +35,13 @@ async function browse(box,u,open){
   const near=()=>locate().then(x=>{me=[x.lat,x.lng];const b=box.querySelector('[data-near]');if(b)b.textContent='✅ কাছেরগুলো আগে: '+x.name;show()},
     ()=>{const b=box.querySelector('[data-near]');if(b)b.textContent='📍 Location চালু করে চাপুন'});
   const list=()=>{
-    box.innerHTML=`<input data-q type="search" placeholder="যেমন: বিরিয়ানি, বা রেস্টুরেন্টের নাম" aria-label="খাবার খুঁজুন" value="${esc(term)}"><button data-find>🔍 খুঁজুন</button><button data-near>📍 কাছেরগুলো আগে দেখান</button><div data-r></div>`;
+    box.innerHTML=`<input data-q type="search" placeholder="যেমন: বিরিয়ানি, বা রেস্টুরেন্টের নাম" aria-label="খাবার খুঁজুন" value="${esc(term)}"${term?'':' hidden'}><button data-near>📍 কাছেরগুলো আগে দেখান</button><div data-r></div>`;
     box.oninput=e=>{if(e.target.matches('[data-q]')){term=e.target.value;show()}};
-    show();near();
+    find.hidden=false;show();near();
   };
   const menu=id=>{
     const s=shops.find(x=>x.id===id),mine=items.filter(i=>i.user_id===id);let at=null;
+    find.hidden=true;
     box.innerHTML=`<button data-back>← ফিরে যান</button><h2>${esc(s.name)}</h2><p>${tel(s.phone)}${map(s.lat,s.lng)}</p>`+[...new Set(mine.map(i=>i.category))].map(c=>`<h2>${esc(c)}</h2>`+mine.filter(i=>i.category===c).map(i=>`<label>${esc(i.name)}, ${bn(i.price)} টাকা<input type="number" min="0" max="50" value="0" data-id="${i.id}"></label>`).join('')).join('')+
       '<b data-total>মোট ০ টাকা</b><input data-a placeholder="পুরো ঠিকানা"><input data-p type="tel" placeholder="মোবাইল নম্বর"><button data-gps>📍 আমার লোকেশন দিন</button><button data-go>অর্ডার করুন</button><p role="status"></p>';
     const m=box.querySelector('[role=status]'),qty=()=>[...box.querySelectorAll('[data-id]')].map(i=>({id:+i.dataset.id,qty:Math.floor(+i.value)})).filter(i=>i.qty>0);
@@ -58,8 +59,10 @@ async function browse(box,u,open){
   };
   const click=e=>{const b=e.target;
     if(b.dataset.shop)menu(b.dataset.shop);
-    else if(b.matches('[data-near]'))near();
-    else if(b.matches('[data-find]'))show()};
+    else if(b.matches('[data-near]'))near()};
+  // ওপরের 🔍 চাপলে লেখার ঘর খোলে, আবার চাপলে বন্ধ হয়
+  find.onclick=()=>{const i=box.querySelector('[data-q]');if(!i)return;i.hidden=!i.hidden;
+    if(i.hidden){i.value=term='';show()}else i.focus()};
   box.onclick=click;list();
   if(shops.some(s=>s.id===open))menu(open);
 }
