@@ -38,13 +38,13 @@ async function route(){
     el.querySelector('#retry-page')?.addEventListener('click',()=>route());
   }
 }
-form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;const h=(parseHelp(q).type?'#share/':'#find/')+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
+form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;if(window.sbLocalSearch?.()){form[0].blur();return}const h=(parseHelp(q).type?'#share/':'#find/')+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
 addEventListener('hashchange',()=>{if(!/^#(find|share)\//.test(location.hash))form.hidden=true;route()});
 route();
 import('./menu.js').catch(e=>console.error('Menu unavailable:',e));
 addEventListener('scroll',()=>{if(scrollY>40&&document.activeElement!==form[0])form.hidden=true},{passive:true});
 addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
 // ঐচ্ছিক UI স্ক্রিপ্ট ব্যর্থ হলেও মূল অ্যাপ চলবে।
-import('./upbar.js?v=2').catch(e=>console.error('Top bar unavailable:',e));
+import('./upbar.js?v=3').catch(e=>console.error('Top bar unavailable:',e));
 import('./banner.js').catch(e=>console.error('Banner unavailable:',e));
-import('./suggest.js').catch(e=>console.error('Suggestions unavailable:',e));
+import('./suggest.js?v=2').catch(e=>console.error('Suggestions unavailable:',e));

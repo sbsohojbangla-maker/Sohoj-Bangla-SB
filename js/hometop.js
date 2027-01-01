@@ -1,15 +1,18 @@
-// হোমপেজ: ওপরের সার্চ বাটন, স্ক্রলে হেডার, খাবার বাটন, মাঝের ভিডিওটিই চলবে
+// সব পেজে একই হেডার ও সার্চ। হোমপেজে বাড়তি: খাবার বাটন, মাঝের ভিডিওটিই চলবে
+import './pagesearch.js';
 const view=document.getElementById('view'),form=document.getElementById('search');
 const home=()=>document.body.dataset.page==='home';
 const H='calc(42px + env(safe-area-inset-top))';
 document.head.insertAdjacentHTML('beforeend',`<style>
 body::before{box-sizing:border-box;height:${H};line-height:28px}
-body button#hs{display:none;position:absolute;top:env(safe-area-inset-top);right:6px;z-index:7;width:42px;min-height:40px;height:42px;margin:0;padding:0;background:none;box-shadow:none;font-size:1.2rem;color:var(--ink)}
-body[data-page=home] button#hs{display:block}
+body button#hs{display:block;position:absolute;top:env(safe-area-inset-top);right:6px;z-index:7;width:42px;min-height:40px;height:42px;margin:0;padding:0;background:none;box-shadow:none;font-size:1.2rem;color:var(--ink)}
 body.hdr{padding-top:${H}}
 body.hdr::before{position:fixed;top:0;left:0;right:0;z-index:6;border-bottom:1px solid var(--line)}
 body.hdr button#dots,body.hdr button#hs{position:fixed;z-index:7}
-body[data-page=home] #search.float{top:${H}}
+body #search.float{top:${H}}
+#view .vhead>.more,#view .vhead>input,#view .head>[data-find],#view input[data-q],#view .sh .top>input{display:none!important}
+body #view .sh .top{position:static}
+body #view .sh .top.hide{transform:none;visibility:visible}
 .home-head>span>.find{display:none!important}
 </style>`);
 
@@ -35,7 +38,7 @@ addEventListener('scroll',()=>{
   const y=scrollY,d=Math.sign(y-last);
   if(d&&d!==dir){dir=d;from=last}
   last=y;
-  if(!home()||y<=4){document.body.classList.remove('hdr');return}
+  if(y<=4){document.body.classList.remove('hdr');form.classList.remove('float');return}
   if(Math.abs(y-from)<24)return;
   document.body.classList.toggle('hdr',dir<0);
   if(document.activeElement!==form[0]){form.hidden=true}
