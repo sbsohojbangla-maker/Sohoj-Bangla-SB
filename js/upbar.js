@@ -1,5 +1,6 @@
 // ওপরের ও নিচের বাটন একই নিয়মে: নিচে গেলে পুরোটা লুকাবে, ওপরে ফিরলে পুরোটা আসবে
 import './hometop.js';
+import './ordernotify.js';
 const form=document.getElementById('search'),nav=document.getElementById('nav');
 const row=()=>document.querySelector('#view .vhead'); // ভিডিও পেজ (হোম: hometop.js)
 const STEP=24; // এতটুকু স্ক্রল হলে তবেই বদলাবে, সামান্য নড়াচড়ায় কাঁপবে না

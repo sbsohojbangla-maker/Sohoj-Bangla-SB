@@ -1,11 +1,76 @@
-import {db,bn,user} from '../core.js';
-const menu={'ভাত ও মাছ':120,'চিকেন বিরিয়ানি':180,'খিচুড়ি ও ডিম':100,'চা':15}; // নমুনা দাম
-export default {title:'খাবার',async render(el){
-  if(!await user()){el.innerHTML='<p><a href="#account">অর্ডার করতে লগইন করুন</a></p>';return}
-  el.innerHTML=`<h2>খাবার অর্ডার (ডেমো মেনু)</h2>${Object.entries(menu).map(([n,p])=>`<label>${n}, ${bn(p)} টাকা<input type="number" min="0" value="0" data-n="${n}"></label>`).join('')}<input placeholder="ঠিকানা"><input type="tel" placeholder="মোবাইল"><button>অর্ডার করুন</button><p role="status"></p>`;
-  const [a,ph]=el.querySelectorAll(':scope>input'),m=el.querySelector('p');
-  el.querySelector('button').onclick=async()=>{const items=[...el.querySelectorAll('[data-n]')].map(i=>({name:i.dataset.n,qty:Math.floor(+i.value)})).filter(i=>i.qty>0);
-    if(!items.length||!a.value.trim()||!ph.value.trim()){m.textContent='খাবার, ঠিকানা ও মোবাইল দিন।';return}
-    const total=items.reduce((s,i)=>s+i.qty*menu[i.name],0),{error}=await db.from('orders').insert({restaurant:'ডেমো',items,total,address:a.value,phone:ph.value});
-    m.textContent=error?'অর্ডার হয়নি।':`অর্ডার সেভ হয়েছে, মোট ${bn(total)} টাকা। এখনো কোনো রেস্টুরেন্টে যায় না।`};
+// খাবার অর্ডার: কাস্টমার, রেস্টুরেন্টের মেনু ও অর্ডার
+import {db,esc,bn,user,km,locate,opts} from '../core.js';
+const CATS=['ভাত ও তরকারি','বিরিয়ানি','ফাস্টফুড','নাস্তা','পানীয়','মিষ্টি','অন্যান্য'];
+const ST={new:'নতুন',accepted:'রান্না হচ্ছে',ready:'তৈরি, পাঠানো হচ্ছে',delivered:'পৌঁছে গেছে',cancelled:'বাতিল'};
+const NEXT={new:['accepted','✅ গ্রহণ করুন'],accepted:['ready','🛵 তৈরি হয়েছে'],ready:['delivered','📦 পৌঁছে গেছে']};
+const tel=p=>p?`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}">📞 কল</a>`:'';
+const map=(a,b)=>a!=null&&b!=null?` · <a target="_blank" rel="noopener" href="https://maps.google.com/?q=${+a},${+b}">📍 ম্যাপ</a>`:'';
+export default {title:'খাবার',async render(el,arg){
+  const u=await user();
+  el.innerHTML='<h2>খাবার অর্ডার</h2><div class="row"><button data-t="">রেস্টুরেন্ট</button><button data-t="mine">আমার অর্ডার</button><button data-t="shop">আমার দোকান</button></div><div id="fb">লোড হচ্ছে…</div>';
+  el.querySelector('.row').onclick=e=>{const t=e.target.dataset.t;if(t!=null)location.hash=t?'food/'+t:'food'};
+  const box=el.querySelector('#fb');
+  if(arg&&!u){box.innerHTML='<p><a href="#account">আগে লগইন করুন</a></p>';return}
+  try{await (arg==='mine'?orders(box,u,false):arg==='shop'?shop(box,u):browse(box,u))}
+  catch(e){console.error(e);box.textContent='লোড হয়নি, আবার চেষ্টা করুন।'}
 }};
+const need=({data,error})=>{if(error)throw error;return data};
+async function browse(box,u){
+  const items=need(await db.from('menu_items').select('*').eq('available',true).limit(1000));
+  const ids=[...new Set(items.map(i=>i.user_id))];
+  if(!ids.length){box.innerHTML='<p>এখনো কোনো রেস্টুরেন্ট মেনু দেয়নি।</p>';return}
+  const shops=need(await db.from('profiles').select('id,name,phone,area,lat,lng').in('id',ids));
+  let me=null;
+  const list=()=>{
+    const d=s=>me&&s.lat!=null?km(me,[s.lat,s.lng]):Infinity;
+    box.innerHTML='<button data-near>📍 কাছেরগুলো আগে দেখান</button>'+shops.sort((a,b)=>d(a)-d(b)).map(s=>`<div class="card"><b>${esc(s.name)}</b><br><small>${esc(s.area||'')}${d(s)<Infinity?' · '+bn(d(s))+' কিমি':''}</small><br>${tel(s.phone)}${map(s.lat,s.lng)}<button data-shop="${esc(s.id)}">মেনু দেখুন</button></div>`).join('');
+  };
+  const menu=id=>{
+    const s=shops.find(x=>x.id===id),mine=items.filter(i=>i.user_id===id);let at=null;
+    box.innerHTML=`<button data-back>← ফিরে যান</button><h2>${esc(s.name)}</h2><p>${tel(s.phone)}${map(s.lat,s.lng)}</p>`+[...new Set(mine.map(i=>i.category))].map(c=>`<h2>${esc(c)}</h2>`+mine.filter(i=>i.category===c).map(i=>`<label>${esc(i.name)}, ${bn(i.price)} টাকা<input type="number" min="0" max="50" value="0" data-id="${i.id}"></label>`).join('')).join('')+
+      '<b data-total>মোট ০ টাকা</b><input data-a placeholder="পুরো ঠিকানা"><input data-p type="tel" placeholder="মোবাইল নম্বর"><button data-gps>📍 আমার লোকেশন দিন</button><button data-go>অর্ডার করুন</button><p role="status"></p>';
+    const m=box.querySelector('[role=status]'),qty=()=>[...box.querySelectorAll('[data-id]')].map(i=>({id:+i.dataset.id,qty:Math.floor(+i.value)})).filter(i=>i.qty>0);
+    box.oninput=()=>box.querySelector('[data-total]').textContent=`মোট ${bn(qty().reduce((t,q)=>t+q.qty*mine.find(i=>i.id===q.id).price,0))} টাকা`;
+    box.onclick=async e=>{const b=e.target;
+      if(b.matches('[data-back]')){box.oninput=null;box.onclick=click;list()}
+      else if(b.matches('[data-gps]'))locate().then(x=>{at=x;b.textContent='✅ লোকেশন: '+x.name},()=>m.textContent='Location চালু করে অনুমতি দিন।');
+      else if(b.matches('[data-go]')){
+        if(!u){m.innerHTML='<a href="#account">অর্ডার করতে লগইন করুন</a>';return}
+        b.disabled=true;
+        const {data,error}=await db.rpc('place_order',{p_restaurant:id,p_items:qty(),p_address:box.querySelector('[data-a]').value,p_phone:box.querySelector('[data-p]').value,p_lat:at?.lat??null,p_lng:at?.lng??null});
+        if(error){b.disabled=false;m.textContent='অর্ডার হয়নি। খাবার, ঠিকানা ও সঠিক মোবাইল নম্বর দিন।'}
+        else m.innerHTML=`অর্ডার পাঠানো হয়েছে, মোট ${bn(data)} টাকা। <a href="#food/mine">অবস্থা দেখুন</a>`;
+      }};
+  };
+  const click=e=>{const b=e.target;
+    if(b.dataset.shop)menu(b.dataset.shop);
+    else if(b.matches('[data-near]'))locate().then(x=>{me=[x.lat,x.lng];list()},()=>b.textContent='Location চালু করে আবার চাপুন')};
+  box.onclick=click;list();
+}
+async function orders(box,u,seller){
+  const draw=async()=>{
+    const data=need(await db.from('orders').select('*').eq(seller?'restaurant_id':'user_id',u.id).order('created_at',{ascending:false}).limit(30));
+    const ids=[...new Set(data.map(o=>o.restaurant_id).filter(Boolean))];
+    const ph=seller||!ids.length?[]:need(await db.from('profiles').select('id,phone').in('id',ids));
+    box.innerHTML=data.map(o=>{const n=seller&&NEXT[o.status];return `<div class="card"><b>#${o.id} · ${ST[o.status]||esc(o.status)}</b><br>${seller?'':esc(o.restaurant)+'<br>'}${o.items.map(i=>`${esc(i.name)} × ${bn(i.qty)}`).join(', ')}<br>মোট ${bn(o.total)} টাকা<br><small>${esc(o.address)}</small><br>${tel(seller?o.phone:ph.find(p=>p.id===o.restaurant_id)?.phone)}${seller?map(o.lat,o.lng):''}${n?`<button data-id="${o.id}" data-s="${n[0]}">${n[1]}</button>`:''}${o.status==='new'?`<button data-id="${o.id}" data-s="cancelled">বাতিল করুন</button>`:''}</div>`}).join('')||'<p>এখনো কোনো অর্ডার নেই।</p>';
+  };
+  box.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;b.disabled=true;
+    const {error}=await db.rpc('set_order_status',{p_id:+b.dataset.id,p_status:b.dataset.s});
+    if(error)alert('বদলানো যায়নি।');await draw()};
+  await draw();
+  const t=setInterval(()=>box.isConnected?draw().catch(()=>{}):clearInterval(t),15000);
+}
+async function shop(box,u){
+  const me=need(await db.from('profiles').select('name,phone,lat').eq('id',u.id).maybeSingle());
+  if(!me?.phone){box.innerHTML='<div class="card">আগে দোকানের নাম, ফোন ও লোকেশন দিয়ে প্রোফাইল তৈরি করুন।<br><a href="#account/service">প্রোফাইল তৈরি করুন</a></div>';return}
+  box.innerHTML=`<p><b>${esc(me.name)}</b> · <a href="#account/service">নাম/ফোন/লোকেশন বদলান</a></p><h2>মেনুতে খাবার যোগ করুন</h2><select>${opts(CATS)}</select><input data-n maxlength="80" placeholder="খাবারের নাম"><input data-p type="number" min="1" placeholder="দাম (টাকা)"><button data-add>যোগ করুন</button><p role="status"></p><div data-menu></div><h2>আসা অর্ডার</h2><div data-orders></div>`;
+  const q=s=>box.querySelector(s);
+  const draw=async()=>{const d=need(await db.from('menu_items').select('*').eq('user_id',u.id).order('category'));
+    q('[data-menu]').innerHTML=d.map(i=>`<div class="card">${esc(i.category)} · <b>${esc(i.name)}</b> · ${bn(i.price)} টাকা<button data-del="${i.id}">মুছুন</button></div>`).join('')};
+  q('[data-add]').onclick=async()=>{const name=q('[data-n]').value.trim(),price=Math.floor(+q('[data-p]').value);
+    const {error}=name&&price>0?await db.from('menu_items').insert({category:q('select').value,name,price}):{error:1};
+    q('[role=status]').textContent=error?'নাম ও সঠিক দাম দিন।':'যোগ হয়েছে।';
+    if(!error){q('[data-n]').value=q('[data-p]').value='';await draw()}};
+  q('[data-menu]').onclick=async e=>{const id=e.target.dataset.del;if(!id)return;await db.from('menu_items').delete().eq('id',+id);await draw()};
+  await draw();await orders(q('[data-orders]'),u,true);
+}
