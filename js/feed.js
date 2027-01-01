@@ -1,6 +1,6 @@
 // ফিড: ফুল-প্রস্থ ভিডিও, নাম-ফলো-তিন ডট, সংখ্যা সারি, পরিচিত হতে পারেন
 import {db,esc,user,ago} from './core.js';
-import {like,talk,share} from './shorts.js?v=4';
+import {like,talk,share} from './shorts.js?v=3';
 const short=n=>new Intl.NumberFormat('bn-BD',{notation:'compact',maximumFractionDigits:1}).format(+n||0);
 document.head.insertAdjacentHTML('beforeend',`<style>
 body .posts{display:block;max-width:600px;margin-inline:auto}

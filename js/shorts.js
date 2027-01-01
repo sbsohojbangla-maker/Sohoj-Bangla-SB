@@ -1,7 +1,6 @@
 // শর্ট ভিডিও: লম্বালম্বি ভিডিও নিজে থেকে শর্টে যায় (ডাটাবেস বদলাতে হয় না)
 import {db,esc,bn,user,ago} from './core.js';
 import {openWatch} from './watch.js';
-import {setIcon} from './button-style.js';
 document.head.insertAdjacentHTML('beforeend','<style>.is-short{display:none!important}.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}body .sgrid button{aspect-ratio:9/16;padding:0;margin:0;background:#000;overflow:hidden}.sgrid video,.sgrid img{width:100%;height:100%;object-fit:cover;margin:0}#sv{position:fixed;inset:0;z-index:15;background:#000;color:#fff}#sv .list{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}#sv section{height:100%;scroll-snap-align:start;position:relative}#sv video{width:100%;height:100%;object-fit:contain}#sv .bar{position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:2;display:flex;gap:8px;padding:8px;justify-content:space-between}body #sv .bar button{width:46px;margin:0;background:#0008;color:#fff}#sv input{margin:0}#sv .side{position:absolute;right:8px;bottom:90px;display:grid;gap:10px}body #sv .side button{width:58px;margin:0;padding:4px;background:#0008;color:#fff;font-size:22px}#sv .side b{display:block;font-size:11px}body #sv [aria-pressed=true]{background:#c8102e}#sv .who{position:absolute;left:12px;right:80px;bottom:24px;text-shadow:0 1px 4px #000}#sv .who a{color:#fff;font-weight:700;display:block}.talkbox{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:60%;overflow-y:auto;padding:10px;background:var(--card);color:var(--ink);text-shadow:none;border-radius:14px 14px 0 0}.fb .talkbox{position:static;max-height:260px}.fb>.row{padding:10px 0 6px}.fbar{display:flex;gap:6px}body .fbar button{margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}body .fbar [aria-pressed=true]{color:var(--green)}.fb{border-bottom:6px solid var(--line);padding-bottom:6px}</style>');
 const memo=new Map();
 export const isShort=v=>{if(v.media_type!=='video')return Promise.resolve(false);const src=v.images[0];
@@ -38,7 +37,7 @@ function play(all,n){
   q.oninput=()=>{const t=q.value.trim().normalize().toLowerCase();list=all.filter(v=>[v.body,v.category,v.who?.name].join(' ').normalize().toLowerCase().includes(t));draw()};
   p.onclick=e=>{const b=e.target.closest('[data-a]'),sec=e.target.closest('section'),v=sec&&list[sec.dataset.i],a=b?.dataset.a;
     if(a==='back')close();else if(a==='find'){q.hidden=!q.hidden;q.focus()}else if(a==='like')like(v,b);else if(a==='talk')talk(v,sec);else if(a==='share')share(v);
-    else if(a==='sound'){sound=!sound;box.querySelectorAll('video').forEach(x=>x.muted=!sound);box.querySelectorAll('[data-a=sound]').forEach(x=>setIcon(x,sound?'🔊':'🔇'))}
+    else if(a==='sound'){sound=!sound;box.querySelectorAll('video').forEach(x=>x.muted=!sound);box.querySelectorAll('[data-a=sound]').forEach(x=>x.firstChild.textContent=sound?'🔊':'🔇')}
     else if(e.target.tagName==='VIDEO')e.target.paused?e.target.play():e.target.pause()};
   addEventListener('hashchange',close);document.body.append(p);draw();box.children[n]?.scrollIntoView();
 }

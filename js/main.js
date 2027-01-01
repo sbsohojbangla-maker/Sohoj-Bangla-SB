@@ -1,6 +1,5 @@
 // প্রতিটি পেজ আলাদাভাবে লোড হবে, যাতে একটি ফিচারের ত্রুটিতে পুরো সাইট বন্ধ না হয়।
 import {parseHelp} from './helpq.js';
-import './button-style.js';
 const pages={
   user:()=>import('./pages/user.js'),
   home:()=>import('./pages/home.js?v=13'),
