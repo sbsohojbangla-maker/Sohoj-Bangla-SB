@@ -1,146 +1,82 @@
-
-/* Sheba Tube button refresh v2
-   Only presentation overrides. Existing JS actions, links, category routing and nav markup stay intact. */
-
+/* Sheba Tube: minimal search + circular play icon. CSS only; no feature or route changes. */
 :root {
-  --action-blue: #2563eb;
-  --action-blue-soft: #eaf1ff;
-  --action-red: #e11d48;
-  --action-green: #059669;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --action-blue-soft: #17233d;
-  }
+  --st-play: #168a55;
+  --st-search: #168a55;
 }
 
-/* Shared inline SVG icon masks. One icon per action; no decorative button tile. */
-:where(.fbar button, .acts button, .acts a, #sv .side button)::before {
+/* Bottom video navigation: keep the existing nav link and click behavior,
+   but show one clean circular play symbol instead of the old rectangular SVG. */
+#nav a[href="#video"] span {
+  display: grid !important;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--st-play) !important;
+  background: transparent !important;
+  transform: none !important;
+}
+#nav a[href="#video"] span svg {
+  display: none !important;
+}
+#nav a[href="#video"] span::before {
   content: "";
-  display: inline-block;
-  flex: 0 0 21px;
-  width: 21px;
-  height: 21px;
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+#nav a[href="#video"] span::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 10px solid currentColor;
+}
+#nav a[href="#video"] { position: relative; }
+#nav a[href="#video"][aria-current] span {
+  color: var(--st-play) !important;
+  transform: scale(1.06) !important;
+}
+
+/* Search controls: icon only, no filled tile, border, or colored background.
+   Applies to the global search bar and the dedicated Find page search button. */
+#search button,
+body[data-page="find"] #view > button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 42px !important;
+  height: 42px;
+  min-width: 42px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  color: var(--st-search) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+  line-height: 1;
+}
+#search button::before,
+body[data-page="find"] #view > button::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
   background: currentColor;
-  -webkit-mask: var(--action-icon) center / contain no-repeat;
-  mask: var(--action-icon) center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.8' cy='10.8' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.8' cy='10.8' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-:where(.fbar button[data-a="like"], .acts [data-a="like"], #sv .side [data-a="like"]) {
-  --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 4-8a3 3 0 0 1 2 3v3h5a3 3 0 0 1 3 3l-2 8a3 3 0 0 1-3 2H7'/%3E%3C/svg%3E");
+#search button:focus-visible,
+body[data-page="find"] #view > button:focus-visible {
+  outline: 2px solid var(--st-search) !important;
+  outline-offset: 3px;
 }
-:where(.fbar button[data-a="talk"], .acts [data-a="talk"], #sv .side [data-a="talk"]) {
-  --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z'/%3E%3C/svg%3E");
-}
-:where(.fbar button[data-a="share"], .acts [data-a="share"], #sv .side [data-a="share"]) {
-  --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4'/%3E%3C/svg%3E");
-}
-:where(.fbar button[data-a="save"], .acts [data-a="save"]) {
-  --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4V4Z'/%3E%3C/svg%3E");
-}
-:where(.acts a[href^="tel:"]) {
-  --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.8L7.1 10.4a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 1.8-.6l3 .5a2 2 0 0 1 2.2 2.5Z'/%3E%3C/svg%3E");
-}
-:where(.acts a[href*="google.com/maps"]) {
-  --action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E");
-}
-
-/* Feed action row: direct icon buttons, transparent background, no pill/tile behind them. */
-body .fb .fbar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  align-items: center;
-  border-top: 1px solid var(--line);
-}
-body .fb .fbar button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  margin: 0;
-  padding: 6px 4px;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--soft) !important;
-  font-size: 0;
-}
-body .fb .fbar button::before { width: 22px; height: 22px; flex-basis: 22px; }
-body .fb .fbar button[aria-pressed="true"] { color: var(--action-blue) !important; }
-body .fb .fbar button:active { transform: scale(.96); }
-
-/* Watch screen actions: icon-only controls, retain the existing click handlers and order. */
-body .watch .acts {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 2px;
-}
-body .watch .acts button,
-body .watch .acts a {
-  display: inline-flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 42px;
-  margin: 0;
-  padding: 7px 3px;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--soft) !important;
-  font-size: 0;
-  text-decoration: none;
-}
-body .watch .acts button::before,
-body .watch .acts a::before { width: 23px; height: 23px; flex-basis: 23px; }
-body .watch .acts button.on { color: var(--action-blue) !important; }
-body .watch .acts button[data-a="follow"]::before {
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6m9-5v8m-4-4h8'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6m9-5v8m-4-4h8'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/* Shorts: preserve the visible counters while replacing emoji/text with familiar icons. */
-body #sv .side { gap: 12px; }
-body #sv .side button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 54px;
-  padding: 4px 2px;
-  border: 0;
-  border-radius: 0;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #fff;
-  font-size: 0;
-}
-body #sv .side button::before { width: 27px; height: 27px; flex-basis: 27px; }
-body #sv .side button b { display: block; color: #fff; font-size: 11px; line-height: 1.1; }
-body #sv .side [data-a="sound"]::before {
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/* Upload location control: icon-like direct button, not a large filled tile. */
-body #view .upl button#gps {
-  min-height: 40px;
-  border: 1px solid var(--line) !important;
-  border-radius: 10px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Critical: bottom navigation remains the original five controls.
-   No ::before icon is added to the video tab, so it cannot appear twice. */
-#nav a[href="#video"] span { font-size: inherit !important; }
-#nav a[href="#video"] span::before { content: none !important; display: none !important; }
-#nav a[href="#video"] span svg { display: block !important; width: 22px; height: 22px; }
