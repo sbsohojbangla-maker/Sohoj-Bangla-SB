@@ -27,3 +27,28 @@ const io=new IntersectionObserver(a=>a.forEach(e=>{const v=e.target;clearTimeout
 new MutationObserver(()=>document.querySelectorAll('.sgrid video').forEach(v=>{if(!done.has(v)){done.add(v);io.observe(v)}})).observe(document.documentElement,{childList:true,subtree:true});
 // দুই কার্ড একসাথে চলতে পারে: অন্য ভিডিও থামানোর নিয়ম থেকে বাদ (main.js-এর আগে বসে)
 addEventListener('play',e=>{if(e.target.closest?.('.sgrid'))e.stopImmediatePropagation()},true)})();
+
+// শর্ট স্ক্রিন: ছোট কালো ঘর, নামের পাশে সময়, কাছাকাছি বাটন, লেখা ছাড়া
+document.head.insertAdjacentHTML('beforeend',`<style>
+html body #sv .who{flex:0 0 88px;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;column-gap:6px;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+html body #sv .who a{order:1}
+html body #sv .who>small{order:2}
+html body #sv .who [data-t]{order:3;width:100%}
+html body #sv .side{right:4px;gap:2px;bottom:calc(96px + env(safe-area-inset-bottom))}
+html body #sv .side button{width:48px!important;min-height:0!important;margin:0;padding:6px 0!important;gap:0!important;line-height:1.1}
+html body #sv .side :is([data-a=share],[data-a=save],[data-a=sound],[data-a=use]) b{display:none!important}
+</style>`);
+
+// লাইক, কমেন্ট, শেয়ার, ভিউ: ১০০০-এর বেশি হলে K, M, B
+(()=>{const D='০১২৩৪৫৬৭৮৯',f=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
+const unit={'হা':1e3,'লা':1e5,'কো':1e7};
+const num=/([০-৯][০-৯,]*(?:\.[০-৯]+)?)(?:\s?(হাজার|হা|লাখ|লা|কোটি|কো)(?![\u0980-\u09FF])\.?)?/g;
+const short=(all,n,u)=>{const v=+n.replace(/,/g,'').replace(/[০-৯]/g,d=>D.indexOf(d))*(u?unit[u.slice(0,2)]:1);
+  return v<1000?all:f.format(v).replace(/\d/g,d=>D[d])};
+const counts='#sv .side b,.stats span,.fbar b,.fbar [data-a=talk],.watch .acts [data-a=like],.watch .acts [data-a=talk]';
+const views='.vcard .row small,.watch .info>small';
+const fix=(sel,re,fn)=>document.querySelectorAll(sel).forEach(el=>el.childNodes.forEach(t=>{
+  if(t.nodeType!==3)return;const s=t.nodeValue.replace(re,fn);if(s!==t.nodeValue)t.nodeValue=s}));
+const view=new RegExp(num.source+'(?=\\s*ভিউ)','g');
+new MutationObserver(()=>{fix(counts,num,short);fix(views,view,short)}).observe(document.documentElement,{childList:true,characterData:true,subtree:true});
+window.sbShort=s=>s.replace(num,short)})();
