@@ -40,6 +40,17 @@ export default {title:'খুঁজুন',render(el,arg){
     const byId=new Map(data.map(x=>[x.id,x]));
     const list=data.filter(x=>score(x)||shops.has(x.id)).map(x=>({...x,d:dist(x)})).sort((a,b)=>a.d-b.d).slice(0,20);
     const near_=x=>{const d=dist(x);return d<Infinity?d:dist(byId.get(x.user_id))};
+    // ক্যাটাগরি ও নম্বরসহ পোস্টদাতাকেও সেবাদাতার তালিকায় আনা (যিনি লোক খুঁজছেন তিনি বাদ)
+    const have=new Set(list.map(x=>x.id));
+    for(const x of posts||[]){
+      const k=String(x.category||'').normalize();
+      if(x.hidden||!x.phone||!k||have.has(x.user_id)||x.extra?.job==='কর্মী খুঁজছি'||/লাগবে|লেগেছে|দরকার/.test(String(x.body||'').normalize()))continue;
+      if(!(c&&k===c.normalize())&&!hits(words,k))continue;
+      have.add(x.user_id);
+      const u=byId.get(x.user_id),at=x.lat!=null?x:u;
+      list.push({id:x.user_id,name:u?.name||'পোস্টদাতা',category:x.category,area:x.area,phone:x.phone,lat:at?.lat,lng:at?.lng,d:dist(at)});
+    }
+    list.sort((a,b)=>(a.d-b.d)||0);list.splice(20);
     out.innerHTML=list.map(x=>`<div class="card row"><div class="mile">${x.d===Infinity?'–':bn(x.d)}<br>কিমি</div><div><b>${prof(x.id,c||x.category,esc(x.name))}</b><br>${esc([x.category,x.sub,x.title,x.area].filter(Boolean).join(', '))}<br>${x.phone?`<a href="tel:${esc(x.phone)}">কল করুন</a>`:''}${x.lat==null?'':` <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+x.lat},${+x.lng}">রাস্তা দেখুন</a>`}${shops.has(x.id)?`<br><small>${dishes.filter(m=>m.user_id===x.id).slice(0,3).map(m=>`${esc(m.name)} ${bn(m.price)}৳`).join(', ')}</small><br><a href="#food/${esc(x.id)}">🍔 অর্ডার করুন</a>`:''}</div></div>`).join('')||`<p>"${esc(term)}" হিসেবে এখনো কেউ যোগ দেননি।</p>`;
     const found=(items||[]).filter(score).sort((a,b)=>score(b)-score(a)).slice(0,20);
     const feed=(posts||[]).filter(x=>!x.hidden&&(score(x)||shops.has(x.user_id))&&!(want&&x.extra?.job==='কর্মী খুঁজছি')).sort((a,b)=>(near_(a)-near_(b)||0)||score(b)-score(a)).slice(0,30).map(x=>`<article class="card"><small>${ago(x.created_at)}</small><p>${esc(x.body)}</p>${x.extra?.role||x.extra?.job?`<p><b>${esc([x.extra.role,x.extra.job].filter(Boolean).join(' · '))}</b></p>`:''}${x.media_type==='video'?`<video controls playsinline preload="metadata" style="width:100%" src="${esc(x.images[0])}"></video>`:x.images.map(i=>`<img loading="lazy" alt="" src="${esc(i)}">`).join('')}<small>${esc(x.area)}</small>${x.phone?` <a href="tel:${esc(x.phone)}">কল করুন</a>`:''} ${prof(x.user_id,x.category,'👤 প্রোফাইল দেখুন')}</article>`).join('');
