@@ -4,7 +4,7 @@ const pages={
   user:()=>import('./pages/user.js'),
   home:()=>import('./pages/home.js?v=13'),
   find:()=>import('./pages/find.js?v=6'),
-  posts:()=>import('./pages/posts.js?v=14'),
+  posts:()=>import('./pages/posts.js?v=15'),
   video:()=>import('./pages/video.js'),
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
@@ -38,6 +38,10 @@ async function route(){
     el.querySelector('#retry-page')?.addEventListener('click',()=>route());
   }
 }
+// আপলোড বাটনে চাপ দিলে সরাসরি ফোনের গ্যালারি খোলে
+const pick=Object.assign(document.createElement('input'),{type:'file',id:'sbpick',multiple:true,hidden:true,accept:'image/jpeg,image/png,image/webp,video/mp4,video/webm'});
+document.body.append(pick);
+nav.addEventListener('click',e=>{if(e.target.closest('a[href="#posts"]')&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){pick.value='';pick.click()}});
 form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;if(window.sbLocalSearch?.()){form[0].blur();return}const h=(parseHelp(q).type?'#share/':'#find/')+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
 addEventListener('hashchange',()=>{if(!/^#(find|share)\//.test(location.hash))form.hidden=true;route()});
 route();

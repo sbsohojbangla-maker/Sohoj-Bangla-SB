@@ -5,7 +5,7 @@ import {openWatch,avatar} from '../watch.js';
 document.head.insertAdjacentHTML('beforeend','<style>.posts{align-items:start}.vcard .thumb{aspect-ratio:auto}.vcard .thumb>img{height:auto}.vcard .thumb video{display:block;height:auto;aspect-ratio:16/9;object-fit:contain}</style>');
 export async function loadVideos(userId,type='video',category,ids,limit=60){
   let q=db.from('posts').select('id,body,category,area,phone,images,user_id,media_type,lat,lng,hidden,created_at').order('created_at',{ascending:false}).limit(limit);
-  if(!userId)q=q.eq('hidden',false); // লুকানো পোস্ট সবার তালিকায় আসবে না
+  if(!userId)q=q.eq('hidden',false).lte('created_at',new Date(Date.now()+120000).toISOString()); // লুকানো পোস্ট সবার তালিকায় আসবে না
   if(type)q=q.eq('media_type',type);
   if(category)q=q.eq('category',category);
   if(ids)q=q.in('id',ids);

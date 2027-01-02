@@ -4,27 +4,33 @@ import {cats} from '../data/categories.js';
 export default {title:'আপলোড',async render(el){
   const u=await user();
   if(!u){el.innerHTML='<div class="card"><p>ছবি বা ভিডিও আপলোড করতে আগে লগইন করুন।</p><a href="#account">লগইন / অ্যাকাউন্ট খুলুন</a></div>';return}
-  el.className='upl';
-  el.innerHTML=`<h2>ছবি বা ভিডিও আপলোড</h2>
-    <label class="drop"><b aria-hidden="true">＋</b>সর্বোচ্চ ৪টি ছবি অথবা একটি ভিডিও নির্বাচন করুন
+  el.className='yt';
+  el.innerHTML=`<style>.yt{max-width:600px;margin:auto;padding-bottom:12px}.yt .hd{display:flex;align-items:center;gap:12px;padding:6px 10px}.yt .hd h2{margin:0;font-size:20px}body .yt .hd a{font-size:26px;color:var(--ink);text-decoration:none;padding:6px}
+.yt .drop{display:block;position:relative;text-align:center;padding:56px 16px;background:var(--card)}.yt .drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%}.yt .drop b{display:block;font-size:40px}
+.yt .preview{display:grid;gap:4px}.yt .preview:empty{display:none}.yt .preview video,.yt .preview img{width:100%;max-height:45vh;object-fit:contain;background:#000;margin:0;border-radius:0}
+.yt .r{display:block;padding:10px 14px;border-bottom:1px solid var(--line)}.yt .r>span{display:block;font-size:13px;opacity:.7}.yt .r input,.yt .r select,.yt .r textarea{width:100%;margin:4px 0 0;box-sizing:border-box}.yt .two{display:flex;gap:8px}
+body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;border-radius:99px;background:var(--ink);color:var(--card)}.yt [role=status]{padding:0 14px}</style>
+    <div class="hd"><a href="#home" aria-label="ফিরে যান">←</a><h2>বিস্তারিত দিন</h2></div>
+    <label class="drop"><b aria-hidden="true">＋</b>ছবি (সর্বোচ্চ ৪টি) বা একটি ভিডিও বেছে নিন
       <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
-    </label><small>একসাথে একাধিক ছবি দিতে পারবেন। ভিডিও দিতে হলে শুধু একটি ভিডিও নির্বাচন করুন।</small>
+    </label><small></small>
     <div class="preview"></div>
-    <input id="body" placeholder="কিছু লিখুন (ঐচ্ছিক)">
-    <label for="category">ক্যাটাগরি (নির্বাচন করুন বা নিজে লিখুন)</label>
-    <input id="category" autocomplete="off" maxlength="60" placeholder="যেমন: ই লিখলে ইঞ্জিনিয়ার, ইলেকট্রিশিয়ান আসবে">
-    <div id="suggest" style="max-height:220px;overflow-y:auto" hidden></div>
-    <select id="role" aria-label="আপনি কে"><option value="">আপনি কে? (ঐচ্ছিক)</option><option>মালিক</option><option>কর্মচারী</option><option>স্বনিযুক্ত (নিজের কাজ)</option><option>গ্রাহক</option></select><select id="job" aria-label="কাজের অবস্থা"><option value="">কাজের অবস্থা (ঐচ্ছিক)</option><option>কাজ করছি</option><option>কাজ খুঁজছি</option><option>কর্মী খুঁজছি</option></select>
-    <button type="button" id="gps">📍 আমার লোকেশন যোগ করুন</button><input id="area" placeholder="লোকেশন (ঐচ্ছিক)">
-    <input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)">
-    <label>ভিডিওর থাম্বনেইল (ঐচ্ছিক)<input id="thumb" type="file" accept="image/*"></label>
+    <div class="r"><input id="body" maxlength="120" placeholder="টাইটেল লিখুন"></div>
+    <label class="r"><span>🌐 কে দেখবে, কখন</span><select id="when"><option value="now">পাবলিক (এখনই)</option><option value="later">সময় সেট করে পাবলিক</option></select><input id="at" type="datetime-local" aria-label="প্রকাশের সময়" hidden></label>
+    <div class="r"><span>▦ ক্যাটাগরি</span><input id="category" autocomplete="off" maxlength="60" placeholder="লিখুন বা বেছে নিন" aria-label="ক্যাটাগরি"><div id="suggest" style="max-height:220px;overflow-y:auto" hidden></div></div>
+    <label class="r"><span>🎥 বাস্তব দৃশ্য দিয়ে তৈরি?</span><select id="real"><option value="">বেছে নিন</option><option value="yes">হ্যাঁ</option><option value="no">না</option></select></label>
+    <label class="r"><span>☰ বিবরণ</span><textarea id="desc" maxlength="1000" rows="3" placeholder="বিবরণ যোগ করুন (ঐচ্ছিক)"></textarea></label>
+    <div class="r"><span>📍 লোকেশন</span><input id="area" placeholder="লোকেশন (ঐচ্ছিক)" aria-label="লোকেশন"><button type="button" id="gps">📍 আমার লোকেশন যোগ করুন</button></div>
+    <div class="r two"><select id="role" aria-label="আপনি কে"><option value="">আপনি কে? (ঐচ্ছিক)</option><option>মালিক</option><option>কর্মচারী</option><option>স্বনিযুক্ত (নিজের কাজ)</option><option>গ্রাহক</option></select><select id="job" aria-label="কাজের অবস্থা"><option value="">কাজের অবস্থা (ঐচ্ছিক)</option><option>কাজ করছি</option><option>কাজ খুঁজছি</option><option>কর্মী খুঁজছি</option></select></div>
+    <div class="r"><input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)"></div>
+    <label>ভিডিওর থাম্বনেইল<input id="thumb" type="file" accept="image/*"></label>
     <button type="button" id="more">ℹ️ ইনফরমেশন যোগ করুন (ঐচ্ছিক)</button>
     <div class="card" id="extra" hidden><small>এখানে যা দেবেন তা সবাই দেখতে পাবে। সার্টিফিকেটে পরিচয়পত্র নম্বর থাকলে ঢেকে দিন।</small>
       <input id="age" type="number" min="1" max="120" placeholder="বয়স">
       <input id="years" type="number" min="0" max="80" placeholder="কত বছর ধরে কাজ করছেন">
       <textarea id="exp" maxlength="600" rows="3" placeholder="অভিজ্ঞতা"></textarea>
       <label>সার্টিফিকেটের ছবি<input id="cert" type="file" accept="image/*"></label></div>
-    <button id="go">আপলোড করুন</button><p role="status"></p>`;
+    <button type="button" id="go">আপলোড করুন</button><p role="status"></p>`;
   const file=el.querySelector('#media'),m=el.querySelector('[role=status]'),go=el.querySelector('#go'),$=s=>el.querySelector(s),cat=$('#category'),list=$('#suggest');
   $('#more').onclick=()=>$('#extra').hidden=!$('#extra').hidden;
   const suggest=()=>{const q=cat.value.trim().normalize().toLowerCase();
@@ -47,6 +53,12 @@ export default {title:'আপলোড',async render(el){
     v.onloadedmetadata=()=>m.textContent=v.videoHeight>v.videoWidth?'লম্বালম্বি ভিডিও: শর্টে যাবে':'চওড়া ভিডিও: বড় ভিডিওতে যাবে'};
   pv.onclick=e=>{if(e.target.closest('[data-change]'))file.click();if(e.target.closest('[data-pen]'))th.click()};
   th.onchange=()=>{const v=pv.querySelector('video');if(v&&th.files[0])v.poster=URL.createObjectURL(th.files[0])};
+  const when=$('#when'),at=$('#at');
+  when.onchange=()=>{at.hidden=when.value!=='later'};
+  // নিচের আপলোড বাটনে চাপ দিয়ে বাছাই করা ফাইল এখানে চলে আসে
+  const pick=document.getElementById('sbpick');
+  const take=()=>{if(!el.isConnected){pick.removeEventListener('change',take);return}if(pick.files.length){file.files=pick.files;file.onchange()}};
+  pick?.addEventListener('change',take);
   let spot=null;
   const areaBox=el.querySelector('#area'),gps=el.querySelector('#gps');
   areaBox.oninput=()=>spot=null;
@@ -62,6 +74,9 @@ export default {title:'আপলোড',async render(el){
     const isVideo=files[0].type.startsWith('video/');
     if((isVideo&&files.length!==1)||(!isVideo&&files.some(f=>!f.type.startsWith('image/')))){m.textContent='একসাথে শুধু ছবি অথবা একটি ভিডিও দিতে পারবেন।';return}
     if(files.length>4){m.textContent='একবারে সর্বোচ্চ ৪টি ছবি দিন।';return}
+    const real=$('#real').value,later=when.value==='later'?new Date(at.value):null;
+    if(!real){m.textContent='বাস্তব দৃশ্য কিনা হ্যাঁ বা না বেছে নিন।';return}
+    if(later&&!(later>new Date())){m.textContent='সামনের কোনো তারিখ ও সময় দিন।';return}
     go.disabled=true;m.textContent='আপলোড হচ্ছে…';
     try{
       const urls=[];
@@ -72,12 +87,13 @@ export default {title:'আপলোড',async render(el){
         else {const ext=f.name.split('.').pop().toLowerCase(),path=`${u.id}/${crypto.randomUUID()}.${ext}`;
           urls.push(await putFile(path,f,pct))}
       }
-      const extra={};
+      const extra={real};
+      if($('#desc').value.trim())extra.desc=$('#desc').value.trim();
       for(const k of ['age','years','exp','role','job']){const v=$('#'+k).value.trim();if(v)extra[k]=v}
       for(const k of ['cert','thumb']){const f=$('#'+k).files[0];if(f&&(k==='cert'||isVideo))extra[k]=await uploadPhoto(u.id,f)}
-      const row={user_id:u.id,body,category:known||category,...(Object.keys(extra).length?{extra}:{}),area:areaBox.value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,...spot,media_type:isVideo?'video':'image'};
+      const row={user_id:u.id,body,category:known||category,...(Object.keys(extra).length?{extra}:{}),area:areaBox.value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,...spot,media_type:isVideo?'video':'image',...(later?{created_at:later.toISOString()}:{})};
       const {error}=await db.from('posts').insert(row);if(error)throw error;
-      m.textContent='সফলভাবে আপলোড হয়েছে।';file.value='';boxed(false);el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb','role','job'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
+      m.textContent=later?'সেভ হয়েছে। '+later.toLocaleString('bn-BD')+' সময়ে সবাই দেখবে।':'সফলভাবে আপলোড হয়েছে।';$('#desc').value='';$('#real').value='';when.value='now';at.value='';at.hidden=true;file.value='';boxed(false);el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb','role','job'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
     }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
     go.disabled=false;
   };
