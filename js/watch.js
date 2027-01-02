@@ -52,7 +52,7 @@ function wire(el,v,u,mine){
 }
 export async function openWatch(v,all){
   if(!box){box=document.createElement('div');box.className='watch';document.body.append(box);document.body.style.overflow='hidden';history.pushState({watch:1},'')}
-  const el=box;el.scrollTop=0;el.innerHTML='<p class="info">লোড হচ্ছে…</p>';
+  const el=box;el.scrollTop=0;el.classList.toggle('official',!!v.official);el.innerHTML='<p class="info">লোড হচ্ছে…</p>';
   const {loadVideos,cards}=await import('./pages/video.js');
   // ভিডিওর সাথে শুধু ভিডিও, ছবির সাথে শুধু ছবি; একই ক্যাটাগরি, কাছের থেকে দূরে
   const type=isVideo(v)?'video':'image',same=all.filter(x=>x.media_type===v.media_type);

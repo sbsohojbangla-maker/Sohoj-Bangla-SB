@@ -15,7 +15,8 @@ export async function loadVideos(userId,type='video',category,ids,limit=60){
   const uids=data.map(p=>p.user_id),pids=data.map(p=>p.id);
   // extra কলাম না থাকলেও পোস্ট আসবে
   const [{data:people},{data:info},{data:more}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',uids),db.rpc('video_info',{ids:pids}),db.from('posts').select('id,extra').in('id',pids)]);
-  return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),extra:(more||[]).find(x=>x.id===p.id)?.extra,post:p.id}));
+  const {data:admins}=await db.rpc('admin_ids'); // অ্যাডমিনের পোস্ট অফিসিয়াল
+  return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),official:(admins||[]).includes(p.user_id),extra:(more||[]).find(x=>x.id===p.id)?.extra,post:p.id}));
 }
 // দর্শকের পছন্দ ও জনপ্রিয়তা অনুযায়ী সাজানো তালিকা; না পেলে নতুনগুলো
 export async function rankedVideos(type='video',limit=60){
@@ -62,6 +63,7 @@ export function cards(box,videos,pick){
   box.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{const v=videos[b.dataset.i];if(pick&&v.media_type==='video'){pending=v;location.hash='#video'}else openWatch(v,videos)});
   const items=[...box.querySelectorAll('article')];
   items.forEach((a,i)=>infoButton(a,videos[i].extra));
+  items.forEach((a,i)=>{if(videos[i].official){a.classList.add('official');a.insertAdjacentHTML('beforeend','<small style="display:block;padding:4px 12px;font-weight:700">📢 অফিসিয়াল ঘোষণা</small>')}});
   if(!pick)user().then(u=>u&&items.forEach((a,i)=>{if(videos[i].user_id===u.id)ownerButtons(a,videos[i])}));
 }
 export default {title:'ভিডিও',async render(el){

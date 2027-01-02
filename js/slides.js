@@ -64,7 +64,7 @@ export async function mountSlides(host){
   host.querySelector('.hslides')?.remove();
   host.classList.remove('has-slides','no-slides');
   contact(host);
-  const {data:rows,error}=await db.from('home_slides').select('url,link').eq('approved',true).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort',{ascending:true}).order('id',{ascending:true});
+  const {data:rows,error}=await db.from('home_slides').select('url,link').eq('approved',true).eq('hidden',false).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort',{ascending:true}).order('id',{ascending:true});
   if(error||!rows?.length){host.classList.add('no-slides');return}
   const data=mix(rows),n=data.length;
   const wrap=document.createElement('div');wrap.className='hslides';
@@ -99,16 +99,20 @@ export async function mountSlides(host){
 
 // অ্যাডমিন ড্যাশবোর্ডে ছবি আপলোড ও মোছার অংশ
 export async function slideAdmin(box){
-  const {data}=await db.from('home_slides').select('id,path,url,ends_at,link,approved,days').order('sort',{ascending:true}).order('id',{ascending:true});
+  const {data}=await db.from('home_slides').select('id,path,url,ends_at,link,approved,days,hidden').order('sort',{ascending:true}).order('id',{ascending:true});
   const list=data||[];
-  box.innerHTML=`<h2>হোম পেজের ছবি স্লাইড</h2>
+  box.innerHTML=`<h2>হোম পেজের ছবি স্লাইড</h2><button type="button" id="sopen">⬆ নতুন ব্যানার আপলোড</button><div id="sform" hidden></div>
   <p>এই ছবিগুলো হোম পেজের ওপরের ঘরে প্রতি ৫ সেকেন্ড পর পর বদলে দেখাবে। টেনে বা ফোটায় চাপ দিয়েও আগে-পরে দেখা যাবে। ছবি ৩:১ অনুপাতে কেটে দেখানো হবে। কোনো ছবি না থাকলে ওই ঘরটি দেখাবে না।</p>
   <div class="posts">${list.map(s=>`<div class="card"><img src="${esc(s.url)}" alt=""><small>${!s.approved?`<b>অনুমোদন বাকি · ${s.days} দিন · ${esc(s.link||'লিংক নেই')}</b><button type="button" data-ok="${s.id}">অনুমতি দিন</button>`:!s.ends_at?'মেয়াদ নেই':new Date(s.ends_at)>new Date()?'বাকি '+Math.ceil((new Date(s.ends_at)-Date.now())/864e5).toLocaleString('bn-BD')+' দিন':'মেয়াদ শেষ'}</small><button type="button" data-del="${s.id}" data-path="${esc(s.path)}">মুছুন</button></div>`).join('')||'<p>এখন কোনো ছবি নেই।</p>'}</div>
-  <label>নতুন ছবি (একাধিক বাছাই করা যাবে)<input id="sfile" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+  <p role="status"></p>`;
+  const m=box.querySelector('[role=status]'),sform=box.querySelector('#sform');
+  sform.innerHTML=`  <label>নতুন ছবি (একাধিক বাছাই করা যাবে)<input id="sfile" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
   <label>কত দিন দেখাবে (খালি রাখলে সবসময়)<input id="sdays" type="number" min="1" max="365"></label>
   <label>চাপ দিলে কোথায় যাবে (https:// লিংক বা ফোন নম্বর, ঐচ্ছিক)<input id="slink"></label>
-  <button type="button" id="supload">আপলোড করুন</button><p role="status"></p>`;
-  const m=box.querySelector('[role=status]');
+  <button type="button" id="supload">আপলোড করুন</button>`;sform.append(m);
+  box.querySelector('#sopen').onclick=()=>sform.hidden=!sform.hidden;
+  box.querySelectorAll('[data-del]').forEach(x=>{const row=list.find(r=>r.path===x.dataset.path),h=document.createElement('button');if(!row)return;h.type='button';h.textContent=row.hidden?'👁 আবার দেখান':'🙈 হাইড করুন';
+    if(row.hidden)x.parentElement.prepend('হাইড করা আছে ');x.before(h);h.onclick=async()=>{const {error}=await db.from('home_slides').update({hidden:!row.hidden}).eq('id',row.id);if(error)alert('হয়নি।');else await slideAdmin(box)}});
   box.querySelector('#supload').onclick=async e=>{
     const files=[...box.querySelector('#sfile').files];
     if(!files.length){m.textContent='আগে ছবি বাছাই করুন।';return}
@@ -140,11 +144,11 @@ export async function slideAdmin(box){
     try{const path=`slides/${crypto.randomUUID()}.jpg`,url=await putFile(path,await (await fetch(x.url)).blob());
       const {error}=await db.from('home_slides').update({path,url,approved:true,ends_at:new Date(Date.now()+x.days*864e5).toISOString()}).eq('id',x.id);
       if(error)throw error;await slideAdmin(box)}
-    catch(e){console.error(e);box.querySelector('[role=status]').textContent='অনুমোদন হয়নি।';b.disabled=false}});
+    catch(e){console.error(e);alert('অনুমোদন হয়নি।');b.disabled=false}});
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
     if(!confirm('এই ছবিটি মুছবেন?'))return;
     const {error}=await db.from('home_slides').delete().eq('id',b.dataset.del);
-    if(error){box.querySelector('[role=status]').textContent='মোছা হয়নি।';return}
+    if(error){alert('মোছা হয়নি।');return}
     await db.storage.from('photos').remove([b.dataset.path]);
     await slideAdmin(box);
   });

@@ -35,6 +35,7 @@ const closable=c=>{if(!c||c.querySelector('.adx'))return;const b=document.create
 const GAP=45000;let lastAd=0,seenVideos=0,slot=0;
 const done=new WeakSet(),later=new WeakMap();
 async function roll(main,at){
+  if(main.closest('.official'))return; // অ্যাডমিনের পোস্টে বিজ্ঞাপন নয়
   const inWatch=!!main.closest('.watch'),host=inWatch?main.closest('.player'):main.closest('.thumb');
   const list=await ads();if(!list.length||!host?.isConnected)return;
   if(!at){
@@ -88,7 +89,7 @@ function google(after){
 }
 export async function feedAds(list){
   const l=await ads(),g=GOOGLE.client&&GOOGLE.slot;if(!l.length&&!g)return;
-  const posts=[...list.querySelectorAll(':scope>article:not(.is-short)')],every=pace(l).feed;
+  const posts=[...list.querySelectorAll(':scope>article:not(.is-short):not(.official)')],every=pace(l).feed;
   const spots=posts.length<4?posts.slice(-1):posts.filter((_,i)=>i%every===3);
   spots.forEach((p,n)=>{
     if(g&&(!l.length||(l.length<3&&n%2)))return google(p);

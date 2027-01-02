@@ -1,5 +1,5 @@
 import {db,esc,bn,ago} from '../core.js';
-import money from './admin-money.js';
+import money,{adRules} from './admin-money.js';
 import {slideAdmin} from '../slides.js';
 import {groups} from '../data/groups.js';
 
@@ -30,17 +30,28 @@ async function reports(box){
     delc:[async k=>{const r=await db.from('community').delete().eq('id',g.get(k)[0].community_id);return r.error?r:done(k)},true]},()=>reports(box));
 }
 
+// দেখা হলে নিজে থেকেই পুরাতনে যাবে: ভিডিও ৩ সেকেন্ড চললে, ছবি ৩ সেকেন্ড পর্দায় থাকলে
+function autoSee(list){
+  const mark=async card=>{if(card.dataset.seen)return;card.dataset.seen=1;
+    const {error}=await db.from('post_reviews').upsert({post_id:+card.dataset.post},{ignoreDuplicates:true});
+    if(error)delete card.dataset.seen;else card.insertAdjacentHTML('afterbegin','<small style="display:block;color:#16a34a">✓ দেখা হয়েছে</small>')};
+  list.querySelectorAll('[data-post]').forEach(card=>{const v=card.querySelector('video');
+    if(v){v.ontimeupdate=()=>{if(v.currentTime>=Math.min(3,v.duration*.9))mark(card)};return}
+    let t;new IntersectionObserver(([e],o)=>{clearTimeout(t);if(e.isIntersecting)t=setTimeout(()=>{if(card.isConnected){mark(card);o.disconnect()}},3000)},{threshold:.6}).observe(card)});
+}
+
 const content=type=>async function(box){
   let old=false,q='';
   box.innerHTML='<div class="acts2"><button type="button"></button><button type="button"></button></div><input type="search" placeholder="নাম বা ক্যাটাগরি লিখে খুঁজুন" aria-label="খুঁজুন"><div></div>';
   const [a,b]=box.querySelectorAll('button'),input=box.querySelector('input'),list=box.lastElementChild;
   const draw=async()=>{const d=must(await db.rpc('admin_posts',{p_type:type,p_old:old,p_q:q}));
     a.textContent=`নতুন ${bn(d.new)}`;b.textContent=`পুরাতন ${bn(d.old)}`;a.style.opacity=old?.5:1;b.style.opacity=old?1:.5;
-    list.innerHTML=d.rows.map(p=>`<div class="card"><b>${esc(p.body||'লেখা ছাড়া')}</b><br><small>${esc(p.name||'ব্যবহারকারী')} · ${esc(p.category)} · ${ago(p.created_at)}${p.blocked?' · ব্লক করা':''}</small>${file(p)}
-      <div class="acts2">${old?btn('unsee',p.id,'নতুনে ফেরান'):btn('see',p.id,'✓ দেখা হয়েছে','good')}${p.blocked?btn('open',p.id,'ব্লক তুলুন'):btn('block',p.id,'ব্লক','bad')}</div>
+    list.innerHTML=d.rows.map(p=>`<div class="card" data-post="${p.id}"><b>${esc(p.body||'লেখা ছাড়া')}</b><br><small>${esc(p.name||'ব্যবহারকারী')} · ${esc(p.category)} · ${ago(p.created_at)}${p.blocked?' · ব্লক করা':''}</small>${file(p)}
+      <div class="acts2">${old?btn('unsee',p.id,'নতুনে ফেরান'):''}${p.blocked?btn('open',p.id,'ব্লক তুলুন'):btn('block',p.id,'ব্লক','bad')}</div>
       <div class="acts2">${btn('ai',p.id,p.extra?.ai?'AI লেবেল তুলুন':'AI লেবেল দিন')}${btn('del',p.id,'মুছুন')}</div></div>`).join('')||'<p>কিছু নেই।</p>';
+    if(!old)autoSee(list);
     const set=(id,v)=>db.from('posts').update(v).eq('id',id);
-    actions(list,{see:[id=>db.from('post_reviews').upsert({post_id:+id})],unsee:[id=>db.from('post_reviews').delete().eq('post_id',id)],
+    actions(list,{unsee:[id=>db.from('post_reviews').delete().eq('post_id',id)],
       block:[id=>set(id,{blocked:true}),true],open:[id=>set(id,{blocked:false})],del:[id=>db.from('posts').delete().eq('id',id),true],
       ai:[id=>{const x=d.rows.find(p=>String(p.id)===id).extra||{};return set(id,{extra:{...x,ai:!x.ai}})}]},draw)};
   a.onclick=()=>{old=false;draw()};b.onclick=()=>{old=true;draw()};
@@ -68,9 +79,9 @@ async function ads(box){
 async function notice(box){
   const c=must(await db.from('settings').select('*').single());
   box.innerHTML=`<label>হোম পেজের নোটিশ<textarea>${esc(c.notice)}</textarea></label><label>নিয়ম ও নীতিমালা<textarea rows="8">${esc(c.rules)}</textarea></label>
-  <label><input type="checkbox"${c.uploads_on?' checked':''} style="width:auto"> আপলোড চালু</label><br><label><input type="checkbox"${c.ads_on?' checked':''} style="width:auto"> বিজ্ঞাপন চালু</label><button type="button">সেভ করুন</button><p role="status"></p>`;
-  const [n,r]=box.querySelectorAll('textarea'),[u,a]=box.querySelectorAll('input');
-  box.querySelector('button').onclick=async()=>{const {error}=await db.from('settings').update({notice:n.value,rules:r.value,uploads_on:u.checked,ads_on:a.checked}).eq('id',1);box.querySelector('p').textContent=error?'সেভ হয়নি।':'সেভ হয়েছে।'};
+  <label><input type="checkbox"${c.uploads_on?' checked':''} style="width:auto"> পোস্ট আপলোড চালু</label><br><button type="button">সেভ করুন</button><p role="status"></p>`;
+  const [n,r]=box.querySelectorAll('textarea'),[u]=box.querySelectorAll('input');
+  box.querySelector('button').onclick=async()=>{const {error}=await db.from('settings').update({notice:n.value,rules:r.value,uploads_on:u.checked}).eq('id',1);box.querySelector('p').textContent=error?'সেভ হয়নি।':'সেভ হয়েছে।'};
 }
 
 // সাধারণ তালিকা: দেখা ও মোছা
@@ -125,8 +136,8 @@ async function categories(box){
 const sections=[
   ['videos','🎬 ভিডিও',content('video')],['posts','📝 পোস্ট',content('image')],
   ['users','👥 ব্যবহারকারী ও সেবা',users],['ads','📢 বিজ্ঞাপন',ads],
-  ['banners','🖼 ব্যানার',async box=>slideAdmin(box)],['money','৳ আয় ও মনিটাইজেশন',money],
-  ['notice','📌 নোটিশ, নিয়ম, চালু/বন্ধ',notice],['community','☺ কমিউনিটি',table('community')],
+  ['banners','🖼 ব্যানার',async box=>slideAdmin(box)],['money','৳ আয় ও মনিটাইজেশন',box=>money(box)],['adrules','📐 বিজ্ঞাপনের নিয়ম',adRules],
+  ['notice','📌 নোটিশ, নিয়ম, আপলোড',notice],['community','☺ কমিউনিটি',table('community')],
   ['share','🤝 দেওয়া-নেওয়া',table('sb_items')],['blood','🩸 রক্তের আবেদন',table('sb_blood_requests')],
   ['donors','❤ রক্তদাতা',table('sb_donors')],['help','🆘 সাহায্য',table('sb_help_records')],
   ['food','🍔 খাবারের মেনু',table('menu_items')],['places','🏥 জরুরি স্থান',table('emergency_places')],
