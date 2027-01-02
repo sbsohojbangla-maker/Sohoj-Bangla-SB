@@ -1,5 +1,5 @@
 // ফিড: ফুল-প্রস্থ ভিডিও, নাম-ফলো-তিন ডট, সংখ্যা সারি, পরিচিত হতে পারেন
-import {db,esc,user,ago} from './core.js';
+import {db,esc,user,ago,aiTag} from './core.js';
 import {like,talk,share} from './shorts.js?v=3';
 const short=n=>new Intl.NumberFormat('bn-BD',{notation:'compact',maximumFractionDigits:1}).format(+n||0);
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -64,9 +64,9 @@ function menu(v,a){
 const store=(k,add)=>{let a=[];try{a=JSON.parse(localStorage.getItem(k))||[]}catch{}if(add!==undefined){a.push(add);try{localStorage.setItem(k,JSON.stringify(a))}catch{}}return a};
 const hidden=id=>store('hidePosts',id);
 function decorate(a,v,count){
-  const row=a.querySelector('.row'),info=row.lastElementChild,job=[v.extra?.real==='no'&&'বাস্তব দৃশ্য নয়',v.extra?.role,v.extra?.job].filter(Boolean).join(' · ')||v.category||'';
+  const row=a.querySelector('.row'),info=row.lastElementChild,job=[v.extra?.role,v.extra?.job].filter(Boolean).join(' · ')||v.category||'';
   info.className='fhead';
-  info.innerHTML=`<a href="#user/${v.user_id}">${esc(v.who.name||'ব্যবহারকারী')}</a>${v.user_id===me?.id?'':` <button type="button" class="flw" data-f="${v.user_id}">${label(v.user_id)}</button>`}<small>${esc([ago(v.created_at),job,v.area].filter(Boolean).join(' · '))}</small>`;
+  info.innerHTML=`<a href="#user/${v.user_id}">${esc(v.who.name||'ব্যবহারকারী')}</a>${aiTag(v)}${v.user_id===me?.id?'':` <button type="button" class="flw" data-f="${v.user_id}">${label(v.user_id)}</button>`}<small>${esc([ago(v.created_at),job,v.area].filter(Boolean).join(' · '))}</small>`;
   const dots=document.createElement('button');dots.type='button';dots.className='dots';dots.textContent='⋯';dots.setAttribute('aria-label','আরও অপশন');row.append(dots);
   dots.onclick=()=>menu(v,a);info.querySelector('.flw')?.addEventListener('click',()=>follow(v.user_id));
   if(v.body)row.insertAdjacentHTML('afterend',`<p class="cap">${esc(v.body)}</p>`);

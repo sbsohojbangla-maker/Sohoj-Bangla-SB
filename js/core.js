@@ -3,6 +3,7 @@ import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {A as locations} from './data/locations.js';
 export const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:window.ShebaApp?'pkce':'implicit'}});
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+export const aiTag=v=>v.extra?.ai?' <small style="background:#ffc233;color:#000;border-radius:6px;padding:1px 6px;font-weight:700;white-space:nowrap">AI কনটেন্ট</small>':'';
 export const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:1});
 export const user=async()=>(await db.auth.getSession()).data.session?.user;
 export const opts=(l,sel)=>l.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');

@@ -16,9 +16,9 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
     </label><small></small>
     <div class="preview"></div>
     <div class="r"><input id="body" maxlength="120" placeholder="টাইটেল লিখুন"></div>
-    <label class="r"><span>🌐 কে দেখবে, কখন</span><select id="when"><option value="now">পাবলিক (এখনই)</option><option value="later">সময় সেট করে পাবলিক</option></select><input id="at" type="datetime-local" aria-label="প্রকাশের সময়" hidden></label>
+    <label class="r"><span>🌐 কে দেখবে, কখন</span><select id="when"><option value="now">পাবলিক (এখনই)</option><option value="later">সময় সেট করে পাবলিক</option><option value="private">প্রাইভেট (শুধু আমি)</option></select><input id="at" type="datetime-local" aria-label="প্রকাশের সময়" hidden></label>
     <div class="r"><span>▦ ক্যাটাগরি</span><input id="category" autocomplete="off" maxlength="60" placeholder="লিখুন বা বেছে নিন" aria-label="ক্যাটাগরি"><div id="suggest" style="max-height:220px;overflow-y:auto" hidden></div></div>
-    <label class="r"><span>🎥 বাস্তব দৃশ্য দিয়ে তৈরি?</span><select id="real"><option value="">বেছে নিন</option><option value="yes">হ্যাঁ</option><option value="no">না</option></select></label>
+    <label class="r"><span>🤖 AI দিয়ে তৈরি বা বদলানো?</span><select id="real"><option value="">বেছে নিন</option><option value="yes">হ্যাঁ</option><option value="no">না</option></select><small style="display:block;margin-top:6px;opacity:.75">বাস্তব কোনো মানুষকে নকল করে কথা বলালে, বা সে যা করেনি তা AI দিয়ে করালে অবশ্যই "হ্যাঁ" দিন।</small></label>
     <label class="r"><span>☰ বিবরণ</span><textarea id="desc" maxlength="1000" rows="3" placeholder="বিবরণ যোগ করুন (ঐচ্ছিক)"></textarea></label>
     <div class="r"><span>📍 লোকেশন</span><input id="area" placeholder="লোকেশন (ঐচ্ছিক)" aria-label="লোকেশন"><button type="button" id="gps">📍 আমার লোকেশন যোগ করুন</button></div>
     <div class="r two"><select id="role" aria-label="আপনি কে"><option value="">আপনি কে? (ঐচ্ছিক)</option><option>মালিক</option><option>কর্মচারী</option><option>স্বনিযুক্ত (নিজের কাজ)</option><option>গ্রাহক</option></select><select id="job" aria-label="কাজের অবস্থা"><option value="">কাজের অবস্থা (ঐচ্ছিক)</option><option>কাজ করছি</option><option>কাজ খুঁজছি</option><option>কর্মী খুঁজছি</option></select></div>
@@ -75,7 +75,7 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
     if((isVideo&&files.length!==1)||(!isVideo&&files.some(f=>!f.type.startsWith('image/')))){m.textContent='একসাথে শুধু ছবি অথবা একটি ভিডিও দিতে পারবেন।';return}
     if(files.length>4){m.textContent='একবারে সর্বোচ্চ ৪টি ছবি দিন।';return}
     const real=$('#real').value,later=when.value==='later'?new Date(at.value):null;
-    if(!real){m.textContent='বাস্তব দৃশ্য কিনা হ্যাঁ বা না বেছে নিন।';return}
+    if(!real){m.textContent='AI দিয়ে তৈরি কিনা হ্যাঁ বা না বেছে নিন।';return}
     if(later&&!(later>new Date())){m.textContent='সামনের কোনো তারিখ ও সময় দিন।';return}
     go.disabled=true;m.textContent='আপলোড হচ্ছে…';
     try{
@@ -87,13 +87,16 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
         else {const ext=f.name.split('.').pop().toLowerCase(),path=`${u.id}/${crypto.randomUUID()}.${ext}`;
           urls.push(await putFile(path,f,pct))}
       }
-      const extra={real};
+      // ফাইলের ভেতরে AI টুলের চিহ্ন থাকলে নিজে থেকেই AI ধরা হবে
+      let ai=real==='yes';
+      for(const f of files){if(ai)break;const t=await new Blob([f.slice(0,1048576),f.slice(-1048576)]).text();ai=/trainedAlgorithmicMedia|compositeWithTrainedAlgorithmicMedia|Midjourney|Stable Diffusion|DALL-E|"AIGC"/i.test(t)}
+      const extra=ai?{ai:true}:{};
       if($('#desc').value.trim())extra.desc=$('#desc').value.trim();
       for(const k of ['age','years','exp','role','job']){const v=$('#'+k).value.trim();if(v)extra[k]=v}
       for(const k of ['cert','thumb']){const f=$('#'+k).files[0];if(f&&(k==='cert'||isVideo))extra[k]=await uploadPhoto(u.id,f)}
-      const row={user_id:u.id,body,category:known||category,...(Object.keys(extra).length?{extra}:{}),area:areaBox.value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,...spot,media_type:isVideo?'video':'image',...(later?{created_at:later.toISOString()}:{})};
+      const row={user_id:u.id,body,category:known||category,...(Object.keys(extra).length?{extra}:{}),area:areaBox.value.trim()||null,phone:el.querySelector('#phone').value.trim()||null,images:urls,...spot,...(when.value==='private'?{hidden:true}:{}),media_type:isVideo?'video':'image',...(later?{created_at:later.toISOString()}:{})};
       const {error}=await db.from('posts').insert(row);if(error)throw error;
-      m.textContent=later?'সেভ হয়েছে। '+later.toLocaleString('bn-BD')+' সময়ে সবাই দেখবে।':'সফলভাবে আপলোড হয়েছে।';$('#desc').value='';$('#real').value='';when.value='now';at.value='';at.hidden=true;file.value='';boxed(false);el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb','role','job'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
+      m.textContent=when.value==='private'?'প্রাইভেট হিসেবে সেভ হয়েছে, শুধু আপনি দেখবেন।':later?'সেভ হয়েছে। '+later.toLocaleString('bn-BD')+' সময়ে সবাই দেখবে।':'সফলভাবে আপলোড হয়েছে।';$('#desc').value='';$('#real').value='';when.value='now';at.value='';at.hidden=true;file.value='';boxed(false);el.querySelector('.preview').innerHTML='';el.querySelector('#body').value='';cat.value='';list.hidden=true;for(const k of ['age','years','exp','cert','thumb','role','job'])$('#'+k).value='';$('#extra').hidden=true;areaBox.value='';spot=null;el.querySelector('#phone').value='';
     }catch(e){console.error(e);m.textContent='আপলোড হয়নি। লগইন ও ইন্টারনেট দেখে আবার চেষ্টা করুন।'}
     go.disabled=false;
   };

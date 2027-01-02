@@ -1,4 +1,4 @@
-import {db,esc,bn,user,ago} from '../core.js';
+import {db,esc,bn,user,ago,aiTag} from '../core.js';
 import {mountShorts} from '../shorts.js';
 import {openWatch,avatar} from '../watch.js';
 // হোম কার্ডে ছবি ও ভিডিও নিজের আসল মাপে
@@ -46,7 +46,7 @@ function infoButton(card,x){
 }
 let pending;
 export function cards(box,videos,pick){
-  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`${v.extra?.thumb?`<img loading="lazy" alt="" src="${esc(v.extra.thumb)}">`:`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video>`}<span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b>${v.extra?.role||v.extra?.job?`<br><small><b>${esc([v.extra.role,v.extra.job].filter(Boolean).join(' · '))}</b></small>`:''}<br><small>${esc(v.who.name||'ব্যবহারকারী')} · ${ago(v.created_at)} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
+  box.innerHTML=videos.map((v,i)=>`<article class="vcard"><button class="thumb" data-i="${i}" aria-label="ভিডিও চালান">${v.media_type==='video'?`${v.extra?.thumb?`<img loading="lazy" alt="" src="${esc(v.extra.thumb)}">`:`<video muted playsinline preload="none" src="${esc(v.images[0])}#t=0.5"></video>`}<span>▶</span>`:`<img loading="lazy" alt="" src="${esc(v.images[0]||'')}">`}</button><div class="row">${avatar(v)}<div><b>${esc(v.body||'ভিডিও')}</b>${v.extra?.role||v.extra?.job?`<br><small><b>${esc([v.extra.role,v.extra.job].filter(Boolean).join(' · '))}</b></small>`:''}<br><small>${esc(v.who.name||'ব্যবহারকারী')}${aiTag(v)} · ${ago(v.created_at)} · ${v.media_type==='video'?bn(v.views||0)+' ভিউ':esc(v.area||'')}</small></div></div></article>`).join('')||'<p>এখনো কোনো ভিডিও নেই।</p>';
   // ভিডিও স্ক্রিনের কাছে এলে তবেই লোড হবে
   const seen=new IntersectionObserver(list=>list.forEach(x=>{if(!x.isIntersecting)return;x.target.preload='metadata';x.target.load();seen.unobserve(x.target)}),{rootMargin:'200px'});
   box.querySelectorAll('video').forEach(v=>{v.onloadedmetadata=()=>{if(v.videoWidth)v.style.aspectRatio=`${v.videoWidth}/${v.videoHeight}`};seen.observe(v)});

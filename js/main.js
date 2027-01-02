@@ -4,7 +4,7 @@ const pages={
   user:()=>import('./pages/user.js'),
   home:()=>import('./pages/home.js?v=13'),
   find:()=>import('./pages/find.js?v=6'),
-  posts:()=>import('./pages/posts.js?v=15'),
+  posts:()=>import('./pages/posts.js?v=16'),
   video:()=>import('./pages/video.js'),
   food:()=>import('./pages/food.js'),
   ads:()=>import('./pages/ads.js'),
