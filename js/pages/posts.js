@@ -87,6 +87,7 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
     const real=$('#real').value,later=when.value==='later'?new Date(at.value):null;
     if(!real){m.textContent='AI দিয়ে তৈরি কিনা হ্যাঁ বা না বেছে নিন।';return}
     if(later&&!(later>new Date())){m.textContent='সামনের কোনো তারিখ ও সময় দিন।';return}
+    if((await db.rpc('upload_banned')).data){m.textContent='বারবার নিয়ম ভাঙার কারণে আপনার আপলোড বন্ধ আছে। আপত্তি থাকলে কর্তৃপক্ষের সাথে যোগাযোগ করুন।';return}
     if(!await rules()){m.textContent='আপলোড বাতিল হয়েছে।';return}
     go.disabled=true;m.textContent='আপলোড হচ্ছে…';
     try{
