@@ -6,9 +6,9 @@ let box;
 const close=()=>{box?.remove();box=null;document.body.style.overflow=''};
 addEventListener('popstate',close);addEventListener('hashchange',close);
 document.head.insertAdjacentHTML('beforeend','<style>.watch .player{overflow:visible}.dots{width:36px;padding:4px;margin:0;background:#0008;color:#fff}.player>.dots{position:absolute;top:6px;right:6px;z-index:3}.player .back,.player>.dots{transition:opacity .18s ease}.player.controls-hidden .back,.player.controls-hidden>.dots{opacity:0;pointer-events:none}.dmenu{position:absolute;right:6px;top:46px;z-index:4;min-width:190px;max-height:60vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.dmenu button,.dmenu a{display:block;width:100%;margin:0;padding:10px 14px;background:none;color:var(--ink);text-align:left;text-decoration:none;border:0;border-radius:0}.dwrap{position:relative}.dwrap .dmenu{right:0}</style>');
-// হোম বাটন: সরাসরি একদম উপরে
+// হোমে থাকা অবস্থায় হোম বাটন: একদম উপরে
 addEventListener('click',e=>{if(!e.target.closest('#nav a[href="#home"]'))return;
-  if(document.body.dataset.page==='home'){e.preventDefault();scrollTo(0,0)}else setTimeout(()=>scrollTo(0,0))});
+  if(document.body.dataset.page==='home'){e.preventDefault();scrollTo(0,0)}});
 // মেনুর বাইরে চাপ দিলে মেনু বন্ধ
 addEventListener('pointerdown',e=>{if(!e.target.closest('.dots,.dmenu'))document.querySelectorAll('.dmenu').forEach(x=>x.remove())},true);
 async function report(v,say){

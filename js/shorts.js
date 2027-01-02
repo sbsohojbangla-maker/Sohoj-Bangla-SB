@@ -66,9 +66,9 @@ export function fbStyle(box,videos){
 // একবারে একটি ভিডিও: পর্দায় যেটি সবচেয়ে বেশি দেখা যাচ্ছে সেটি শুরু থেকে চলবে
 const vids=new Set();let active=null,waiting=false;
 function pickVideo(){waiting=false;let best=null,most=.45;
-  if(!localStorage.getItem('sb-noauto')&&!document.querySelector('.watch,#sv'))for(const x of vids){if(!x.isConnected){vids.delete(x);continue}
+  if(!localStorage.getItem('sb-noauto')&&!document.querySelector('.watch,#sv'))for(const x of vids){if(!x.isConnected)continue;
     const r=x.getBoundingClientRect(),part=r.height?(Math.min(r.bottom,innerHeight-60)-Math.max(r.top,0))/r.height:0;if(part>most){most=part;best=x}}
-  if(best===active)return;active?.pause();active=best;if(!best)return;
+  if(best===active&&!best?.paused)return;active?.pause();active=best;if(!best)return;
   try{best.currentTime=0}catch{}best.muted=true;best.play().catch(()=>{active=null})}
 const later=()=>{if(!waiting){waiting=true;setTimeout(pickVideo,150)}};
 addEventListener('scroll',later,{passive:true});
