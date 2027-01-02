@@ -1,6 +1,7 @@
 import {getCountry,getLang} from '../country.js';
 import {db,esc,bn,user,ago,aiTag} from '../core.js';
 import {mountShorts} from '../shorts.js';
+import '../vmenu.js';
 import {openWatch,avatar} from '../watch.js';
 // হোম কার্ডে ছবি ও ভিডিও নিজের আসল মাপে
 document.head.insertAdjacentHTML('beforeend','<style>.posts{align-items:start}.vcard .thumb{aspect-ratio:auto}.vcard .thumb>img{height:auto}.vcard .thumb video{display:block;height:auto;aspect-ratio:16/9;object-fit:contain}</style>');

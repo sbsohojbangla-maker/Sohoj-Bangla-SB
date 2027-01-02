@@ -1,5 +1,6 @@
 import {db,esc,bn,user,km,ago,aiTag} from './core.js';
 import {track} from './track.js';
+import {more,videoMenu} from './vmenu.js';
 import {openComments} from './comments.js';
 export const avatar=v=>`<a class="face" href="#user/${v.user_id}" aria-label="প্রোফাইল">${v.who.avatar_url?`<img alt="" src="${esc(v.who.avatar_url)}">`:esc([...(v.who.name||'?')][0])}</a>`;
 let box;
@@ -68,7 +69,8 @@ export async function openWatch(v,all){
     el.innerHTML=`<div class="player">${back}<video controls autoplay playsinline controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback src="${esc(v.images[0])}"></video></div><section data-post>${info(v)}</section><div class="related"></div>`;
     const vid=el.querySelector('.player video'),post=el.querySelector('[data-post]');
     const player=el.querySelector('.player');
-    dots(player,v,u,vid,t=>post.querySelector('[role=status]').textContent=t);
+    player.insertAdjacentHTML('beforeend','<button type="button" class="dots" aria-label="সেটিং">⚙</button>');
+    player.querySelector('.dots').onclick=()=>videoMenu(v,vid);
     const dotsButton=player.querySelector('.dots');
     // ভিডিওর ব্যাক ও থ্রি-ডট: টাচে দেখাবে, ৫ সেকেন্ড পর লুকাবে
     let controlsTimer;
@@ -85,6 +87,8 @@ export async function openWatch(v,all){
     });
     dotsButton?.addEventListener('click',()=>{showControls();if(!vid.paused)scheduleHide()});
     track(vid,v.post);vid.play().catch(()=>{});
+    post.querySelector('.info>b').replaceChildren(more(v.body||'ভিডিও'));
+    if(v.extra?.desc)post.querySelector('.acts').before(more(v.extra.desc,120));
     wire(post,v,u,mine);if(near.length)cards(el.querySelector('.related'),near);
   }else{
     const list=[v,...near];

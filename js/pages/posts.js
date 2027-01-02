@@ -16,11 +16,11 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
       <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
     </label><small></small>
     <div class="preview"></div>
-    <div class="r"><input id="body" maxlength="120" placeholder="টাইটেল লিখুন"></div>
+    <div class="r"><input id="body" maxlength="100" placeholder="টাইটেল লিখুন (১০০ অক্ষর)"></div>
     <label class="r"><span>🌐 কে দেখবে, কখন</span><select id="when"><option value="now">পাবলিক (এখনই)</option><option value="later">সময় সেট করে পাবলিক</option><option value="private">প্রাইভেট (শুধু আমি)</option></select><input id="at" type="datetime-local" aria-label="প্রকাশের সময়" hidden></label>
     <div class="r"><span>▦ ক্যাটাগরি</span><input id="category" autocomplete="off" maxlength="60" placeholder="লিখুন বা বেছে নিন" aria-label="ক্যাটাগরি"><div id="suggest" style="max-height:220px;overflow-y:auto" hidden></div></div>
     <label class="r"><span>🤖 AI দিয়ে তৈরি বা বদলানো?</span><select id="real"><option value="">বেছে নিন</option><option value="yes">হ্যাঁ</option><option value="no">না</option></select><small style="display:block;margin-top:6px;opacity:.75">বাস্তব কোনো মানুষকে নকল করে কথা বলালে, বা সে যা করেনি তা AI দিয়ে করালে অবশ্যই "হ্যাঁ" দিন।</small></label>
-    <label class="r"><span>☰ বিবরণ</span><textarea id="desc" maxlength="1000" rows="3" placeholder="বিবরণ যোগ করুন (ঐচ্ছিক)"></textarea></label>
+    <label class="r"><span>☰ বিবরণ</span><textarea id="desc" maxlength="5000" rows="3" placeholder="বিবরণ যোগ করুন (ঐচ্ছিক)"></textarea></label>
     <div class="r"><span>📍 লোকেশন</span><input id="area" placeholder="লোকেশন (ঐচ্ছিক)" aria-label="লোকেশন"><button type="button" id="gps">📍 আমার লোকেশন যোগ করুন</button></div>
     <div class="r two"><select id="role" aria-label="আপনি কে"><option value="">আপনি কে? (ঐচ্ছিক)</option><option>মালিক</option><option>কর্মচারী</option><option>স্বনিযুক্ত (নিজের কাজ)</option><option>গ্রাহক</option></select><select id="job" aria-label="কাজের অবস্থা"><option value="">কাজের অবস্থা (ঐচ্ছিক)</option><option>কাজ করছি</option><option>কাজ খুঁজছি</option><option>কর্মী খুঁজছি</option></select></div>
     <div class="r"><input id="phone" type="tel" placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)"></div>

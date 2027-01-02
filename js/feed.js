@@ -1,3 +1,4 @@
+import {more} from './vmenu.js';
 // ফিড: ফুল-প্রস্থ ভিডিও, নাম-ফলো-তিন ডট, সংখ্যা সারি, পরিচিত হতে পারেন
 import {db,esc,user,ago,aiTag} from './core.js';
 import {like,talk,share} from './shorts.js?v=3';
@@ -69,8 +70,10 @@ function decorate(a,v,count){
   info.innerHTML=`<a href="#user/${v.user_id}">${esc(v.who.name||'ব্যবহারকারী')}</a>${aiTag(v)}${v.user_id===me?.id?'':` <button type="button" class="flw" data-f="${v.user_id}">${label(v.user_id)}</button>`}<small>${esc([ago(v.created_at),job,v.area].filter(Boolean).join(' · '))}</small>`;
   const dots=document.createElement('button');dots.type='button';dots.className='dots';dots.textContent='⋯';dots.setAttribute('aria-label','আরও অপশন');row.append(dots);
   dots.onclick=()=>menu(v,a);info.querySelector('.flw')?.addEventListener('click',()=>follow(v.user_id));
-  if(v.body)row.insertAdjacentHTML('afterend',`<p class="cap">${esc(v.body)}</p>`);
-  if(v.extra?.desc)(a.querySelector('.cap')||row).insertAdjacentHTML('afterend',`<p class="cap" style="white-space:pre-wrap">${esc(v.extra.desc)}</p>`);
+  if(v.body)row.insertAdjacentHTML('afterend',`<p class="cap"></p>`);
+  if(v.extra?.desc)(a.querySelector('.cap')||row).insertAdjacentHTML('afterend',`<p class="cap desc"></p>`);
+  if(v.body)a.querySelector('.cap:not(.desc)')?.append(more(v.body));
+  if(v.extra?.desc)a.querySelector('.desc')?.append(more(v.extra.desc,120));
   const bar=a.querySelector('.fbar'),stats=document.createElement('div');stats.className='stats';
   let shares=count;
   const paint=()=>stats.innerHTML=`<span>👍❤️ ${short(v.likes)}</span><span>${short(v.comments)} কমেন্ট</span><span>${short(shares)} শেয়ার</span>${v.media_type==='video'?`<span>${short(v.views)} ভিউ</span>`:''}`;
