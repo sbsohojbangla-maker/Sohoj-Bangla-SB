@@ -21,5 +21,6 @@ export default {title:'হোম',async render(el){
   const list=el.querySelector('.posts');
   try{const [vids,pics]=await Promise.all([loadVideos(null,'video',null,null,7),loadVideos(null,'image',null,null,14)]),mix=[];
     while(vids.length||pics.length){mix.push(...vids.splice(0,1),...pics.splice(0,2))} // ভিডিও ও ছবি মিশিয়ে
-    cards(list,mix);fbStyle(list,mix);await mountShorts(list,mix,list.previousElementSibling);enhance(list,mix).then(()=>feedAds(list)).catch(console.error)}catch{list.textContent='পোস্ট লোড হয়নি।'}
+    cards(list,mix);fbStyle(list,mix);const shelf=await mountShorts(list,mix,list.previousElementSibling),top=[...list.querySelectorAll(':scope>article:not(.is-short)')].slice(0,2).pop();if(shelf&&top)top.after(shelf); // আগে দুটি পোস্ট, তারপর শর্ট
+    enhance(list,mix).then(()=>feedAds(list)).catch(console.error)}catch{list.textContent='পোস্ট লোড হয়নি।'}
 }};

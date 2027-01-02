@@ -44,7 +44,7 @@ export async function mountShorts(box,videos,before=box){
   const flags=await Promise.all(videos.map(isShort)),list=videos.filter((_,i)=>flags[i]);
   if(!list.length||!box.isConnected)return;
   box.querySelectorAll(':scope>article').forEach((a,i)=>a.classList.toggle('is-short',flags[i]));
-  const s=document.createElement('section');s.innerHTML='<h2>শর্ট ভিডিও</h2>';s.append(grid(list));before.before(s);
+  const s=document.createElement('section');s.innerHTML='<h2>শর্ট ভিডিও</h2>';s.append(grid(list));before.before(s);return s;
 }
 // প্রোফাইল: পোস্ট | বড় ভিডিও | শর্ট
 export async function mountTabs(box,videos){
