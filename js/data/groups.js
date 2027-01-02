@@ -1,3 +1,4 @@
+import {norm,near} from '../fuzzy.js';
 import {cats} from './categories.js';
 import {esc} from '../core.js';
 const G=(icon,name,list)=>[icon,name,list.split('|')];
@@ -27,6 +28,22 @@ export const groupTile=(g,i)=>`<a href="#find/g-${i}">${g[0]} ${esc(g[1])}</a>`;
 export const itemTile=c=>`<a href="#find/${encodeURIComponent(c)}">${esc(c)}</a>`;
 const opt=(c,sel)=>`<option value="${esc(c)}"${c===sel?' selected':''}>${esc(c)}</option>`;
 export const catOptions=sel=>`<option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="__new">✍️ নিজে লিখুন</option>${sel&&!cats[sel]?opt(sel,sel):''}`+groups.map(g=>`<optgroup label="${g[0]} ${esc(g[1])}">${g[2].map(c=>opt(c,sel)).join('')}</optgroup>`).join('');
+// লিখলেই মিল থাকা ক্যাটাগরি দেখায়
+export function searchBox(select){
+  const q=document.createElement('input'),list=document.createElement('div');
+  q.type='search';q.placeholder='ক্যাটাগরি লিখে খুঁজুন';q.setAttribute('aria-label','ক্যাটাগরি খুঁজুন');q.autocomplete='off';q.maxLength=60;
+  list.style.cssText='max-height:260px;overflow-y:auto';select.hidden=true;select.style.display='none';select.before(q,list);
+  q.value=select.value==='__new'?'':select.value;
+  const all=[...new Set([...groups.flatMap(g=>g[2]),...Object.keys(cats)])];
+  const choose=c=>{if(![...select.options].some(o=>o.value===c))select.add(new Option(c,c));select.value=c;q.value=c;list.replaceChildren();select.dispatchEvent(new Event('change'))};
+  const row=(text,c)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.style.cssText='display:block;width:100%;margin:2px 0;text-align:left';b.onclick=()=>choose(c);return b};
+  const show=()=>{const t=q.value.trim().normalize(),n=norm(t);
+    const rank=c=>{const w=[c,...(cats[c]||[])];if(!n)return 1;if(w.some(x=>norm(x).startsWith(n)))return 3;if(w.some(x=>norm(x).includes(n)))return 2;return t.length>2&&w.some(x=>near(t,x))?1:0};
+    const found=all.map(c=>[rank(c),c]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,n?30:all.length);
+    list.replaceChildren(...found.map(x=>row(x[1],x[1])),...(t&&!all.includes(t)?[row('✍️ "'+t+'" নতুন ক্যাটাগরি হিসেবে নিন',t)]:[]))};
+  q.oninput=()=>{select.value='';show()};q.onfocus=()=>{q.select();show()};
+  return ()=>select.value||q.value.trim().normalize();
+}
 export function customInput(select){
   const i=document.createElement('input');
   i.placeholder='আপনার ক্যাটাগরি লিখুন';i.maxLength=60;i.hidden=true;select.after(i);

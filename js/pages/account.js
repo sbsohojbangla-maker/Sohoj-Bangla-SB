@@ -1,6 +1,6 @@
 import {db,esc,opts,user,areaPicker} from '../core.js';
 import {subs} from '../data/categories.js';
-import {catOptions,customInput} from '../data/groups.js';
+import {catOptions,searchBox} from '../data/groups.js';
 export default {title:'অ্যাকাউন্ট',async render(el){
   const u=await user();
   if(!u){
@@ -15,7 +15,7 @@ export default {title:'অ্যাকাউন্ট',async render(el){
   const {data:me}=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
   el.innerHTML=`<h2>আমার সেবা প্রোফাইল</h2><p><small>নাম, ফোন ও লোকেশন সবাই দেখতে পাবে।</small></p><input placeholder="নাম বা ব্যবসার নাম" value="${esc(me?.name)}"><input type="tel" placeholder="মোবাইল নম্বর" value="${esc(me?.phone)}"><select>${catOptions(me?.category)}</select><select></select><div></div><button>সেভ করুন</button><p role="status"></p><button>লগআউট</button>`;
   const [name,phone]=el.querySelectorAll(':scope>input'),[cat,sub]=el.querySelectorAll(':scope>select'),where=areaPicker(el.querySelector(':scope>div')),[save,out]=el.querySelectorAll(':scope>button'),m=el.querySelector(':scope>p[role]');
-  const category=customInput(cat);
+  const category=searchBox(cat);
   const fill=()=>sub.innerHTML=opts(subs[cat.value]||['অন্যান্য'],me?.sub);cat.addEventListener('change',fill);fill();
   save.onclick=async()=>{if(!name.value.trim()||phone.value.trim().length<11){m.textContent='নাম ও সঠিক মোবাইল নম্বর দিন।';return}
     if(!category()){m.textContent='ক্যাটাগরি নির্বাচন করুন বা লিখুন।';return}
