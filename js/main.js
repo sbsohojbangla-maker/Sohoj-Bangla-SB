@@ -59,6 +59,8 @@ nav.addEventListener('click',e=>{if(e.target.closest('a[href="#posts"]')&&Object
 form.onsubmit=e=>{e.preventDefault();const q=form[0].value.trim();if(!q)return;if(window.sbLocalSearch?.()){form[0].blur();return}const h=(parseHelp(q).type?'#share/':'#find/')+encodeURIComponent(q);form[0].blur();if(location.hash===h)route();else location.hash=h};
 addEventListener('hashchange',()=>{if(!/^#(find|share)\//.test(location.hash))form.hidden=true;route()});
 route();
+// ক্যাটাগরির নতুন পরিবর্তন এনে রাখা
+import('./core.js').then(({db})=>db.from('settings').select('cat_edits').single()).then(({data})=>{if(!data)return;const v=JSON.stringify(data.cat_edits),old=localStorage.getItem('sb-cats')||'[]';if(v!==old){localStorage.setItem('sb-cats',v);if(!sessionStorage.getItem('sb-cr')){sessionStorage.setItem('sb-cr','1');location.reload()}}}).catch(console.error);
 import('./menu.js').catch(e=>console.error('Menu unavailable:',e));
 addEventListener('scroll',()=>{if(scrollY>40&&document.activeElement!==form[0])form.hidden=true},{passive:true});
 addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);

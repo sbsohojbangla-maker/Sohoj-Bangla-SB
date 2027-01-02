@@ -15,7 +15,7 @@ const lists={
 export default {title:'প্রোফাইল',async render(el,arg){
   const u=await user();
   if(!u||arg==='service')return account.render(el);
-  if((!arg||arg==='admin')&&(await db.rpc('is_admin')).data)return admin.render(el);
+  if((!arg||/^admin(-|$)/.test(arg))&&(await db.rpc('is_admin')).data)return admin.render(el,arg);
   if(arg==='edit')return edit.render(el);
   if(arg==='community'){el.innerHTML='<h2>কমিউনিটি</h2><div class="card">এই সুবিধা এখনো চালু হয়নি।</div>';return}
   if(arg==='analytics')return analytics.render(el);

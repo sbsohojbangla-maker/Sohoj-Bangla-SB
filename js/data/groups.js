@@ -1,5 +1,5 @@
 import {norm,near} from '../fuzzy.js';
-import {cats} from './categories.js';
+import {cats,subs} from './categories.js';
 import {esc} from '../core.js';
 const G=(icon,name,list)=>[icon,name,list.split('|')];
 // খাবারের ধরন। নতুন যোগ করতে এখানে লিখুন ("নাম:অন্য নাম,অন্য নাম")
@@ -19,6 +19,12 @@ G('🏭','শিল্প ও কারখানা','মেশিন অপা�
 G('🎭','শিল্পকলা ও বিনোদন','গায়ক|সংগীতশিল্পী|অভিনেতা|উপস্থাপক|লেখক|সাংবাদিক|সংবাদ পাঠক|চিত্রশিল্পী|নৃত্যশিল্পী|ইভেন্ট ও ডেকোরেটর|ভিডিওগ্রাফার|মঞ্চসজ্জাকারী|অনুষ্ঠান পরিকল্পনাকারী'),
 G('⭐','বিশেষায়িত সেবা','ট্রাভেল এজেন্ট|ট্যুর গাইড|লাইব্রেরিয়ান|গবেষক|পরিবেশ বিশেষজ্ঞ|বর্জ্য ব্যবস্থাপনা কর্মী|পানি ও স্যানিটেশন বিশেষজ্ঞ|অগ্নিনিরাপত্তা পরামর্শক|সোলার প্যানেল টেকনিশিয়ান|লিফট মেকানিক|পোষা প্রাণী পরিচর্যাকারী|দাফন ও সৎকার সেবা'),
 G('🚨','জরুরি ও দৈনন্দিন','পুলিশ|ফায়ার সার্ভিস|গ্যাস সিলিন্ডার|ইন্টারনেট ও ডিশ লাইন|নলকূপ মিস্ত্রি|তালা-চাবি মিস্ত্রি|দিনমজুর|মুচি|নৌকা|টিকিট সেবা|ইমাম|কাজী|পুরোহিত')];
+// অ্যাডমিন ডেস্ক থেকে ক্যাটাগরির পরিবর্তন
+try{for(const [op,a,b] of JSON.parse(localStorage.getItem('sb-cats')||'[]')){
+  if(op==='add'&&groups[a]){if(!groups[a][2].includes(b))groups[a][2].push(b);cats[b]??=[b]}
+  else if(op==='rename'){for(const g of groups)g[2]=g[2].map(c=>c===a?b:c);cats[b]=[b,...(cats[a]||[a])];delete cats[a];if(subs[a]){subs[b]=subs[a];delete subs[a]}}
+  else if(op==='hide'){for(const g of groups)g[2]=g[2].filter(c=>c!==a);delete cats[a]}
+}}catch(e){console.error(e)}
 const grouped=new Set(groups.flatMap(g=>g[2]));
 const rest=Object.keys(cats).filter(c=>!grouped.has(c));
 groups.push(['📦','অন্যান্য',rest]);
