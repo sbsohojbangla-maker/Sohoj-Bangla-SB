@@ -32,10 +32,11 @@ function play(all,n){
   const close=()=>{seen.disconnect();p.remove();removeEventListener('hashchange',close)};
   q.oninput=()=>{const t=q.value.trim().normalize().toLowerCase();list=all.filter(v=>[v.body,v.category,v.who?.name].join(' ').normalize().toLowerCase().includes(t));draw()};
   p.onclick=e=>{const b=e.target.closest('[data-a]'),sec=e.target.closest('section'),v=sec&&list[sec.dataset.i],a=b?.dataset.a;
-    if(a==='back')close();else if(a==='menu'){const c=box.children[Math.round(box.scrollTop/box.clientHeight)];if(c&&list[c.dataset.i])videoMenu(list[c.dataset.i],c.querySelector('video'))}else if(a==='save')savePost(v);else if(a==='find'){q.hidden=!q.hidden;q.focus()}else if(a==='like')like(v,b);else if(a==='talk')talk(v,sec);else if(a==='share')share(v);else if(a==='use')useSound(v);
+    if(a==='back')close();else if(a==='menu'){const c=box.children[Math.round(box.scrollTop/box.clientHeight)];if(c&&list[c.dataset.i])videoMenu(list[c.dataset.i],c.querySelector('video'))}else if(a==='save')savePost(v,b);else if(a==='find'){q.hidden=!q.hidden;q.focus()}else if(a==='like')like(v,b);else if(a==='talk')talk(v,sec);else if(a==='share')share(v);else if(a==='use')useSound(v);
     else if(a==='sound'){sound=!sound;box.querySelectorAll('video').forEach(x=>x.muted=!sound);box.querySelectorAll('[data-a=sound]').forEach(x=>x.firstChild.textContent=sound?'🔊':'🔇')}
     else if(e.target.tagName==='VIDEO')e.target.paused?e.target.play():e.target.pause()};
-  addEventListener('hashchange',close);document.body.append(p);draw();box.children[n]?.scrollIntoView();
+  addEventListener('hashchange',close);document.body.append(p);draw();
+  user().then(async u=>{if(!u)return;const {data}=await db.from('saved').select('post_id').eq('user_id',u.id);const ids=new Set((data||[]).map(x=>x.post_id));box.querySelectorAll('section').forEach(c=>{if(!ids.has(list[c.dataset.i]?.post))return;const s=c.querySelector('[data-a=save]');s.setAttribute('aria-pressed',true);s.querySelector('b').textContent='সেভ হয়েছে'})});box.children[n]?.scrollIntoView();
 }
 const grid=list=>{const g=document.createElement('div');g.className='sgrid';
   g.innerHTML=list.map((v,i)=>`<button data-i="${i}" aria-label="শর্ট ভিডিও চালান">${v.extra?.thumb?`<img alt="" src="${esc(v.extra.thumb)}">`:`<video muted playsinline preload="metadata" src="${esc(v.images[0])}#t=0.5"></video>`}</button>`).join('');
