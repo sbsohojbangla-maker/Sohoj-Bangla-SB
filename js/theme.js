@@ -71,3 +71,25 @@ const sync=()=>{const want=document.getElementById('sv')?(sub()?2:1):0;
 new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('popstate',()=>{if(skip){skip--;return}if(!n)return;n--;const s=sub();
   if(s){if(s.close)s.close();else s.remove()}else document.querySelector('#sv [data-a=back]')?.click()})})();
+
+// সার্চ, ⋮ মেনু, কমেন্ট: বাইরে চাপ দিলে বা স্ক্রল করলে বন্ধ (কিছু লেখা থাকলে থাকবে)
+(()=>{const out=t=>{let hit=false;
+  const s=document.getElementById('search');
+  if(s&&!s.hidden&&!s.querySelector('input').value.trim()&&!t.closest('#search,button.find')){s.querySelector('input').blur();s.hidden=true}
+  document.querySelectorAll('#sv .bar input,.vhead input').forEach(i=>{if(!i.hidden&&!i.value.trim()&&!t.closest('input,[data-a=find],.vhead button')){i.blur();i.hidden=true}});
+  document.querySelectorAll('.vsheet,.dmenu').forEach(m=>{if(!m.contains(t)&&!t.closest('.dots,[data-a=menu]')){m.remove();hit=true}});
+  return hit};
+const typed=d=>[...d.querySelectorAll('input,textarea')].some(i=>i.value.trim());
+const outside=(d,p)=>{const r=d.getBoundingClientRect();return p.clientY<r.top||p.clientY>r.bottom||p.clientX<r.left||p.clientX>r.right};
+addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(t.matches('dialog[open]')&&e.detail&&outside(t,e)&&!typed(t))return t.close();
+  if(out(t)){e.preventDefault();e.stopPropagation()}},true);
+let at=null;
+addEventListener('touchstart',e=>{at=e.touches[0]},{capture:true,passive:true});
+const moved=e=>{const t=e.target,p=e.touches?.[0];if(!t.closest)return;
+  if(p&&at&&Math.hypot(p.clientX-at.clientX,p.clientY-at.clientY)<12)return;
+  out(t);
+  document.querySelectorAll('dialog[open]').forEach(d=>{if((!d.contains(t)||(at&&t===d&&outside(d,at)))&&!typed(d))d.close()});
+  document.querySelectorAll('.sheet').forEach(s=>{if(t===s)s.remove()})};
+addEventListener('touchmove',moved,{capture:true,passive:true});
+addEventListener('wheel',moved,{capture:true,passive:true})})();
