@@ -52,3 +52,22 @@ const fix=(sel,re,fn)=>document.querySelectorAll(sel).forEach(el=>el.childNodes.
 const view=new RegExp(num.source+'(?=\\s*ভিউ)','g');
 new MutationObserver(()=>{fix(counts,num,short);fix(views,view,short)}).observe(document.documentElement,{childList:true,characterData:true,subtree:true});
 window.sbShort=s=>s.replace(num,short)})();
+
+// বাটন একটু বড় ও ওপরে, কালো ঘর ভিডিওর সাথে আস্তে আস্তে মিশবে
+document.head.insertAdjacentHTML('beforeend',`<style>
+html body #sv .side{z-index:2;gap:6px;bottom:calc(130px + env(safe-area-inset-bottom))}
+html body #sv .side button{width:54px!important;padding:8px 0!important;font-size:26px}
+html body #sv .side .sb-ic,html body #sv .side .sb-ic svg{width:27px;height:27px}
+html body #sv .side b{font-size:12px}
+html body #sv .who{position:relative;z-index:1;flex:0 0 calc(144px + env(safe-area-inset-bottom));margin-top:-56px;padding-top:58px;background:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.3) 22px,rgba(0,0,0,.7) 44px,#000 70px)}
+</style>`);
+
+// ফোনের ব্যাক বাটন: আগে মেনু/কমেন্ট বন্ধ, তারপর শর্ট বন্ধ
+(()=>{let n=0,skip=0;
+const sub=()=>document.querySelector('.vsheet,dialog.sbc[open]');
+const sync=()=>{const want=document.getElementById('sv')?(sub()?2:1):0;
+  while(n<want)history.pushState({sv:++n},'');
+  if(n>want){const d=n-want;n=want;if(history.state?.sv){skip++;history.go(-d)}}};
+new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+addEventListener('popstate',()=>{if(skip){skip--;return}if(!n)return;n--;const s=sub();
+  if(s){if(s.close)s.close();else s.remove()}else document.querySelector('#sv [data-a=back]')?.click()})})();
