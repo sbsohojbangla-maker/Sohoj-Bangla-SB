@@ -1,3 +1,4 @@
+import {countrySelect,langSelect,setCountry,setLang,row} from '../country.js';
 import {db,esc,user} from '../core.js';
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
 export default {title:'সেটিংস',async render(el){
@@ -9,6 +10,7 @@ export default {title:'সেটিংস',async render(el){
   <h3>অ্যাকাউন্ট</h3>${me?`<a class="s" href="#account/edit">প্রোফাইল পরিবর্তন <span>›</span></a><a class="s" href="#account/saved">সেভ করা <span>›</span></a><div data-blocks></div><div class="s">লগআউট<button type="button" data-out>লগআউট</button></div><a class="s" href="contact.html">অ্যাকাউন্ট মুছতে যোগাযোগ করুন <span>›</span></a>`:'<a class="s" href="#account">লগইন করুন <span>›</span></a>'}
   <h3>অ্যাপ</h3><div class="s">ক্যাশ মুছে নতুন সংস্করণ আনুন<button type="button" data-clear>আপডেট</button></div><a class="s" href="privacy.html">গোপনীয়তা নীতি <span>›</span></a></div>`;
   const th=el.querySelector('[data-theme-pick]'),au=el.querySelector('[data-auto]');
+  el.querySelector('.set h3').before(row('দেশ',countrySelect(undefined,setCountry)),row('আমার ভাষা',langSelect(undefined,setLang)));
   th.value=window.sbTheme?.()||'auto';th.onchange=()=>window.sbTheme?.(th.value);
   au.checked=!get('sb-noauto');au.onchange=()=>{try{au.checked?localStorage.removeItem('sb-noauto'):localStorage.setItem('sb-noauto','1')}catch{}};
   el.querySelector('[data-clear]').onclick=async()=>{for(const k of await caches?.keys()||[])await caches.delete(k);location.reload()};

@@ -1,3 +1,4 @@
+import {getCountry,langSelect,setLang,row as pref} from '../country.js';
 import {db,esc,user,uploadPhoto,putFile,locate} from '../core.js';
 import '../data/groups.js';
 import {cats} from '../data/categories.js';
@@ -65,11 +66,17 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
   let spot=null;
   const areaBox=el.querySelector('#area'),gps=el.querySelector('#gps');
   areaBox.oninput=()=>spot=null;
+  const lang=langSelect(undefined,setLang);when.closest('label').before(pref('ভিডিও বা পোস্টের ভাষা',lang));
   gps.onclick=()=>{m.textContent='লোকেশন খোঁজা হচ্ছে…';
     locate().then(x=>{areaBox.value=x.name;spot={lat:x.lat,lng:x.lng};m.textContent='লোকেশন যোগ হয়েছে।'},
     ()=>m.textContent='ফোনের Location চালু করে অনুমতি দিন, তারপর আবার চাপুন।')};
   areaBox.onfocus=()=>{if(!areaBox.value)gps.click()};
+  const rules=()=>new Promise(done=>{const d=document.createElement('dialog');
+    d.innerHTML='<h3>⚠️ এখানে অশ্লীল ভিডিও বা ছবি চলে না</h3><p>খোলামেলা বা অশালীন পোশাক, মাথা না ঢাকা বা খোলা চুলে নারীর ছবি ও ভিডিও আপলোড করা যাবে না। নিয়ম ভাঙলে পোস্ট সরিয়ে দেওয়া হবে।</p><button type="button" value="yes">আমার পোস্ট নিয়ম মেনে তৈরি, আপলোড করুন</button><button type="button" value="no">বাতিল</button>';
+    d.onclick=e=>{const b=e.target.closest('button');if(b)d.close(b.value)};
+    d.onclose=()=>{d.remove();done(d.returnValue==='yes')};document.body.append(d);d.showModal()});
   go.onclick=async()=>{
+    if(go.disabled||document.querySelector('dialog[open]'))return;
     const files=[...file.files],body=el.querySelector('#body').value.trim(),category=cat.value.trim().normalize();
     const known=Object.keys(cats).find(c=>c.normalize()===category);
     if(!files.length){m.textContent='একটি বা একাধিক ছবি অথবা একটি ভিডিও বেছে নিন।';return}
@@ -80,6 +87,7 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
     const real=$('#real').value,later=when.value==='later'?new Date(at.value):null;
     if(!real){m.textContent='AI দিয়ে তৈরি কিনা হ্যাঁ বা না বেছে নিন।';return}
     if(later&&!(later>new Date())){m.textContent='সামনের কোনো তারিখ ও সময় দিন।';return}
+    if(!await rules()){m.textContent='আপলোড বাতিল হয়েছে।';return}
     go.disabled=true;m.textContent='আপলোড হচ্ছে…';
     try{
       const urls=[];
@@ -94,6 +102,7 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
       let ai=real==='yes';
       for(const f of files){if(ai)break;const t=await new Blob([f.slice(0,1048576),f.slice(-1048576)]).text();ai=/trainedAlgorithmicMedia|compositeWithTrainedAlgorithmicMedia|Midjourney|Stable Diffusion|DALL-E|"AIGC"/i.test(t)}
       const extra=ai?{ai:true}:{};
+      extra.lang=lang.value;extra.country=getCountry();
       if(sound&&files[0].name.startsWith('sound.'))extra.sound=sound;
       if($('#desc').value.trim())extra.desc=$('#desc').value.trim();
       for(const k of ['age','years','exp','role','job']){const v=$('#'+k).value.trim();if(v)extra[k]=v}

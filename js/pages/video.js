@@ -1,3 +1,4 @@
+import {getCountry,getLang} from '../country.js';
 import {db,esc,bn,user,ago,aiTag} from '../core.js';
 import {mountShorts} from '../shorts.js';
 import {openWatch,avatar} from '../watch.js';
@@ -15,6 +16,14 @@ export async function loadVideos(userId,type='video',category,ids,limit=60){
   // extra কলাম না থাকলেও পোস্ট আসবে
   const [{data:people},{data:info},{data:more}]=await Promise.all([db.from('profiles').select('id,name,avatar_url').in('id',uids),db.rpc('video_info',{ids:pids}),db.from('posts').select('id,extra').in('id',pids)]);
   return data.map(p=>({...p,who:(people||[]).find(x=>x.id===p.user_id)||{},...(info||[]).find(x=>x.id===p.id),extra:(more||[]).find(x=>x.id===p.id)?.extra,post:p.id}));
+}
+// দর্শকের পছন্দ ও জনপ্রিয়তা অনুযায়ী সাজানো তালিকা; না পেলে নতুনগুলো
+export async function rankedVideos(type='video',limit=60){
+  let viewer=null;try{viewer=localStorage.getItem('viewer')}catch{}
+  const {data}=await db.rpc('feed_ids',{p_type:type,p_lang:getLang(),p_country:getCountry(),p_viewer:viewer,p_limit:limit});
+  if(!data?.length)return loadVideos(null,type,null,null,limit);
+  const ids=data.map(x=>x.id),list=await loadVideos(null,type,null,ids,limit);
+  return list.sort((a,b)=>ids.indexOf(a.post)-ids.indexOf(b.post));
 }
 // নিজের পোস্টের নিচে "লুকান" ও "ডিলিট" বাটন
 function ownerButtons(card,v){
@@ -59,6 +68,6 @@ export default {title:'ভিডিও',async render(el){
   el.innerHTML='<div class="vwrap"><div class="head vhead"><h2>ভিডিও</h2><button class="more" aria-label="খুঁজুন">🔍</button><input type="search" placeholder="ভিডিও খুঁজুন" hidden></div></div><div class="posts"></div>';
   const q=el.querySelector('input');el.querySelector('button').onclick=()=>{q.hidden=!q.hidden;q.focus()};
   q.oninput=()=>el.querySelectorAll('article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
-  const all=await loadVideos(),box=el.querySelector('.posts');cards(box,all);mountShorts(box,all);
+  const all=await rankedVideos(),box=el.querySelector('.posts');cards(box,all);mountShorts(box,all);
   if(pending){const v=pending;pending=null;setTimeout(()=>openWatch(v,[v]))}
 }};

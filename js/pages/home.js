@@ -1,5 +1,5 @@
 import {db,esc} from '../core.js';
-import {loadVideos,cards} from './video.js';
+import {rankedVideos,cards} from './video.js';
 import {groups,groupTile} from '../data/groups.js';
 import {mountShorts,fbStyle} from '../shorts.js?v=3';
 import {enhance} from '../feed.js?v=2';
@@ -19,7 +19,7 @@ export default {title:'হোম',async render(el){
   btn.onclick=()=>{if(floating()){scrollTo(0,0);if(open)return}open=!open;grid.innerHTML=tiles(open?groups.length:FIRST);btn.querySelector('small').textContent=open?'কম দেখুন':'সব দেখুন'};
   el.querySelector('.find').onclick=()=>{const f=document.getElementById('search');if(floating()){f.hidden=false;f.classList.add('float');f[0].focus();return}f.hidden=!f.hidden;if(!f.hidden){scrollTo(0,0);f[0].focus()}};
   const list=el.querySelector('.posts');
-  try{const [vids,pics]=await Promise.all([loadVideos(null,'video',null,null,7),loadVideos(null,'image',null,null,14)]),mix=[];
+  try{const [vids,pics]=await Promise.all([rankedVideos('video',7),rankedVideos('image',14)]),mix=[];
     while(vids.length||pics.length){mix.push(...vids.splice(0,1),...pics.splice(0,2))} // ভিডিও ও ছবি মিশিয়ে
     cards(list,mix);fbStyle(list,mix);const shelf=await mountShorts(list,mix,list.previousElementSibling),top=[...list.querySelectorAll(':scope>article:not(.is-short)')].slice(0,2).pop();if(shelf&&top)top.after(shelf); // আগে দুটি পোস্ট, তারপর শর্ট
     enhance(list,mix).then(()=>feedAds(list)).catch(console.error)}catch{list.textContent='পোস্ট লোড হয়নি।'}

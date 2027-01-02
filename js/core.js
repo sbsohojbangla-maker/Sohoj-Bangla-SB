@@ -49,6 +49,7 @@ export function locate(){
     const me=[p.coords.latitude,p.coords.longitude];let best,min=Infinity;
     locations.forEach(([district,thanas],i)=>thanas.forEach((t,j)=>[t,...t[3]].forEach((x,k)=>{
       const far=km(me,[x[1],x[2]]);if(far<min){min=far;best={i,j,k,name:[...new Set([x[0],t[0],district])].join(', ')}}})));
+    if((()=>{try{return (localStorage.getItem('sb-country')||'BD')!=='BD'}catch{return false}})())best.name=''; // বাইরের দেশে বাংলাদেশের এলাকার নাম বসবে না
     ok({...best,lat:+me[0].toFixed(3),lng:+me[1].toFixed(3)});
   },fail,{enableHighAccuracy:true,timeout:15000}));
 }
