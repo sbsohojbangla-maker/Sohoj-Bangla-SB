@@ -1,6 +1,7 @@
 // শর্ট ভিডিও: লম্বালম্বি ভিডিও নিজে থেকে শর্টে যায় (ডাটাবেস বদলাতে হয় না)
 import {db,esc,bn,user,ago,aiTag} from './core.js';
 import {openWatch} from './watch.js';
+import {useSound} from './usesound.js';
 import {openComments} from './comments.js';
 document.head.insertAdjacentHTML('beforeend','<style>.is-short{display:none!important}.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}body .sgrid button{aspect-ratio:9/16;padding:0;margin:0;background:#000;overflow:hidden}.sgrid video,.sgrid img{width:100%;height:100%;object-fit:cover;margin:0}#sv{position:fixed;inset:0;z-index:15;background:#000;color:#fff}#sv .list{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}#sv section{height:100%;scroll-snap-align:start;position:relative}#sv video{width:100%;height:100%;object-fit:contain}#sv .bar{position:absolute;top:env(safe-area-inset-top);left:0;right:0;z-index:2;display:flex;gap:8px;padding:8px;justify-content:space-between}body #sv .bar button{width:46px;margin:0;background:#0008;color:#fff}#sv input{margin:0}#sv .side{position:absolute;right:8px;bottom:90px;display:grid;gap:10px}body #sv .side button{width:58px;margin:0;padding:4px;background:#0008;color:#fff;font-size:22px}#sv .side b{display:block;font-size:11px}body #sv [aria-pressed=true]{background:#c8102e}#sv .who{position:absolute;left:12px;right:80px;bottom:24px;text-shadow:0 1px 4px #000}#sv .who a{color:#fff;font-weight:700;display:block}.talkbox{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:60%;overflow-y:auto;padding:10px;background:var(--card);color:var(--ink);text-shadow:none;border-radius:14px 14px 0 0}.fb .talkbox{position:static;max-height:260px}.fb>.row{padding:10px 0 6px}.fbar{display:flex;gap:6px}body .fbar button{margin:6px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}body .fbar [aria-pressed=true]{color:var(--green)}.fb{border-bottom:6px solid var(--line);padding-bottom:6px}</style>');
 const memo=new Map();
@@ -25,12 +26,12 @@ function play(all,n){
   const box=p.querySelector('.list'),q=p.querySelector('input');let list=all;
   const seen=new IntersectionObserver(a=>a.forEach(e=>{const x=e.target;if(!e.isIntersecting)return x.pause();x.muted=!sound;x.play().catch(()=>{x.muted=true;x.play().catch(()=>{})})}),{threshold:.6});
   const draw=()=>{seen.disconnect();box.innerHTML=list.map((v,i)=>`<section data-i="${i}"><video src="${esc(v.images[0])}" poster="${esc(v.extra?.thumb||'')}" loop playsinline preload="none"></video>
-    <div class="side"><button data-a="like">👍<b>${bn(v.likes||0)}</b></button><button data-a="talk">💬<b>${bn(v.comments||0)}</b></button><button data-a="share">↗<b>শেয়ার</b></button><button data-a="sound">${sound?'🔊':'🔇'}<b>সাউন্ড</b></button></div>
-    <div class="who"><a href="#user/${v.user_id}">@${esc(v.who?.name||'ব্যবহারকারী')}${aiTag(v)}</a><span>${esc(v.body||'')}</span><small> · ${ago(v.created_at)}</small></div></section>`).join('')||'<p>কিছু পাওয়া যায়নি।</p>';box.querySelectorAll('video').forEach(x=>seen.observe(x))};
+    <div class="side"><button data-a="like">👍<b>${bn(v.likes||0)}</b></button><button data-a="talk">💬<b>${bn(v.comments||0)}</b></button><button data-a="share">↗<b>শেয়ার</b></button><button data-a="sound">${sound?'🔊':'🔇'}<b>সাউন্ড</b></button><button data-a="use">🎵<b>ব্যবহার</b></button></div>
+    <div class="who"><a href="#user/${v.user_id}">@${esc(v.who?.name||'ব্যবহারকারী')}${aiTag(v)}</a><span>${esc(v.body||'')}</span><small> · ${ago(v.created_at)}</small></div></section>`).join('')||'<p>কিছু পাওয়া যায়নি।</p>';box.querySelectorAll('video').forEach(x=>{x.onloadedmetadata=()=>{if(x.videoHeight>x.videoWidth)x.style.objectFit='cover'};seen.observe(x)})};
   const close=()=>{seen.disconnect();p.remove();removeEventListener('hashchange',close)};
   q.oninput=()=>{const t=q.value.trim().normalize().toLowerCase();list=all.filter(v=>[v.body,v.category,v.who?.name].join(' ').normalize().toLowerCase().includes(t));draw()};
   p.onclick=e=>{const b=e.target.closest('[data-a]'),sec=e.target.closest('section'),v=sec&&list[sec.dataset.i],a=b?.dataset.a;
-    if(a==='back')close();else if(a==='find'){q.hidden=!q.hidden;q.focus()}else if(a==='like')like(v,b);else if(a==='talk')talk(v,sec);else if(a==='share')share(v);
+    if(a==='back')close();else if(a==='find'){q.hidden=!q.hidden;q.focus()}else if(a==='like')like(v,b);else if(a==='talk')talk(v,sec);else if(a==='share')share(v);else if(a==='use')useSound(v);
     else if(a==='sound'){sound=!sound;box.querySelectorAll('video').forEach(x=>x.muted=!sound);box.querySelectorAll('[data-a=sound]').forEach(x=>x.firstChild.textContent=sound?'🔊':'🔇')}
     else if(e.target.tagName==='VIDEO')e.target.paused?e.target.play():e.target.pause()};
   addEventListener('hashchange',close);document.body.append(p);draw();box.children[n]?.scrollIntoView();
@@ -65,7 +66,7 @@ export function fbStyle(box,videos){
 // একবারে একটি ভিডিও: পর্দায় যেটি সবচেয়ে বেশি দেখা যাচ্ছে সেটি শুরু থেকে চলবে
 const vids=new Set();let active=null,waiting=false;
 function pickVideo(){waiting=false;let best=null,most=.45;
-  if(!document.querySelector('.watch,#sv'))for(const x of vids){if(!x.isConnected){vids.delete(x);continue}
+  if(!localStorage.getItem('sb-noauto')&&!document.querySelector('.watch,#sv'))for(const x of vids){if(!x.isConnected){vids.delete(x);continue}
     const r=x.getBoundingClientRect(),part=r.height?(Math.min(r.bottom,innerHeight-60)-Math.max(r.top,0))/r.height:0;if(part>most){most=part;best=x}}
   if(best===active)return;active?.pause();active=best;if(!best)return;
   try{best.currentTime=0}catch{}best.muted=true;best.play().catch(()=>{active=null})}

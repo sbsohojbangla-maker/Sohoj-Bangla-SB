@@ -59,6 +59,9 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
   const pick=document.getElementById('sbpick');
   const take=()=>{if(!el.isConnected){pick.removeEventListener('change',take);return}if(pick.files.length){file.files=pick.files;file.onchange()}};
   pick?.addEventListener('change',take);
+  // শর্ট থেকে সাউন্ড নিয়ে বানানো ভিডিও
+  let sound=null;
+  if(window.sbPending){const t=new DataTransfer();t.items.add(window.sbPending);sound=window.sbSound;window.sbPending=null;setTimeout(()=>{file.files=t.files;file.onchange()})}
   let spot=null;
   const areaBox=el.querySelector('#area'),gps=el.querySelector('#gps');
   areaBox.oninput=()=>spot=null;
@@ -91,6 +94,7 @@ body .yt #go{display:block;width:calc(100% - 28px);margin:14px;min-height:50px;b
       let ai=real==='yes';
       for(const f of files){if(ai)break;const t=await new Blob([f.slice(0,1048576),f.slice(-1048576)]).text();ai=/trainedAlgorithmicMedia|compositeWithTrainedAlgorithmicMedia|Midjourney|Stable Diffusion|DALL-E|"AIGC"/i.test(t)}
       const extra=ai?{ai:true}:{};
+      if(sound&&files[0].name.startsWith('sound.'))extra.sound=sound;
       if($('#desc').value.trim())extra.desc=$('#desc').value.trim();
       for(const k of ['age','years','exp','role','job']){const v=$('#'+k).value.trim();if(v)extra[k]=v}
       for(const k of ['cert','thumb']){const f=$('#'+k).files[0];if(f&&(k==='cert'||isVideo))extra[k]=await uploadPhoto(u.id,f)}

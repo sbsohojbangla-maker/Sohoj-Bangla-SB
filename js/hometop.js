@@ -49,7 +49,7 @@ addEventListener('scroll',()=>{
 addEventListener('hashchange',()=>document.body.classList.remove('hdr'));
 
 // পর্দার ঠিক মাঝের সবচেয়ে কাছের ভিডিওটিই চলবে
-const busy=()=>!home()||document.querySelector('.watch,#sv');
+const busy=()=>!home()||localStorage.getItem('sb-noauto')||document.querySelector('.watch,#sv');
 const feed=()=>[...view.querySelectorAll('video')].filter(v=>!v.closest('.sgrid'));
 const center=()=>{
   let best=null,min=Infinity;
